@@ -81,4 +81,42 @@ test.describe('view transitions', () => {
 		await expect(page.locator('.content-wrapper').getByRole('heading', { name: 'Routes' })).toBeVisible()
 		expect(await page.evaluate(() => window.__vtCount)).toBe(0)
 	})
+
+	test('a timed-out view transition does not reject unhandled when Deploy is clicked', async ({ page }) => {
+		const pageErrors = []
+		page.on('pageerror', (error) => pageErrors.push(error.message))
+
+		await page.goto('/deployment?project=test-project')
+		await expect(page.locator('.content-wrapper').getByRole('heading', { name: 'Deployments' })).toBeVisible()
+
+		await page.evaluate(() => {
+			window.__unhandled = []
+			window.addEventListener('unhandledrejection', (event) => {
+				const reason = event.reason
+				window.__unhandled.push(String((reason && reason.message) || reason))
+			})
+			// Reject `ready` the way WebKit does when the update callback outlives
+			// its timer. Do not catch it here — the layout must, in the same turn
+			// startViewTransition returns, or this rejection is unhandled.
+			document.startViewTransition = (callback) => {
+				const ready = Promise.reject(new DOMException(
+					'View transition update callback timed out.',
+					'TimeoutError'
+				))
+				const update = Promise.resolve(callback())
+				return {
+					ready,
+					updateCallbackDone: update,
+					finished: update.then(() => undefined),
+					skipTransition () {}
+				}
+			}
+		})
+
+		await page.locator('.page-head').getByRole('link', { name: 'Deploy' }).click()
+		await expect(page.getByRole('heading', { name: 'Create deployment' })).toBeVisible()
+
+		expect(await page.evaluate(() => window.__unhandled)).toEqual([])
+		expect(pageErrors).toEqual([])
+	})
 })

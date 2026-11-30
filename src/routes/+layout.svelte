@@ -19,12 +19,22 @@
 	})
 
 	if (browser) {
-		beforeNavigate(({ willUnload, to }) => {
+		beforeNavigate(({ cancel, willUnload, to }) => {
 			if ($updated && !willUnload && to?.url) {
+				// A stale client must fully reload, and must not also run the
+				// client navigation. Otherwise onNavigate starts a view transition
+				// that waits on navigation.complete while this document unloads.
+				cancel()
 				location.href = to.url.href
 			}
 		})
 	}
+
+	// WebKit's update-callback timer is 4s. Past that it rejects `ready` with
+	// TimeoutError ("View transition update callback timed out.") and, because
+	// nothing else retains the ViewTransition, the rejection is unhandled.
+	// Stay under the timer. A commit that loses the race snaps in afterwards.
+	const VIEW_TRANSITION_UPDATE_BUDGET_MS = 3000
 
 	// Animate page changes with the View Transitions API (progressive
 	// enhancement — no-op where unsupported). Fires on every navigation that
@@ -41,12 +51,27 @@
 		if (document.querySelector('.app-layout.is-shown-sidebar')) return
 
 		return new Promise((resolve) => {
-			document.startViewTransition(async () => {
+			const transition = document.startViewTransition(async () => {
 				resolve()
-				// Swallow aborted navigations (rejected `complete`) — the
-				// transition just crossfades whatever state the abort left.
-				await navigation.complete.catch(() => {})
+				// Resolve the callback even if the commit is slow or aborted.
+				// Leaving it pending is what trips WebKit's update-callback timer.
+				await new Promise<void>((settle) => {
+					const timer = setTimeout(() => settle(), VIEW_TRANSITION_UPDATE_BUDGET_MS)
+					navigation.complete.then(() => {
+						clearTimeout(timer)
+						settle()
+					}, () => {
+						clearTimeout(timer)
+						settle()
+					})
+				})
 			})
+			// Attach in this turn. `ready` is the promise WebKit rejects unhandled;
+			// `finished` is often already handled, and `updateCallbackDone` rejects
+			// only if the callback above throws.
+			transition.ready.catch(() => {})
+			transition.updateCallbackDone.catch(() => {})
+			transition.finished.catch(() => {})
 		})
 	})
 </script>
