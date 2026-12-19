@@ -52,7 +52,7 @@ Never commit screenshots into the source tree on `main` just to embed them.
 
 ## Architecture
 
-This is a **SvelteKit 2** console for deploys.app, a deployment platform. It uses **Svelte 5** runes (`$state`, `$derived`, `$props`) and is deployed on Node.js via `@sveltejs/adapter-node` (served over h2c by the custom `server.js` entrypoint — see the Dockerfile).
+This is a **SvelteKit 2** console for deploys.app, a deployment platform. It uses **Svelte 5** runes (`$state`, `$derived`, `$props`). The production build comes from `@sveltejs/adapter-node` and is served over h2c by Bun (`server.js`; see the Dockerfile). There is no Node.js install: `bunfig.toml` runs package CLIs on Bun, and `.tool-versions` pins only Bun.
 
 ### Route layout
 

@@ -53,16 +53,16 @@ End-to-end tests run with [Playwright](https://playwright.dev) against a mocked 
 First-time setup — install the Playwright browsers (only needed once per machine, or after upgrading `@playwright/test`):
 
 ```bash
-bunx playwright install
+bunx --bun playwright install
 ```
 
 Then run the tests:
 
 ```bash
-bun test                          # run the full suite headless
-bunx playwright test --ui         # open the interactive test runner
-bunx playwright test auth.spec.js # run a single spec
-bunx playwright show-report       # open the last HTML report
+bun test                               # run the full suite headless
+bunx --bun playwright test --ui        # open the interactive test runner
+bunx --bun playwright test auth.spec.js # run a single spec
+bunx --bun playwright show-report      # open the last HTML report
 ```
 
 ## License
