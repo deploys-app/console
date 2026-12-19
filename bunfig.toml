@@ -1,0 +1,4 @@
+# CLIs in node_modules ship a `#!/usr/bin/env node` shebang. Run them with Bun
+# so the build and tests do not need a Node.js install on PATH.
+[run]
+bun = true
