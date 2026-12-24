@@ -12,8 +12,6 @@
 // call adds an independent set and the palette sees every set concatenated in
 // registration order (so a Header that mounts before its tab's ListTable leads).
 
-import { untrack } from 'svelte'
-
 /**
  * A single context action offered by the current page. `href` navigates;
  * `run` invokes an imperative handler (e.g. opens a confirm dialog) — set one.
@@ -31,46 +29,45 @@ export interface PageAction {
 }
 
 interface Registration {
-	// A primitive token, not object identity: `pageActions.sets` is a Svelte deep
-	// $state proxy, so the object pushed in is stored proxy-wrapped and the raw
-	// reference held by the cleanup no longer matches via indexOf. Matching on this
-	// numeric token (a primitive read back through the proxy) removes exactly the
-	// right set on cleanup.
-	token: number
 	items: PageAction[]
 }
 
-let nextToken = 0
+// Source of truth, deliberately NOT reactive. Svelte runs an effect's cleanup
+// against the state values from before the current flush, so when a page's effect
+// registers and re-runs within one flush, a cleanup that looked its set up in
+// $state would not find it. The set would leak, and the re-registered actions
+// would then crash the palette with each_key_duplicate.
+let registrations: Registration[] = []
 
-export const pageActions = $state<{ sets: Registration[] }>({ sets: [] })
+// Reactive snapshot of `registrations`, only ever written here and read by the
+// palette through allPageActions().
+let published = $state.raw<Registration[]>([])
+
+function publish (next: Registration[]) {
+	registrations = next
+	published = next
+}
 
 /**
- * All registered actions, flattened in registration order. Reads `pageActions`
+ * All registered actions, flattened in registration order. Reads the store
  * in a tracked context (SearchModal calls this inside a $derived), so the palette
  * recomputes whenever a page's actions change.
  */
 export function allPageActions (): PageAction[] {
-	return pageActions.sets.flatMap((s) => s.items)
+	return published.flatMap((s) => s.items)
 }
 
 /**
  * Register a set of actions for the current page, added after any already
  * registered. Returns a cleanup that removes only this set.
  *
- * Callers register from inside a page $effect. The store reads/writes are wrapped
- * in `untrack` so that reading `pageActions.sets` (e.g. `.push`/`.findIndex` first
- * dereference the array) does NOT make the calling effect depend on the store —
- * otherwise the mutation on the next line would re-trigger that same effect
- * forever (effect_update_depth_exceeded). Writes still notify SearchModal, whose
+ * Callers register from inside a page $effect. Neither registering nor cleaning up
+ * reads reactive state, so the calling effect never depends on the store (which
+ * would re-trigger it forever). The writes still notify SearchModal, whose
  * $derived reads the store in its own tracked context.
  */
 export function registerPageActions (items: PageAction[]): () => void {
-	const token = nextToken++
-	untrack(() => pageActions.sets.push({ token, items }))
-	return () => {
-		untrack(() => {
-			const i = pageActions.sets.findIndex((s) => s.token === token)
-			if (i !== -1) pageActions.sets.splice(i, 1)
-		})
-	}
+	const registration: Registration = { items }
+	publish([...registrations, registration])
+	return () => publish(registrations.filter((r) => r !== registration))
 }

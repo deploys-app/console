@@ -111,6 +111,28 @@ test.describe('cache list', () => {
 		await expect.poll(() => calls('/cache.resultMetrics', 'project-b')).toBeGreaterThan(0)
 		await expect.poll(() => calls('/cache.metrics', 'project-b')).toBeGreaterThan(0)
 	})
+
+	// Regression: entering the page by SPA navigation can run its page-actions
+	// effect twice in one flush. The first registration used to leak, which
+	// crashed the always-mounted command palette with each_key_duplicate.
+	test('registers its palette actions once when entered from another page', async ({ page }) => {
+		const errors = []
+		page.on('pageerror', (e) => errors.push(e.message))
+		await setMocks({
+			'cache.list': { ok: true, result: { project: 'test-project', items: [cacheZone()] } },
+			'cache.metrics': { ok: true, result: { series: [], total: 0 } },
+			'cache.resultMetrics': { ok: true, result: { series: [] } }
+		})
+
+		await page.goto('/route?project=test-project')
+		await page.locator('.sidebar-menus a[href^="/cache?"]').click()
+		await expect(page.locator('.content-wrapper').getByRole('heading', { name: 'Cache', exact: true })).toBeVisible()
+
+		// The palette renders its rows even while closed.
+		await expect(page.locator('.result', { hasText: 'Configure cache' })).toHaveCount(1)
+		await expect(page.locator('.result', { hasText: 'Purge cache' })).toHaveCount(1)
+		expect(errors).toEqual([])
+	})
 })
 
 test.describe('cache create', () => {
