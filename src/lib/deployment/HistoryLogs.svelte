@@ -1,9 +1,9 @@
 <script lang="ts">
 	import { untrack } from 'svelte'
 	import { SvelteSet } from 'svelte/reactivity'
-	import api from '$lib/api'
-	import { podPrefixStripper } from '$lib/deployment/podName'
-	import { detectSeverity, podHue, relTime, type Severity } from '$lib/deployment/logFormat'
+	import api from '#lib/api/index.ts'
+	import { podPrefixStripper } from '#lib/deployment/podName.ts'
+	import { detectSeverity, podHue, relTime, type Severity } from '#lib/deployment/logFormat.ts'
 	import type { Snippet } from 'svelte'
 
 	const { deployment, toggle }: { deployment: Api.Deployment, toggle?: Snippet } = $props()

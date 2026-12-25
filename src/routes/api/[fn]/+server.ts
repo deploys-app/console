@@ -1,12 +1,12 @@
 import type { RequestHandler } from './$types'
-import { env } from '$env/dynamic/private'
-import { mockInvoke } from '$lib/server/mock'
+import { API_ENDPOINT, MOCK_API } from '$app/env/private'
+import { mockInvoke } from '#lib/server/mock.ts'
 
-const endpoint = env.API_ENDPOINT || 'https://api.deploys.app'
+const endpoint = API_ENDPOINT || 'https://api.deploys.app'
 
 export const POST: RequestHandler = async ({ locals, params, request, cookies }) => {
 	// dev mock: short-circuit to static fixtures, no token required
-	if (env.MOCK_API) {
+	if (MOCK_API) {
 		const args = await request.json().catch(() => ({}))
 		return Response.json(mockInvoke(params.fn ?? '', args))
 	}

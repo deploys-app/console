@@ -1,9 +1,9 @@
 <script lang="ts">
 	import { tick } from 'svelte'
-	import { page } from '$app/stores'
+	import { page } from '$app/state'
 	import { goto } from '$app/navigation'
 	import { SvelteURLSearchParams } from 'svelte/reactivity'
-	import NoDataRow from '$lib/components/NoDataRow.svelte'
+	import NoDataRow from '#lib/components/NoDataRow.svelte'
 
 	interface Props {
 		projects: Api.Project[]
@@ -11,7 +11,7 @@
 
 	const { projects }: Props = $props()
 
-	const project = $derived($page.url.searchParams.get('project'))
+	const project = $derived(page.url.searchParams.get('project'))
 	let isActive = $state(false)
 	let search = $state('')
 	let elSearch = $state<HTMLInputElement | null>(null)
@@ -36,11 +36,11 @@
 	function setProject (sid: string) {
 		close()
 
-		const q = new SvelteURLSearchParams($page.url.search)
+		const q = new SvelteURLSearchParams(page.url.search)
 		q.set('project', sid)
 
 		if (project) {
-			goto(`${$page.data.overrideRedirect || ''}?${q.toString()}`)
+			goto(`${page.data.overrideRedirect || ''}?${q.toString()}`)
 			return
 		}
 

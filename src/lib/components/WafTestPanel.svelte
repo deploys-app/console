@@ -5,12 +5,12 @@
 	 * `rules`+`limits` (manage page — tests a whole zone draft). Nothing is
 	 * stored server-side; the RPC only needs the read-only waf.get permission.
 	 */
-	import api from '$lib/api'
-	import CountrySelect from '$lib/components/CountrySelect.svelte'
-	import GuardedButton from '$lib/components/GuardedButton.svelte'
-	import Select from '$lib/components/Select.svelte'
-	import { actionLabels } from '$lib/waf/rules'
-	import type { KvRow } from '$lib/waf/test'
+	import api from '#lib/api/index.ts'
+	import CountrySelect from '#lib/components/CountrySelect.svelte'
+	import GuardedButton from '#lib/components/GuardedButton.svelte'
+	import Select from '#lib/components/Select.svelte'
+	import { actionLabels } from '#lib/waf/rules.ts'
+	import type { KvRow } from '#lib/waf/test.ts'
 	import {
 		limitNote,
 		methodOptions,
@@ -19,7 +19,7 @@
 		schemeOptions,
 		seedSample,
 		toWafTestRequest
-	} from '$lib/waf/test'
+	} from '#lib/waf/test.ts'
 
 	interface Props {
 		project: string

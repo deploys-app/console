@@ -1,6 +1,6 @@
 import { redirect, error } from '@sveltejs/kit'
-import api from '$lib/api'
-import { canManageBilling } from '$lib/billing'
+import api from '#lib/api/index.ts'
+import { canManageBilling } from '#lib/billing.ts'
 import type { PageLoad } from './$types'
 
 export const load: PageLoad = async ({ url, fetch }) => {

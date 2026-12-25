@@ -1,9 +1,9 @@
 <script lang="ts">
 	import Header from '../_components/Header.svelte'
-	import { page } from '$app/stores'
+	import { page } from '$app/state'
 	import { goto } from '$app/navigation'
 	import { onMount } from 'svelte'
-	import api from '$lib/api'
+	import api from '#lib/api/index.ts'
 	import type { LayoutData } from './$types'
 	import type { Snippet } from 'svelte'
 
@@ -88,7 +88,7 @@
 	<div class="select lg:hidden">
 		<select
 			aria-label="Section"
-			value={$page.url.pathname}
+			value={page.url.pathname}
 			onchange={(e) => goto(tabHref((e.currentTarget as HTMLSelectElement).value))}
 		>
 			{#each tabs as t (t.path)}
@@ -98,7 +98,7 @@
 	</div>
 	<div class="tabs is-variant-underline w-full max-lg:hidden">
 		{#each tabs as t (t.path)}
-			<a class="tab-button" class:is-active={$page.url.pathname === t.path} href={tabHref(t.path)}>
+			<a class="tab-button" class:is-active={page.url.pathname === t.path} href={tabHref(t.path)}>
 				{t.label}
 			</a>
 		{/each}

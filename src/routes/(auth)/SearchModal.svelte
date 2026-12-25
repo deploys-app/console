@@ -1,9 +1,9 @@
 <script lang="ts">
-	import type { SearchEntry } from '$lib/search'
+	import type { SearchEntry } from '#lib/search/index.ts'
 	import { tick } from 'svelte'
-	import { page } from '$app/stores'
+	import { page } from '$app/state'
 	import { goto } from '$app/navigation'
-	import { navEntries, projectEntries, switchProjectEntry, fetchResourceEntries, filterEntries, pageActionEntries } from '$lib/search'
+	import { navEntries, projectEntries, switchProjectEntry, fetchResourceEntries, filterEntries, pageActionEntries } from '#lib/search/index.ts'
 
 	interface Props {
 		projects?: Api.Project[]
@@ -11,7 +11,7 @@
 
 	const { projects = [] }: Props = $props()
 
-	const project = $derived($page.url.searchParams.get('project'))
+	const project = $derived(page.url.searchParams.get('project'))
 
 	let isActive = $state(false)
 	let search = $state('')
@@ -40,7 +40,7 @@
 	// too. The project sub-mode lists every project, filtered by the same query.
 	const base = $derived.by(() => {
 		if (!project) return []
-		if (mode === 'project') return projectEntries(projects, project, $page)
+		if (mode === 'project') return projectEntries(projects, project, page)
 		return search.trim() ? allEntries : [...pageActs, switchProjectEntry(), ...navEntries(project)]
 	})
 	const filtered = $derived(filterEntries(base, search))

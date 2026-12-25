@@ -1,12 +1,12 @@
 <script lang="ts">
 	import { untrack } from 'svelte'
-	import { browser } from '$app/environment'
-	import api from '$lib/api'
-	import Chart from '$lib/components/Chart.svelte'
-	import RangeSwitch from '$lib/components/RangeSwitch.svelte'
-	import OptionSelect from '$lib/components/OptionSelect.svelte'
-	import { RANGE_SECONDS } from '$lib/metrics'
-	import { TRUNCATED_BANNER, metricSourceChartSeries } from '$lib/metricsource'
+	import { browser } from '$app/env'
+	import api from '#lib/api/index.ts'
+	import Chart from '#lib/components/Chart.svelte'
+	import RangeSwitch from '#lib/components/RangeSwitch.svelte'
+	import OptionSelect from '#lib/components/OptionSelect.svelte'
+	import { RANGE_SECONDS } from '#lib/metrics.ts'
+	import { TRUNCATED_BANNER, metricSourceChartSeries } from '#lib/metricsource.ts'
 
 	interface Props {
 		project: string

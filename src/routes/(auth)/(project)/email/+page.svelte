@@ -1,7 +1,7 @@
 <script lang="ts">
-	import NoDataRow from '$lib/components/NoDataRow.svelte'
-	import * as format from '$lib/format'
-	import ErrorRow from '$lib/components/ErrorRow.svelte'
+	import NoDataRow from '#lib/components/NoDataRow.svelte'
+	import * as format from '#lib/format/index.ts'
+	import ErrorRow from '#lib/components/ErrorRow.svelte'
 	import type { PageData } from './$types'
 
 	const { data }: { data: PageData } = $props()

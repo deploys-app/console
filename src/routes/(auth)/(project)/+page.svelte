@@ -1,8 +1,8 @@
 <script lang="ts">
 	import type { PageData } from './$types'
 	import { onMount } from 'svelte'
-	import api from '$lib/api'
-	import * as format from '$lib/format'
+	import api from '#lib/api/index.ts'
+	import * as format from '#lib/format/index.ts'
 
 	const { data }: { data: PageData } = $props()
 

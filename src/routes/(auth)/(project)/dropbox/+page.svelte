@@ -1,9 +1,9 @@
 <script lang="ts">
 	import ClipboardJS from 'clipboard'
 	import { onMount } from 'svelte'
-	import api from '$lib/api'
-	import * as format from '$lib/format'
-	import Select from '$lib/components/Select.svelte'
+	import api from '#lib/api/index.ts'
+	import * as format from '#lib/format/index.ts'
+	import Select from '#lib/components/Select.svelte'
 	import type { PageData } from './$types'
 
 	const { data }: { data: PageData } = $props()

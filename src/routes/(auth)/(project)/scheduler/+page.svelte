@@ -1,9 +1,9 @@
 <script lang="ts">
 	import type { PageData } from './$types'
-	import ListTable from '$lib/components/ListTable.svelte'
-	import StatusIcon from '$lib/components/StatusIcon.svelte'
-	import * as format from '$lib/format'
-	import { denyTooltip, getPermissionContext } from '$lib/permission'
+	import ListTable from '#lib/components/ListTable.svelte'
+	import StatusIcon from '#lib/components/StatusIcon.svelte'
+	import * as format from '#lib/format/index.ts'
+	import { denyTooltip, getPermissionContext } from '#lib/permission.ts'
 
 	const { can } = getPermissionContext()
 

@@ -8,7 +8,7 @@
 // UI exercises pod-name prefix stripping.
 
 import type { RequestHandler } from './$types'
-import { env } from '$env/dynamic/private'
+import { MOCK_API } from '$app/env/private'
 
 const POD_ERRORS = [
 	{
@@ -32,7 +32,7 @@ const POD_ERRORS = [
 ]
 
 export const GET: RequestHandler = async () => {
-	if (!env.MOCK_API) return new Response('not found', { status: 404 })
+	if (!MOCK_API) return new Response('not found', { status: 404 })
 
 	return new Response(JSON.stringify(POD_ERRORS), {
 		headers: {

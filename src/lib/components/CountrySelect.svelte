@@ -1,6 +1,6 @@
 <script lang="ts">
-	import OptionSelect from '$lib/components/OptionSelect.svelte'
-	import { countries, countryLabel } from '$lib/waf/countries'
+	import OptionSelect from '#lib/components/OptionSelect.svelte'
+	import { countries, countryLabel } from '#lib/waf/countries.ts'
 
 	/**
 	 * Searchable country picker — a thin wrapper over {@link OptionSelect}. The

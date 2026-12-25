@@ -1,12 +1,12 @@
 <script lang="ts">
 	import { goto } from '$app/navigation'
-	import NoDataRow from '$lib/components/NoDataRow.svelte'
-	import * as modal from '$lib/modal'
-	import api from '$lib/api'
-	import ErrorRow from '$lib/components/ErrorRow.svelte'
-	import GuardedButton from '$lib/components/GuardedButton.svelte'
-	import { denyTooltip, getPermissionContext } from '$lib/permission'
-	import { registerPageActions } from '$lib/pageactions/store.svelte'
+	import NoDataRow from '#lib/components/NoDataRow.svelte'
+	import * as modal from '#lib/modal/index.ts'
+	import api from '#lib/api/index.ts'
+	import ErrorRow from '#lib/components/ErrorRow.svelte'
+	import GuardedButton from '#lib/components/GuardedButton.svelte'
+	import { denyTooltip, getPermissionContext } from '#lib/permission.ts'
+	import { registerPageActions } from '#lib/pageactions/store.svelte.ts'
 	import type { PageData } from './$types'
 
 	const { can } = getPermissionContext()

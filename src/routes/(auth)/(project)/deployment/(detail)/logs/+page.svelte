@@ -1,6 +1,6 @@
 <script lang="ts">
-	import LiveLogs from '$lib/deployment/LiveLogs.svelte'
-	import HistoryLogs from '$lib/deployment/HistoryLogs.svelte'
+	import LiveLogs from '#lib/deployment/LiveLogs.svelte'
+	import HistoryLogs from '#lib/deployment/HistoryLogs.svelte'
 	import type { PageData } from './$types'
 
 	const { data }: { data: PageData } = $props()

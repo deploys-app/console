@@ -1,14 +1,14 @@
 <script lang="ts">
 	import { onMount, untrack } from 'svelte'
-	import api from '$lib/api'
-	import * as modal from '$lib/modal'
-	import GuardedButton from '$lib/components/GuardedButton.svelte'
-	import { kindMeta, hashHue, relTime, classifyListError } from '$lib/errors/format'
-	import ErrorsRail from '$lib/errors/ErrorsRail.svelte'
-	import KindBadge from '$lib/errors/KindBadge.svelte'
-	import StatusChip from '$lib/errors/StatusChip.svelte'
-	import StatePane from '$lib/errors/StatePane.svelte'
-	import LoadMoreBar from '$lib/errors/LoadMoreBar.svelte'
+	import api from '#lib/api/index.ts'
+	import * as modal from '#lib/modal/index.ts'
+	import GuardedButton from '#lib/components/GuardedButton.svelte'
+	import { kindMeta, hashHue, relTime, classifyListError } from '#lib/errors/format.ts'
+	import ErrorsRail from '#lib/errors/ErrorsRail.svelte'
+	import KindBadge from '#lib/errors/KindBadge.svelte'
+	import StatusChip from '#lib/errors/StatusChip.svelte'
+	import StatePane from '#lib/errors/StatePane.svelte'
+	import LoadMoreBar from '#lib/errors/LoadMoreBar.svelte'
 	import type { PageData } from './$types'
 
 	const { data }: { data: PageData } = $props()
@@ -25,7 +25,7 @@
 	const TRIAGE_PERMISSION = 'error.update'
 
 	// Shared logic (STATUS_FILTERS/SORT_OPTIONS/kindMeta/hashHue/relTime/
-	// classifyListError) and the rail/badge/chip UI live in $lib/errors.
+	// classifyListError) and the rail/badge/chip UI live in #lib/errors.
 	type StatusFilter = Api.ErrorStatusFilter
 
 	// Deep-linked arrivals default to "all" so the target issue is present

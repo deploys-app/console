@@ -11,7 +11,7 @@
 // exercised against something realistic via `bun dev:mock`.
 
 import type { RequestHandler } from './$types'
-import { env } from '$env/dynamic/private'
+import { MOCK_API } from '$app/env/private'
 
 // Full pod names (`<kubeName>-<projectID>-<rsHash>-<podHash>`) for an id-named
 // deployment, so the logs page exercises pod-name prefix stripping — only the
@@ -62,7 +62,7 @@ function nextEntry () {
 }
 
 export const GET: RequestHandler = async ({ url }) => {
-	if (!env.MOCK_API) return new Response('not found', { status: 404 })
+	if (!MOCK_API) return new Response('not found', { status: 404 })
 
 	const wantsText = url.searchParams.get('type') === 'text' || url.searchParams.get('raw') === '1'
 

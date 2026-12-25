@@ -1,14 +1,14 @@
 <script lang="ts">
 	import type { PageData } from './$types'
-	import api from '$lib/api'
-	import * as format from '$lib/format'
-	import * as modal from '$lib/modal'
-	import NoDataRow from '$lib/components/NoDataRow.svelte'
-	import ErrorRow from '$lib/components/ErrorRow.svelte'
-	import GuardedButton from '$lib/components/GuardedButton.svelte'
-	import WafListModal from '$lib/components/WafListModal.svelte'
-	import { getPermissionContext } from '$lib/permission'
-	import { registerPageActions } from '$lib/pageactions/store.svelte'
+	import api from '#lib/api/index.ts'
+	import * as format from '#lib/format/index.ts'
+	import * as modal from '#lib/modal/index.ts'
+	import NoDataRow from '#lib/components/NoDataRow.svelte'
+	import ErrorRow from '#lib/components/ErrorRow.svelte'
+	import GuardedButton from '#lib/components/GuardedButton.svelte'
+	import WafListModal from '#lib/components/WafListModal.svelte'
+	import { getPermissionContext } from '#lib/permission.ts'
+	import { registerPageActions } from '#lib/pageactions/store.svelte.ts'
 
 	const { data }: { data: PageData } = $props()
 

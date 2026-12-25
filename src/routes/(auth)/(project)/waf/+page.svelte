@@ -1,15 +1,15 @@
 <script lang="ts">
 	import type { PageData } from './$types'
-	import NoDataRow from '$lib/components/NoDataRow.svelte'
-	import ErrorRow from '$lib/components/ErrorRow.svelte'
-	import Sparkline from '$lib/components/Sparkline.svelte'
-	import GuardedButton from '$lib/components/GuardedButton.svelte'
-	import WafCopyModal from '$lib/components/WafCopyModal.svelte'
+	import NoDataRow from '#lib/components/NoDataRow.svelte'
+	import ErrorRow from '#lib/components/ErrorRow.svelte'
+	import Sparkline from '#lib/components/Sparkline.svelte'
+	import GuardedButton from '#lib/components/GuardedButton.svelte'
+	import WafCopyModal from '#lib/components/WafCopyModal.svelte'
 	import { onMount, untrack } from 'svelte'
-	import api from '$lib/api'
-	import * as format from '$lib/format'
-	import { getPermissionContext } from '$lib/permission'
-	import { registerPageActions, type PageAction } from '$lib/pageactions/store.svelte'
+	import api from '#lib/api/index.ts'
+	import * as format from '#lib/format/index.ts'
+	import { getPermissionContext } from '#lib/permission.ts'
+	import { registerPageActions, type PageAction } from '#lib/pageactions/store.svelte.ts'
 
 	const { data }: { data: PageData } = $props()
 

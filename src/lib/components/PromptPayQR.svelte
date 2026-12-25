@@ -1,6 +1,6 @@
 <script lang="ts">
 	import qrcode from 'qrcode-generator'
-	import { canPromptPay, promptPayPayload } from '$lib/promptpay'
+	import { canPromptPay, promptPayPayload } from '#lib/promptpay.ts'
 
 	interface Props {
 		/** PromptPay id: mobile number, national/company tax ID, or e-wallet id. */

@@ -1,6 +1,6 @@
 <script lang="ts">
-	import ErrorRow from '$lib/components/ErrorRow.svelte'
-	import { billingRoleLabel } from '$lib/billing'
+	import ErrorRow from '#lib/components/ErrorRow.svelte'
+	import { billingRoleLabel } from '#lib/billing.ts'
 	import type { PageData } from './$types'
 
 	const { data }: { data: PageData } = $props()

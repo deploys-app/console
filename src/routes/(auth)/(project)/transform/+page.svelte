@@ -1,12 +1,12 @@
 <script lang="ts">
 	import type { PageData } from './$types'
-	import NoDataRow from '$lib/components/NoDataRow.svelte'
-	import ErrorRow from '$lib/components/ErrorRow.svelte'
-	import GuardedButton from '$lib/components/GuardedButton.svelte'
+	import NoDataRow from '#lib/components/NoDataRow.svelte'
+	import ErrorRow from '#lib/components/ErrorRow.svelte'
+	import GuardedButton from '#lib/components/GuardedButton.svelte'
 	import { onMount } from 'svelte'
-	import api from '$lib/api'
-	import { getPermissionContext } from '$lib/permission'
-	import { registerPageActions } from '$lib/pageactions/store.svelte'
+	import api from '#lib/api/index.ts'
+	import { getPermissionContext } from '#lib/permission.ts'
+	import { registerPageActions } from '#lib/pageactions/store.svelte.ts'
 
 	const { data }: { data: PageData } = $props()
 

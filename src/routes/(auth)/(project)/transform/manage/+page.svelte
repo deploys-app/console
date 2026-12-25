@@ -1,19 +1,19 @@
 <script lang="ts">
 	import type { PageData } from './$types'
-	import type { RuleForm } from '$lib/transform/rules'
+	import type { RuleForm } from '#lib/transform/rules.ts'
 	import { untrack } from 'svelte'
 	import { goto } from '$app/navigation'
-	import * as modal from '$lib/modal'
-	import api from '$lib/api'
-	import DangerZone from '$lib/components/DangerZone.svelte'
-	import GuardedButton from '$lib/components/GuardedButton.svelte'
+	import * as modal from '#lib/modal/index.ts'
+	import api from '#lib/api/index.ts'
+	import DangerZone from '#lib/components/DangerZone.svelte'
+	import GuardedButton from '#lib/components/GuardedButton.svelte'
 	import {
 		phaseLabels,
 		modeLabels,
 		describeRule,
 		normalizeRules,
 		toApiRules
-	} from '$lib/transform/rules'
+	} from '#lib/transform/rules.ts'
 
 	const { data }: { data: PageData } = $props()
 

@@ -52,7 +52,7 @@ Never commit screenshots into the source tree on `main` just to embed them.
 
 ## Architecture
 
-This is a **SvelteKit 2** console for deploys.app, a deployment platform. It uses **Svelte 5** runes (`$state`, `$derived`, `$props`). The production build comes from `@sveltejs/adapter-node` and is served over h2c by Bun (`server.js`; see the Dockerfile). There is no Node.js install: `bunfig.toml` runs package CLIs on Bun, and `.tool-versions` pins only Bun.
+This is a **SvelteKit 3** console for deploys.app, a deployment platform. It uses **Svelte 5** runes (`$state`, `$derived`, `$props`). The production build comes from `@sveltejs/adapter-node` and is served over h2c by Bun (`server.js`; see the Dockerfile). There is no Node.js install: `bunfig.toml` runs package CLIs on Bun, and `.tool-versions` pins only Bun.
 
 ### Route layout
 
@@ -76,7 +76,7 @@ The `(auth)` and `(project)` parentheses are SvelteKit route groups — they sha
 All API calls go through a single proxy: `POST /api/{fnName}`.
 
 - **Client side**: `src/lib/api/index.ts` — `api.invoke(fnName, args, fetch)` posts to the local proxy.
-- **Server side**: `src/routes/api/[fn]/+server.ts` — reads token from cookies, forwards to `env.API_ENDPOINT` (https://api.deploys.app) with `Authorization: bearer {token}`.
+- **Server side**: `src/routes/api/[fn]/+server.ts` — reads token from cookies, forwards to `API_ENDPOINT` (from `$app/env/private`, default https://api.deploys.app; every env var must be declared in `src/env.ts` or it is not exposed) with `Authorization: bearer {token}`.
 - **Cache invalidation**: `api.invalidate(fn)` / `api.intervalInvalidate(cb, interval)` for polling.
 - **Error handling**: `api: unauthorized` → reloads page; `api: forbidden` → `error.forbidden`; `api: validate error` → `error.validate[]`; `api: * not found` → `error.notFound`.
 - **Mock mode (offline dev)**: `bun dev:mock` (sets `MOCK_API=1`). Both proxies (`api/[fn]` and `api/registry/[fn]`) short-circuit to static fixtures in `src/lib/server/mock.ts`, skipping the token check — no real backend or OAuth sign-in needed. Add/adjust a fixture in `mock.ts` (`handlers` map) when adding a new API call; unknown functions log a warning and return an empty `ok` response.
@@ -121,9 +121,12 @@ Two complementary patterns:
 
 ### Language note
 
-The codebase is **TypeScript** (fully strict: `strict` + `noImplicitAny`), checked via `svelte-check` against `tsconfig.json`. The JS-with-JSDoc → TS migration is complete: every file under `src/` is `.ts` or a `.svelte` with `<script lang="ts">`. (`allowJs` stays on only for the root tooling configs like `vite.config.js`/`svelte.config.js`; `checkJs` is off so those don't need strict typing.)
+The codebase is **TypeScript** (fully strict: `strict` + `noImplicitAny`), checked via `svelte-check` against `tsconfig.json`. The JS-with-JSDoc → TS migration is complete: every file under `src/` is `.ts` or a `.svelte` with `<script lang="ts">`. (`allowJs` and `checkJs` are off: the remaining `.js`, `server.js` and `tests/`, is outside the type-checked program.)
 
 - **Write new code in TypeScript**: `.ts` modules and `.svelte` components with `<script lang="ts">`, typing props via an `interface Props` + `const { … }: Props = $props()`.
+- Import from `src/lib` as `#lib/<file>` **with the file extension** (e.g. `#lib/api/index.ts`), declared under `imports` in `package.json`.
+- SvelteKit is configured in `vite.config.ts`; there is no `svelte.config.js`.
+- `goto()` only accepts URLs of pages. For a server endpoint (`/auth/signin`) or an external URL use `window.location.href`.
 - Type SvelteKit `load` functions with `PageLoad` / `LayoutLoad` (etc.) imported from `./$types`.
 - Shared API types live in `src/types/api.d.ts` under the global `Api` namespace (no import needed).
 - When converting an existing file, lift its JSDoc `@type`/`@typedef` annotations into real TS types and delete the JSDoc.

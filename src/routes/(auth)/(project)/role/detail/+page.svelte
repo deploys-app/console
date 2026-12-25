@@ -1,13 +1,13 @@
 <script lang="ts">
 	import type { PageData } from './$types'
 	import { goto } from '$app/navigation'
-	import * as format from '$lib/format'
-	import * as modal from '$lib/modal'
-	import api from '$lib/api'
-	import DangerZone from '$lib/components/DangerZone.svelte'
-	import GuardedButton from '$lib/components/GuardedButton.svelte'
-	import { getPermissionContext } from '$lib/permission'
-	import { registerPageActions } from '$lib/pageactions/store.svelte'
+	import * as format from '#lib/format/index.ts'
+	import * as modal from '#lib/modal/index.ts'
+	import api from '#lib/api/index.ts'
+	import DangerZone from '#lib/components/DangerZone.svelte'
+	import GuardedButton from '#lib/components/GuardedButton.svelte'
+	import { getPermissionContext } from '#lib/permission.ts'
+	import { registerPageActions } from '#lib/pageactions/store.svelte.ts'
 
 	const { data }: { data: PageData } = $props()
 

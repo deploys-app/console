@@ -1,12 +1,12 @@
 <script lang="ts">
-	import { setupCopy } from '$lib/clipboard'
+	import { setupCopy } from '#lib/clipboard.ts'
 	import { onMount } from 'svelte'
 	import { goto } from '$app/navigation'
 	import type { PageData } from './$types'
-	import * as modal from '$lib/modal'
-	import api from '$lib/api'
-	import DangerZone from '$lib/components/DangerZone.svelte'
-	import GuardedButton from '$lib/components/GuardedButton.svelte'
+	import * as modal from '#lib/modal/index.ts'
+	import api from '#lib/api/index.ts'
+	import DangerZone from '#lib/components/DangerZone.svelte'
+	import GuardedButton from '#lib/components/GuardedButton.svelte'
 
 	const { data }: { data: PageData } = $props()
 

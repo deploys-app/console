@@ -1,9 +1,9 @@
 <script lang="ts">
 	import type { Snippet } from 'svelte'
 	import { onMount } from 'svelte'
-	import { browser } from '$app/environment'
+	import { browser } from '$app/env'
 	import { beforeNavigate, onNavigate } from '$app/navigation'
-	import { updated } from '$app/stores'
+	import { updated } from '$app/state'
 
 	const { children }: { children: Snippet } = $props()
 
@@ -19,8 +19,11 @@
 	})
 
 	if (browser) {
-		beforeNavigate(({ cancel, willUnload, to }) => {
-			if ($updated && !willUnload && to?.url) {
+		beforeNavigate(({ cancel, willUnload, to, shallow }) => {
+			// Shallow routing only rewrites the URL of the page we are already on (a
+			// metrics range change), so it must not trigger the new-version reload.
+			if (shallow) return
+			if (updated.current && !willUnload && to?.url) {
 				// A stale client must fully reload, and must not also run the
 				// client navigation. Otherwise onNavigate starts a view transition
 				// that waits on navigation.complete while this document unloads.
@@ -41,6 +44,9 @@
 	// can change what's rendered — path or query (project switch, filters) —
 	// skipping only hash-only jumps within the same page.
 	onNavigate((navigation) => {
+		// A shallow navigation keeps the current page rendered, so there is nothing
+		// to crossfade.
+		if (navigation.shallow) return
 		if (!document.startViewTransition) return
 		if (navigation.from?.url.pathname === navigation.to?.url.pathname &&
 			navigation.from?.url.search === navigation.to?.url.search) return

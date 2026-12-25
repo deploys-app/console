@@ -1,9 +1,9 @@
 <script lang="ts">
-	import ListTable from '$lib/components/ListTable.svelte'
-	import * as modal from '$lib/modal'
-	import StatusIcon from '$lib/components/StatusIcon.svelte'
-	import api from '$lib/api'
-	import GuardedButton from '$lib/components/GuardedButton.svelte'
+	import ListTable from '#lib/components/ListTable.svelte'
+	import * as modal from '#lib/modal/index.ts'
+	import StatusIcon from '#lib/components/StatusIcon.svelte'
+	import api from '#lib/api/index.ts'
+	import GuardedButton from '#lib/components/GuardedButton.svelte'
 	import type { PageData } from './$types'
 
 	const { data }: { data: PageData } = $props()

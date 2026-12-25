@@ -1,11 +1,11 @@
 <script lang="ts">
 	import { tick, untrack } from 'svelte'
-	import { page } from '$app/stores'
-	import { replaceState } from '$app/navigation'
-	import api from '$lib/api'
-	import Chart from '$lib/components/Chart.svelte'
-	import Select from '$lib/components/Select.svelte'
-	import type { MetricSeries } from '$lib/charts/util'
+	import { page } from '$app/state'
+	import { goto } from '$app/navigation'
+	import api from '#lib/api/index.ts'
+	import Chart from '#lib/components/Chart.svelte'
+	import Select from '#lib/components/Select.svelte'
+	import type { MetricSeries } from '#lib/charts/util.ts'
 
 	/**
 	 * Daily egress + storage usage charts for a project-level feature (Dropbox,
@@ -27,7 +27,7 @@
 	]
 
 	const filter = $state({
-		range: $page.url.searchParams.get('range') || '30d'
+		range: page.url.searchParams.get('range') || '30d'
 	})
 
 	let egress = $state<MetricSeries[]>([])
@@ -55,9 +55,9 @@
 	// Persist the selected range in the URL so it survives reloads and is
 	// shareable, then refetch. Mirrors the cache/WAF metrics pages.
 	function selectRange () {
-		const u = new URL($page.url)
+		const u = new URL(page.url.href)
 		u.searchParams.set('range', filter.range)
-		replaceState(u, {})
+		goto(u, { shallow: true, replace: true })
 		fetchMetrics(true)
 	}
 

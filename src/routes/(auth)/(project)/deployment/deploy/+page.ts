@@ -1,6 +1,6 @@
 import { error, redirect } from '@sveltejs/kit'
-import api from '$lib/api'
-import { hasPermission } from '$lib/permission'
+import api from '#lib/api/index.ts'
+import { hasPermission } from '#lib/permission.ts'
 import type { PageLoad } from './$types'
 
 // Order is the deny tooltip: the first grant the caller lacks.

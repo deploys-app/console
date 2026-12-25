@@ -1,18 +1,18 @@
 <script lang="ts">
 	import type { PageData } from './$types'
-	import type { LineSeries } from '$lib/charts/util'
+	import type { LineSeries } from '#lib/charts/util.ts'
 	import { untrack } from 'svelte'
-	import { page } from '$app/stores'
-	import { replaceState } from '$app/navigation'
-	import api from '$lib/api'
-	import * as modal from '$lib/modal'
-	import * as format from '$lib/format'
-	import { actionLabels } from '$lib/waf/rules'
-	import { describeKey, modeLabels } from '$lib/waf/limits'
-	import { RANGE_SECONDS, RANGE_LABEL, BUCKET_SECONDS } from '$lib/metrics'
-	import RangeSwitch from '$lib/components/RangeSwitch.svelte'
-	import WafActivityChart from '$lib/components/WafActivityChart.svelte'
-	import LineChart from '$lib/components/LineChart.svelte'
+	import { page } from '$app/state'
+	import { goto } from '$app/navigation'
+	import api from '#lib/api/index.ts'
+	import * as modal from '#lib/modal/index.ts'
+	import * as format from '#lib/format/index.ts'
+	import { actionLabels } from '#lib/waf/rules.ts'
+	import { describeKey, modeLabels } from '#lib/waf/limits.ts'
+	import { RANGE_SECONDS, RANGE_LABEL, BUCKET_SECONDS } from '#lib/metrics.ts'
+	import RangeSwitch from '#lib/components/RangeSwitch.svelte'
+	import WafActivityChart from '#lib/components/WafActivityChart.svelte'
+	import LineChart from '#lib/components/LineChart.svelte'
 
 	const { data }: { data: PageData } = $props()
 
@@ -34,7 +34,7 @@
 	// sits at the top of the column.
 	const ACTION_ORDER: Api.WafAction[] = ['allow', 'log', 'block']
 
-	const initialRange = $page.url.searchParams.get('range')
+	const initialRange = page.url.searchParams.get('range')
 	let range = $state(initialRange && RANGE_SECONDS[initialRange] ? initialRange : '1d')
 
 	let loading = $state(true)
@@ -84,9 +84,9 @@
 	function selectRange (r: string) {
 		if (r === range) return
 		range = r
-		const u = new URL($page.url)
+		const u = new URL(page.url.href)
 		u.searchParams.set('range', r)
-		replaceState(u, {})
+		goto(u, { shallow: true, replace: true })
 		result = null
 		limitResult = null
 		fetchMetrics()

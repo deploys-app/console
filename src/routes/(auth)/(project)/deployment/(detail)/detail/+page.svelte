@@ -1,14 +1,14 @@
 <script lang="ts">
 	import { onMount } from 'svelte'
-	import { setupCopy } from '$lib/clipboard'
-	import * as format from '$lib/format'
-	import { goto, invalidateAll } from '$app/navigation'
-	import * as modal from '$lib/modal'
-	import api from '$lib/api'
-	import DangerZone from '$lib/components/DangerZone.svelte'
-	import GuardedButton from '$lib/components/GuardedButton.svelte'
-	import Secret from '$lib/components/Secret.svelte'
-	import EnvGroupModal from '$lib/components/EnvGroupModal.svelte'
+	import { setupCopy } from '#lib/clipboard.ts'
+	import * as format from '#lib/format/index.ts'
+	import { goto, refreshAll } from '$app/navigation'
+	import * as modal from '#lib/modal/index.ts'
+	import api from '#lib/api/index.ts'
+	import DangerZone from '#lib/components/DangerZone.svelte'
+	import GuardedButton from '#lib/components/GuardedButton.svelte'
+	import Secret from '#lib/components/Secret.svelte'
+	import EnvGroupModal from '#lib/components/EnvGroupModal.svelte'
 	import type { PageData } from './$types'
 
 	const { data }: { data: PageData } = $props()
@@ -95,7 +95,7 @@
 			return
 		}
 		extendOpen = false
-		await invalidateAll()
+		await refreshAll()
 	}
 </script>
 

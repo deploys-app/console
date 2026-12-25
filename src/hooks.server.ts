@@ -1,5 +1,4 @@
-import type { Handle } from '@sveltejs/kit'
-import { sequence } from '@sveltejs/kit/hooks'
+import { sequence, type Handle } from '@sveltejs/kit/hooks'
 
 const theme: Handle = async ({ event, resolve }) => {
 	// Only force a class for an explicit choice. With no cookie the default is

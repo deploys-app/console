@@ -1,11 +1,11 @@
 <script lang="ts">
-	import * as modal from '$lib/modal'
-	import api from '$lib/api'
-	import Select from '$lib/components/Select.svelte'
-	import GuardedButton from '$lib/components/GuardedButton.svelte'
-	import NoDataRow from '$lib/components/NoDataRow.svelte'
-	import ErrorRow from '$lib/components/ErrorRow.svelte'
-	import { denyTooltip, getPermissionContext } from '$lib/permission'
+	import * as modal from '#lib/modal/index.ts'
+	import api from '#lib/api/index.ts'
+	import Select from '#lib/components/Select.svelte'
+	import GuardedButton from '#lib/components/GuardedButton.svelte'
+	import NoDataRow from '#lib/components/NoDataRow.svelte'
+	import ErrorRow from '#lib/components/ErrorRow.svelte'
+	import { denyTooltip, getPermissionContext } from '#lib/permission.ts'
 	import type { PageData } from './$types'
 
 	const { can } = getPermissionContext()

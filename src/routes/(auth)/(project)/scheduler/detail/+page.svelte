@@ -1,14 +1,14 @@
 <script lang="ts">
-	import { goto, invalidateAll } from '$app/navigation'
+	import { goto, refreshAll } from '$app/navigation'
 	import type { PageData } from './$types'
-	import * as format from '$lib/format'
-	import * as modal from '$lib/modal'
-	import api from '$lib/api'
-	import DangerZone from '$lib/components/DangerZone.svelte'
-	import GuardedButton from '$lib/components/GuardedButton.svelte'
-	import StatusIcon from '$lib/components/StatusIcon.svelte'
-	import { getPermissionContext } from '$lib/permission'
-	import { registerPageActions, type PageAction } from '$lib/pageactions/store.svelte'
+	import * as format from '#lib/format/index.ts'
+	import * as modal from '#lib/modal/index.ts'
+	import api from '#lib/api/index.ts'
+	import DangerZone from '#lib/components/DangerZone.svelte'
+	import GuardedButton from '#lib/components/GuardedButton.svelte'
+	import StatusIcon from '#lib/components/StatusIcon.svelte'
+	import { getPermissionContext } from '#lib/permission.ts'
+	import { registerPageActions, type PageAction } from '#lib/pageactions/store.svelte.ts'
 
 	const { data }: { data: PageData } = $props()
 
@@ -24,7 +24,7 @@
 	// poll the list while anything is still pending and stop once it resolves.
 	$effect(() => {
 		if (!hasPending) return
-		const t = setTimeout(() => { invalidateAll() }, 3000)
+		const t = setTimeout(() => { refreshAll() }, 3000)
 		return () => clearTimeout(t)
 	})
 
@@ -44,7 +44,7 @@
 						modal.error({ error: resp.error })
 						return
 					}
-					await invalidateAll()
+					await refreshAll()
 				} finally {
 					busy = false
 				}
@@ -68,7 +68,7 @@
 					// The run executes asynchronously — trigger only records a pending
 					// invocation. Reload the log so it shows up; the poll above refreshes
 					// it until it resolves to success/failed.
-					await invalidateAll()
+					await refreshAll()
 				} finally {
 					busy = false
 				}

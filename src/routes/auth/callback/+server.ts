@@ -1,8 +1,8 @@
 import type { RequestHandler } from './$types'
-import { env } from '$env/dynamic/private'
-import { sanitizeRedirect } from '$lib/server/redirect'
+import { AUTH_ENDPOINT, OAUTH2_CLIENT_ID, OAUTH2_CLIENT_SECRET } from '$app/env/private'
+import { sanitizeRedirect } from '#lib/server/redirect.ts'
 
-const authEndpoint = env.AUTH_ENDPOINT || 'https://auth.deploys.app'
+const authEndpoint = AUTH_ENDPOINT || 'https://auth.deploys.app'
 
 export const GET: RequestHandler = async ({ cookies, url }) => {
 	const state = url.searchParams.get('state') ?? ''
@@ -36,15 +36,15 @@ export const GET: RequestHandler = async ({ cookies, url }) => {
 	const body = new URLSearchParams({
 		grant_type: 'authorization_code',
 		code,
-		client_id: env.OAUTH2_CLIENT_ID,
+		client_id: OAUTH2_CLIENT_ID,
 		redirect_uri: callback.toString(),
 		code_verifier: codeVerifier
 	})
 	// Confidential clients (e.g. production) authenticate with a secret; public
 	// clients — local/contributor setups with no secret — rely on PKCE alone, so
 	// only send client_secret when one is configured.
-	if (env.OAUTH2_CLIENT_SECRET) {
-		body.set('client_secret', env.OAUTH2_CLIENT_SECRET)
+	if (OAUTH2_CLIENT_SECRET) {
+		body.set('client_secret', OAUTH2_CLIENT_SECRET)
 	}
 
 	const resp = await fetch(`${authEndpoint}/token`, {

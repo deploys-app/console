@@ -1,6 +1,6 @@
-import api from '$lib/api'
-import { projectMenu } from '$lib/nav'
-import { allPageActions } from '$lib/pageactions/store.svelte'
+import api from '#lib/api/index.ts'
+import { projectMenu } from '#lib/nav.ts'
+import { allPageActions } from '#lib/pageactions/store.svelte.ts'
 
 /**
  * A single searchable item shown in the command palette.

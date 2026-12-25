@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { RANGE_OPTIONS } from '$lib/metrics'
+	import { RANGE_OPTIONS } from '#lib/metrics.ts'
 
 	interface Props {
 		value: string

@@ -8,7 +8,7 @@
 // ops of that phase. The op editor is net-new (cache only has filter+policy);
 // each op is typed and reads only its own subset of fields.
 
-import { makeGenId, withStableIds } from '$lib/form/ids'
+import { makeGenId, withStableIds } from '#lib/form/ids.ts'
 
 // ---- Phase × op legality matrix (mirrors api §2.3) -------------------------
 

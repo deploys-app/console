@@ -1,8 +1,8 @@
 <script lang="ts">
 	import { untrack } from 'svelte'
 	import { goto } from '$app/navigation'
-	import * as modal from '$lib/modal'
-	import api from '$lib/api'
+	import * as modal from '#lib/modal/index.ts'
+	import api from '#lib/api/index.ts'
 	import type { PageData } from './$types'
 
 	const { data }: { data: PageData } = $props()

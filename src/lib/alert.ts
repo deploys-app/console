@@ -4,7 +4,7 @@
  * alertConditionString / alertTargetString (see AlertMetricCPU/Memory/
  * Requests/Egress and AlertPercentThresholdMax).
  */
-import * as format from '$lib/format'
+import * as format from '#lib/format/index.ts'
 
 export interface AlertMetricMeta {
 	value: string

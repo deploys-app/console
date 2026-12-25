@@ -1,4 +1,4 @@
-import api from '$lib/api'
+import api from '#lib/api/index.ts'
 import type { PageLoad } from './$types'
 
 // Initial filter/sort must match the component's defaults so the server-side

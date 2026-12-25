@@ -133,3 +133,32 @@ test.describe('signed-in user', () => {
 		expect(loc.searchParams.get('redirect')).toBeNull()
 	})
 })
+
+test.describe('session expires mid-session', () => {
+	const unauthorized = { ok: false, error: { message: 'api: unauthorized' } }
+
+	test('a rejected token on a client navigation leads to the sign-in page, whose link starts OAuth', async ({ page }) => {
+		await page.goto('/deployment?project=test-project')
+		await setMocks({ 'me.get': unauthorized, 'route.list': unauthorized })
+
+		await page.locator('.sidebar-wrapper').getByRole('link', { name: 'Routes' }).click()
+		const signin = page.getByRole('link', { name: 'Sign in' })
+		await expect(signin).toBeVisible()
+
+		// /auth/signin is a server endpoint, not a page: it must be a document load.
+		const request = page.waitForRequest((req) =>
+			req.isNavigationRequest() && new URL(req.url()).pathname === '/auth/signin')
+		await signin.click()
+		await request
+	})
+
+	test('a missing token on a client navigation goes straight to /auth/signin', async ({ page, context }) => {
+		await page.goto('/deployment?project=test-project')
+		await context.clearCookies({ name: 'token' })
+
+		const request = page.waitForRequest((req) =>
+			req.isNavigationRequest() && new URL(req.url()).pathname === '/auth/signin')
+		await page.locator('.sidebar-wrapper').getByRole('link', { name: 'Routes' }).click()
+		await request
+	})
+})

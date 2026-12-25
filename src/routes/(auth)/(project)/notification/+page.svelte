@@ -1,7 +1,7 @@
 <script lang="ts">
 	import type { PageData } from './$types'
-	import ListTable from '$lib/components/ListTable.svelte'
-	import { denyTooltip, getPermissionContext } from '$lib/permission'
+	import ListTable from '#lib/components/ListTable.svelte'
+	import { denyTooltip, getPermissionContext } from '#lib/permission.ts'
 
 	const { can } = getPermissionContext()
 

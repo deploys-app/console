@@ -1,10 +1,10 @@
 <script lang="ts">
 	import { onMount, type Snippet } from 'svelte'
-	import api from '$lib/api'
-	import StatusIcon from '$lib/components/StatusIcon.svelte'
-	import { page } from '$app/stores'
-	import { getPermissionContext } from '$lib/permission'
-	import { registerPageActions } from '$lib/pageactions/store.svelte'
+	import api from '#lib/api/index.ts'
+	import StatusIcon from '#lib/components/StatusIcon.svelte'
+	import { page } from '$app/state'
+	import { getPermissionContext } from '#lib/permission.ts'
+	import { registerPageActions } from '#lib/pageactions/store.svelte.ts'
 	import type { LayoutData } from './$types'
 
 	const { data, children }: { data: LayoutData, children: Snippet } = $props()
@@ -58,12 +58,12 @@
 <div class="panel is-level-300 grid gap-6">
 	<div class="tabs is-variant-underline w-full flex-col lg:flex-row">
 		<a class="tab-button"
-			class:is-active={$page.url.pathname === '/disk/metrics'}
+			class:is-active={page.url.pathname === '/disk/metrics'}
 			href={`/disk/metrics?project=${project}&location=${disk.location}&name=${disk.name}`}>
 			Metric
 		</a>
 		<a class="tab-button"
-			class:is-active={$page.url.pathname === '/disk/detail'}
+			class:is-active={page.url.pathname === '/disk/detail'}
 			href={`/disk/detail?project=${project}&location=${disk.location}&name=${disk.name}`}>
 			Details
 		</a>

@@ -1,12 +1,12 @@
 <script lang="ts">
 	import type { PageData } from './$types'
-	import ErrorRow from '$lib/components/ErrorRow.svelte'
-	import NoDataRow from '$lib/components/NoDataRow.svelte'
-	import GuardedButton from '$lib/components/GuardedButton.svelte'
-	import RegistryGcModal from '$lib/components/RegistryGcModal.svelte'
-	import * as modal from '$lib/modal'
-	import * as format from '$lib/format'
-	import api from '$lib/api'
+	import ErrorRow from '#lib/components/ErrorRow.svelte'
+	import NoDataRow from '#lib/components/NoDataRow.svelte'
+	import GuardedButton from '#lib/components/GuardedButton.svelte'
+	import RegistryGcModal from '#lib/components/RegistryGcModal.svelte'
+	import * as modal from '#lib/modal/index.ts'
+	import * as format from '#lib/format/index.ts'
+	import api from '#lib/api/index.ts'
 
 	const { data }: { data: PageData } = $props()
 

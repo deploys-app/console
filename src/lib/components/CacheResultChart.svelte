@@ -1,6 +1,6 @@
 <script lang="ts">
 	import dayjs from 'dayjs'
-	import { niceScale } from '$lib/charts/util'
+	import { niceScale } from '#lib/charts/util.ts'
 
 	/**
 	 * A stacked-column view of edge response-cache outcomes over time, one stack

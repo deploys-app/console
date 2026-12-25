@@ -1,5 +1,5 @@
 import { error } from '@sveltejs/kit'
-import api from '$lib/api'
+import api from '#lib/api/index.ts'
 import type { PageLoad } from './$types'
 
 export const load: PageLoad = async ({ parent, fetch }) => {

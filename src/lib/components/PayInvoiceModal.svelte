@@ -1,5 +1,5 @@
 <script lang="ts">
-	import PromptPayQR from '$lib/components/PromptPayQR.svelte'
+	import PromptPayQR from '#lib/components/PromptPayQR.svelte'
 
 	// Max upload size, mirrors api.MaxTransferSlipSize (10 MiB). The server
 	// enforces this too; checking here gives instant feedback.

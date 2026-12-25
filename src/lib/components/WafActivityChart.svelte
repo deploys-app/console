@@ -1,6 +1,6 @@
 <script lang="ts">
 	import dayjs from 'dayjs'
-	import { niceScale } from '$lib/charts/util'
+	import { niceScale } from '#lib/charts/util.ts'
 
 	/**
 	 * A stacked-column view of WAF matches over time, one stack segment per action
