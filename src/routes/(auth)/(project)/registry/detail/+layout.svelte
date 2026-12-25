@@ -1,8 +1,8 @@
 <script lang="ts">
 	import type { LayoutData } from './$types'
 	import type { Snippet } from 'svelte'
-	import * as format from '$lib/format'
-	import { page } from '$app/stores'
+	import * as format from '#lib/format/index.ts'
+	import { page } from '$app/state'
 
 	const { data, children }: { data: LayoutData, children: Snippet } = $props()
 
@@ -33,12 +33,12 @@
 <div class="panel is-level-300 grid gap-6">
 	<div class="tabs is-variant-underline w-full flex-col lg:flex-row">
 		<a class="tab-button"
-			class:is-active={$page.url.pathname === '/registry/detail/tags'}
+			class:is-active={page.url.pathname === '/registry/detail/tags'}
 			href={`/registry/detail/tags?project=${project}&repository=${id}`}>
 			Tags
 		</a>
 		<a class="tab-button"
-			class:is-active={$page.url.pathname === '/registry/detail/manifests'}
+			class:is-active={page.url.pathname === '/registry/detail/manifests'}
 			href={`/registry/detail/manifests?project=${project}&repository=${id}`}>
 			Manifests
 		</a>

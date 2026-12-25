@@ -1,10 +1,10 @@
 <script lang="ts">
 	import { onMount } from 'svelte'
-	import { invalidateAll } from '$app/navigation'
+	import { refreshAll } from '$app/navigation'
 	import type { PageData } from './$types'
-	import ListTable from '$lib/components/ListTable.svelte'
-	import { alertConditionString, alertTargetString, alertValueString } from '$lib/alert'
-	import { denyTooltip, getPermissionContext } from '$lib/permission'
+	import ListTable from '#lib/components/ListTable.svelte'
+	import { alertConditionString, alertTargetString, alertValueString } from '#lib/alert.ts'
+	import { denyTooltip, getPermissionContext } from '#lib/permission.ts'
 
 	const { can } = getPermissionContext()
 
@@ -24,7 +24,7 @@
 	function scheduleReload () {
 		reloadTimeout && clearTimeout(reloadTimeout)
 		reloadTimeout = setTimeout(async () => {
-			await invalidateAll()
+			await refreshAll()
 			scheduleReload()
 		}, RELOAD_INTERVAL_MS)
 	}

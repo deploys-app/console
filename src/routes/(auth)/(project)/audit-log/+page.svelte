@@ -5,13 +5,13 @@
 	import { goto } from '$app/navigation'
 	import { DatePicker } from '@svelte-plugins/datepicker'
 	import dayjs from 'dayjs'
-	import api from '$lib/api'
-	import NoDataRow from '$lib/components/NoDataRow.svelte'
-	import ErrorRow from '$lib/components/ErrorRow.svelte'
-	import OutcomeBadge from '$lib/components/OutcomeBadge.svelte'
-	import ChannelBadge from '$lib/components/ChannelBadge.svelte'
-	import Select from '$lib/components/Select.svelte'
-	import * as format from '$lib/format'
+	import api from '#lib/api/index.ts'
+	import NoDataRow from '#lib/components/NoDataRow.svelte'
+	import ErrorRow from '#lib/components/ErrorRow.svelte'
+	import OutcomeBadge from '#lib/components/OutcomeBadge.svelte'
+	import ChannelBadge from '#lib/components/ChannelBadge.svelte'
+	import Select from '#lib/components/Select.svelte'
+	import * as format from '#lib/format/index.ts'
 
 	// Must match the LIMIT used by +page.js so a "full" first page implies more
 	// rows are available on the server.
@@ -169,7 +169,9 @@
 			if (form.outcome) q.set('outcome', form.outcome)
 			if (form.startDate) q.set('after', new Date(form.startDate).toISOString())
 			if (form.endDate) q.set('before', new Date(form.endDate).toISOString())
-			await goto(`/audit-log?${q.toString()}`, { keepFocus: true })
+			await goto(`/audit-log?${q.toString()}`, { reset: false })
+			// `reset: false` keeps focus on the filters but also the scroll position.
+			scrollTo(0, 0)
 		} finally {
 			applying = false
 		}
@@ -185,7 +187,9 @@
 			form.outcome = ''
 			form.startDate = null
 			form.endDate = null
-			await goto(`/audit-log?project=${project}`, { keepFocus: true })
+			await goto(`/audit-log?project=${project}`, { reset: false })
+			// `reset: false` keeps focus on the filters but also the scroll position.
+			scrollTo(0, 0)
 		} finally {
 			applying = false
 		}

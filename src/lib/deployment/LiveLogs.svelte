@@ -1,8 +1,8 @@
 <script lang="ts">
 	import { onMount } from 'svelte'
 	import { SvelteSet } from 'svelte/reactivity'
-	import { podPrefixStripper } from '$lib/deployment/podName'
-	import { detectSeverity, podHue, relTime, type Severity } from '$lib/deployment/logFormat'
+	import { podPrefixStripper } from '#lib/deployment/podName.ts'
+	import { detectSeverity, podHue, relTime, type Severity } from '#lib/deployment/logFormat.ts'
 	import type { Snippet } from 'svelte'
 
 	// `toggle` is rendered at the start of the rail so the Live/History switch

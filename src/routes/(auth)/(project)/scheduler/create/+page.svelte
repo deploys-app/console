@@ -2,11 +2,11 @@
 	import { untrack } from 'svelte'
 	import { goto } from '$app/navigation'
 	import type { PageData } from './$types'
-	import * as modal from '$lib/modal'
-	import api from '$lib/api'
-	import Select from '$lib/components/Select.svelte'
-	import GuardedButton from '$lib/components/GuardedButton.svelte'
-	import EnvVarEditor from '$lib/components/EnvVarEditor.svelte'
+	import * as modal from '#lib/modal/index.ts'
+	import api from '#lib/api/index.ts'
+	import Select from '#lib/components/Select.svelte'
+	import GuardedButton from '#lib/components/GuardedButton.svelte'
+	import EnvVarEditor from '#lib/components/EnvVarEditor.svelte'
 
 	const { data }: { data: PageData } = $props()
 

@@ -1,13 +1,13 @@
 <script lang="ts">
 	import type { PageData } from './$types'
-	import * as modal from '$lib/modal'
-	import api from '$lib/api'
-	import GuardedButton from '$lib/components/GuardedButton.svelte'
-	import EditGithubLinkModal from '$lib/components/EditGithubLinkModal.svelte'
-	import * as format from '$lib/format'
+	import * as modal from '#lib/modal/index.ts'
+	import api from '#lib/api/index.ts'
+	import GuardedButton from '#lib/components/GuardedButton.svelte'
+	import EditGithubLinkModal from '#lib/components/EditGithubLinkModal.svelte'
+	import * as format from '#lib/format/index.ts'
 	import GitHubNav from './_components/GitHubNav.svelte'
-	import { getPermissionContext } from '$lib/permission'
-	import { registerPageActions } from '$lib/pageactions/store.svelte'
+	import { getPermissionContext } from '#lib/permission.ts'
+	import { registerPageActions } from '#lib/pageactions/store.svelte.ts'
 
 	const { data }: { data: PageData } = $props()
 

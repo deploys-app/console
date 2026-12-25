@@ -1,12 +1,12 @@
 <script lang="ts">
 	import { onMount } from 'svelte'
-	import api from '$lib/api'
-	import { hashHue, relTime, classifyListError } from '$lib/errors/format'
-	import ErrorsRail from '$lib/errors/ErrorsRail.svelte'
-	import KindBadge from '$lib/errors/KindBadge.svelte'
-	import StatusChip from '$lib/errors/StatusChip.svelte'
-	import StatePane from '$lib/errors/StatePane.svelte'
-	import LoadMoreBar from '$lib/errors/LoadMoreBar.svelte'
+	import api from '#lib/api/index.ts'
+	import { hashHue, relTime, classifyListError } from '#lib/errors/format.ts'
+	import ErrorsRail from '#lib/errors/ErrorsRail.svelte'
+	import KindBadge from '#lib/errors/KindBadge.svelte'
+	import StatusChip from '#lib/errors/StatusChip.svelte'
+	import StatePane from '#lib/errors/StatePane.svelte'
+	import LoadMoreBar from '#lib/errors/LoadMoreBar.svelte'
 	import type { PageData } from './$types'
 
 	const { data }: { data: PageData } = $props()
@@ -17,7 +17,7 @@
 	const READ_PERMISSION = 'error.list'
 
 	// Shared logic (STATUS_FILTERS/SORT_OPTIONS/kindMeta/hashHue/relTime/
-	// classifyListError) and the rail/badge/chip UI live in $lib/errors.
+	// classifyListError) and the rail/badge/chip UI live in #lib/errors.
 	type StatusFilter = Api.ErrorStatusFilter
 
 	// Deep-link to this issue on the owning deployment's Errors tab, where the

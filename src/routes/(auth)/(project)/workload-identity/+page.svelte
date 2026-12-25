@@ -1,8 +1,8 @@
 <script lang="ts">
 	import type { PageData } from './$types'
-	import StatusIcon from '$lib/components/StatusIcon.svelte'
-	import ListTable from '$lib/components/ListTable.svelte'
-	import * as format from '$lib/format'
+	import StatusIcon from '#lib/components/StatusIcon.svelte'
+	import ListTable from '#lib/components/ListTable.svelte'
+	import * as format from '#lib/format/index.ts'
 
 	const { data }: { data: PageData } = $props()
 

@@ -1,18 +1,18 @@
 <script lang="ts">
-	import { page } from '$app/stores'
-	import NoDataRow from '$lib/components/NoDataRow.svelte'
-	import LineChart from '$lib/components/LineChart.svelte'
+	import { page } from '$app/state'
+	import NoDataRow from '#lib/components/NoDataRow.svelte'
+	import LineChart from '#lib/components/LineChart.svelte'
 	import { onMount } from 'svelte'
-	import api from '$lib/api'
+	import api from '#lib/api/index.ts'
 	import type { PageData } from './$types'
-	import type { LineSeries } from '$lib/charts/util'
+	import type { LineSeries } from '#lib/charts/util.ts'
 
 	const { data }: { data: PageData } = $props()
 
 	const billingAccount = $derived(data.billingAccount)
 
 	const filter = $state<{ range: string, projectSids: string[] }>({
-		range: $page.url.searchParams.get('range') || 'this_month',
+		range: page.url.searchParams.get('range') || 'this_month',
 		projectSids: []
 	})
 

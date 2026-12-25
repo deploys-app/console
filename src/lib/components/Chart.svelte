@@ -1,7 +1,7 @@
 <script lang="ts">
-	import LineChart from '$lib/components/LineChart.svelte'
-	import { formatBytes, formatNumber } from '$lib/charts/util'
-	import type { LineSeries, MetricSeries } from '$lib/charts/util'
+	import LineChart from '#lib/components/LineChart.svelte'
+	import { formatBytes, formatNumber } from '#lib/charts/util.ts'
+	import type { LineSeries, MetricSeries } from '#lib/charts/util.ts'
 
 	/**
 	 * Metric time-series panel: a titled card wrapping {@link LineChart}. Accepts

@@ -1,6 +1,6 @@
 <script lang="ts">
-	import { page } from '$app/stores'
-	import { projectMenu as projectMenuList } from '$lib/nav'
+	import { page } from '$app/state'
+	import { projectMenu as projectMenuList } from '#lib/nav.ts'
 
 	interface Props {
 		projects: Api.Project[]
@@ -9,8 +9,8 @@
 
 	const { projects, openProjectModal }: Props = $props()
 
-	const pageMenu = $derived($page.data.menu || '')
-	const project = $derived($page.url.searchParams.get('project'))
+	const pageMenu = $derived(page.data.menu || '')
+	const project = $derived(page.url.searchParams.get('project'))
 	const projectName = $derived(projects.find((p) => p.project === project)?.name || project)
 </script>
 

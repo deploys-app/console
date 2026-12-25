@@ -1,6 +1,6 @@
 <script lang="ts">
-	import Select from '$lib/components/Select.svelte'
-	import TagInput from '$lib/components/TagInput.svelte'
+	import Select from '#lib/components/Select.svelte'
+	import TagInput from '#lib/components/TagInput.svelte'
 	import {
 		phaseOpTypes,
 		opTypeLabels,
@@ -9,7 +9,7 @@
 		blankOp,
 		genOpId,
 		type OpForm
-	} from '$lib/transform/rules'
+	} from '#lib/transform/rules.ts'
 
 	interface Props {
 		// The rule's ordered op list (bindable).

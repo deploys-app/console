@@ -1,14 +1,14 @@
 <script lang="ts">
-	import { page } from '$app/stores'
-	import { billingRoleLabel, canManageBilling } from '$lib/billing'
+	import { page } from '$app/state'
+	import { billingRoleLabel, canManageBilling } from '#lib/billing.ts'
 
 	const { children } = $props()
 
 	// The active account (when one is in context). Every account sub-page returns
 	// `billingAccount` from its loader — including its `role` — so the portal
 	// chrome reads it straight off page data instead of re-fetching.
-	const account = $derived($page.data.billingAccount as Api.BillingAccount | undefined)
-	const pathname = $derived($page.url.pathname)
+	const account = $derived(page.data.billingAccount as Api.BillingAccount | undefined)
+	const pathname = $derived(page.url.pathname)
 
 	type Tab = { label: string, icon: string, path: string, match: string[], show: boolean }
 

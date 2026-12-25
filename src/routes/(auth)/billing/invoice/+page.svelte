@@ -1,11 +1,11 @@
 <script lang="ts">
 	import dayjs from 'dayjs'
-	import InvoiceStatusBadge from '$lib/components/InvoiceStatusBadge.svelte'
-	import PayInvoiceModal from '$lib/components/PayInvoiceModal.svelte'
-	import * as format from '$lib/format'
-	import * as modal from '$lib/modal'
-	import api from '$lib/api'
-	import { isInvoiceUnpaid } from '$lib/billing'
+	import InvoiceStatusBadge from '#lib/components/InvoiceStatusBadge.svelte'
+	import PayInvoiceModal from '#lib/components/PayInvoiceModal.svelte'
+	import * as format from '#lib/format/index.ts'
+	import * as modal from '#lib/modal/index.ts'
+	import api from '#lib/api/index.ts'
+	import { isInvoiceUnpaid } from '#lib/billing.ts'
 	import type { PageData } from './$types'
 
 	const { data }: { data: PageData } = $props()

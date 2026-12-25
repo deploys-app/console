@@ -1,10 +1,10 @@
 <script lang="ts" generics="T">
 	import type { Snippet } from 'svelte'
-	import GuardedButton from '$lib/components/GuardedButton.svelte'
-	import NoDataRow from '$lib/components/NoDataRow.svelte'
-	import ErrorRow from '$lib/components/ErrorRow.svelte'
-	import { getPermissionContext } from '$lib/permission'
-	import { registerPageActions } from '$lib/pageactions/store.svelte'
+	import GuardedButton from '#lib/components/GuardedButton.svelte'
+	import NoDataRow from '#lib/components/NoDataRow.svelte'
+	import ErrorRow from '#lib/components/ErrorRow.svelte'
+	import { getPermissionContext } from '#lib/permission.ts'
+	import { registerPageActions } from '#lib/pageactions/store.svelte.ts'
 
 	interface Props {
 		title: string

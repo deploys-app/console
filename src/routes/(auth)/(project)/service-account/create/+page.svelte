@@ -1,9 +1,9 @@
 <script lang="ts">
 	import { untrack } from 'svelte'
 	import { goto } from '$app/navigation'
-	import * as modal from '$lib/modal'
-	import api from '$lib/api'
-	import GuardedButton from '$lib/components/GuardedButton.svelte'
+	import * as modal from '#lib/modal/index.ts'
+	import api from '#lib/api/index.ts'
+	import GuardedButton from '#lib/components/GuardedButton.svelte'
 	import type { PageData } from './$types'
 
 	const { data }: { data: PageData } = $props()

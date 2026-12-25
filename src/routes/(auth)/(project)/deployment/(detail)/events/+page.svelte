@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { onMount } from 'svelte'
-	import { podPrefixStripper } from '$lib/deployment/podName'
-	import DeploymentPodErrors from '$lib/deployment/DeploymentPodErrors.svelte'
+	import { podPrefixStripper } from '#lib/deployment/podName.ts'
+	import DeploymentPodErrors from '#lib/deployment/DeploymentPodErrors.svelte'
 	import type { PageData } from './$types'
 
 	interface DeploymentEvent {

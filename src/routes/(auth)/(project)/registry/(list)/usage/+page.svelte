@@ -1,6 +1,6 @@
 <script lang="ts">
 	import type { PageData } from './$types'
-	import UsageMetrics from '$lib/components/UsageMetrics.svelte'
+	import UsageMetrics from '#lib/components/UsageMetrics.svelte'
 
 	const { data }: { data: PageData } = $props()
 

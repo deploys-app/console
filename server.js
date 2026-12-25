@@ -9,12 +9,21 @@
 // to `node:http` and relies on `http.STATUS_CODES` / `closeIdleConnections()` that
 // `Http2Server` does not provide.
 //
-// Run from inside the build output (it imports `./handler.js` and `./env.js`); the
+// Run from inside the build output (it imports `./handler.js`); the
 // Dockerfile copies this file alongside the build and runs it as the entrypoint.
 import http2 from 'node:http2'
 import process from 'node:process'
 import { handler } from './handler.js'
-import { env } from './env.js'
+
+/**
+ * Same lookup as adapter-node's own `env()`, which is no longer part of the
+ * public build output.
+ * @param {string} name
+ * @param {any} [fallback]
+ */
+function env (name, fallback) {
+	return name in process.env ? process.env[name] : fallback
+}
 
 const path = env('SOCKET_PATH', false)
 const host = env('HOST', '0.0.0.0')

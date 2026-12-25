@@ -1,13 +1,13 @@
 <script lang="ts">
-	import { page } from '$app/stores'
-	import { replaceState } from '$app/navigation'
-	import api from '$lib/api'
+	import { page } from '$app/state'
+	import { goto } from '$app/navigation'
+	import api from '#lib/api/index.ts'
 	import { onMount, tick, untrack } from 'svelte'
-	import Chart from '$lib/components/Chart.svelte'
-	import CustomMetricsChart from '$lib/components/CustomMetricsChart.svelte'
-	import Select from '$lib/components/Select.svelte'
+	import Chart from '#lib/components/Chart.svelte'
+	import CustomMetricsChart from '#lib/components/CustomMetricsChart.svelte'
+	import Select from '#lib/components/Select.svelte'
 	import type { PageData } from './$types'
-	import type { MetricSeries } from '$lib/charts/util'
+	import type { MetricSeries } from '#lib/charts/util.ts'
 
 	const { data }: { data: PageData } = $props()
 
@@ -46,7 +46,7 @@
 	const RELOAD_INTERVAL_MS = 60_000
 
 	const validRanges = new Set(RANGES.map((o) => o.value))
-	const initialRange = $page.url.searchParams.get('range')
+	const initialRange = page.url.searchParams.get('range')
 	// Static deploys have no live pipeline and their storage gauge is daily, so
 	// default to a longer window where that data is meaningful. One-time read of
 	// the loaded deployment, hence untrack.
@@ -126,9 +126,9 @@
 	function setRange (value: string) {
 		if (value === filter.range) return
 		filter.range = value
-		const u = new URL($page.url)
+		const u = new URL(page.url.href)
 		u.searchParams.set('range', value)
-		replaceState(u, {})
+		goto(u, { shallow: true, replace: true })
 		fetchMetrics(true)
 	}
 

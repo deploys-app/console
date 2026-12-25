@@ -1,16 +1,16 @@
 <script lang="ts">
-	import { page } from '$app/stores'
+	import { page } from '$app/state'
 	import { goto } from '$app/navigation'
 	import type { PageData } from './$types'
-	import ProjectMetrics from '$lib/components/ProjectMetrics.svelte'
-	import ProjectMetricsByDeployment from '$lib/components/ProjectMetricsByDeployment.svelte'
+	import ProjectMetrics from '#lib/components/ProjectMetrics.svelte'
+	import ProjectMetricsByDeployment from '#lib/components/ProjectMetricsByDeployment.svelte'
 
 	const { data }: { data: PageData } = $props()
 	const project = $derived(data.project)
-	const tab = $derived($page.url.searchParams.get('tab') === 'deployment' ? 'deployment' : 'project')
+	const tab = $derived(page.url.searchParams.get('tab') === 'deployment' ? 'deployment' : 'project')
 
 	function tabHref (value: string): string {
-		const u = new URL($page.url)
+		const u = new URL(page.url.href)
 		if (value === 'deployment') u.searchParams.set('tab', 'deployment')
 		else u.searchParams.delete('tab')
 		return `${u.pathname}${u.search}`

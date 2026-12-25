@@ -2,14 +2,14 @@
 	import type { LayoutData } from './$types'
 	import type { Snippet } from 'svelte'
 	import '$style/app.css'
-	import { page } from '$app/stores'
-	import api from '$lib/api'
+	import { page } from '$app/state'
+	import api from '#lib/api/index.ts'
 	import { onMount } from 'svelte'
 	import Navbar from './Navbar.svelte'
 	import Sidebar from './Sidebar.svelte'
 	import ModalSelectProject from './ModalSelectProject.svelte'
 	import SearchModal from './SearchModal.svelte'
-	import Modal from '$lib/modal/Modal.svelte'
+	import Modal from '#lib/modal/Modal.svelte'
 
 	const { data, children }: { data: LayoutData, children: Snippet } = $props()
 
@@ -19,11 +19,13 @@
 	// The global search palette is project-scoped — only enabled when a
 	// `?project=` is selected. On `/project` (the project picker page) the page
 	// itself owns the `/` shortcut for its own ModalSelectProject.
-	const hasProject = $derived(!!$page.url.searchParams.get('project'))
+	const hasProject = $derived(!!page.url.searchParams.get('project'))
 
 	let showSidebar = $state(false)
 	$effect(() => {
-		$page
+		// `page` itself is not reactive, only its fields are: `url` is what changes
+		// on every navigation.
+		page.url
 		showSidebar = false
 	})
 

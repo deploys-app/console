@@ -1,5 +1,5 @@
-import api from '$lib/api'
-import { hasPermission } from '$lib/permission'
+import api from '#lib/api/index.ts'
+import { hasPermission } from '#lib/permission.ts'
 import type { PageLoad } from './$types'
 
 export const load: PageLoad = async ({ parent, url, fetch }) => {

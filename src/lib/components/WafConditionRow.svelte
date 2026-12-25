@@ -1,18 +1,18 @@
 <script lang="ts">
-	import Select from '$lib/components/Select.svelte'
-	import TagInput from '$lib/components/TagInput.svelte'
-	import CountrySelect from '$lib/components/CountrySelect.svelte'
-	import OptionSelect from '$lib/components/OptionSelect.svelte'
+	import Select from '#lib/components/Select.svelte'
+	import TagInput from '#lib/components/TagInput.svelte'
+	import CountrySelect from '#lib/components/CountrySelect.svelte'
+	import OptionSelect from '#lib/components/OptionSelect.svelte'
 	import {
 		fields,
 		getField,
 		operatorsForField,
 		isMultiOperator,
 		parseList
-	} from '$lib/waf/expression'
-	import type { ExpressionSpec } from '$lib/waf/expression'
-	import { validListName } from '$lib/waf/lists'
-	import { denyTooltip } from '$lib/permission'
+	} from '#lib/waf/expression.ts'
+	import type { ExpressionSpec } from '#lib/waf/expression.ts'
+	import { validListName } from '#lib/waf/lists.ts'
+	import { denyTooltip } from '#lib/permission.ts'
 
 	interface Props {
 		condition: ExpressionSpec // bindable structured condition

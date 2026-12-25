@@ -4,7 +4,7 @@
 // Order = match order, with `priority` derived from index on every whole-zone
 // write — first match wins, lower priority first.
 
-import { makeGenId, withStableIds } from '$lib/form/ids'
+import { makeGenId, withStableIds } from '#lib/form/ids.ts'
 
 export interface OverrideForm {
 	id: string

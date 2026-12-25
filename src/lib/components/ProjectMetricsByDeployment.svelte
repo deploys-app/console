@@ -1,12 +1,12 @@
 <script lang="ts">
 	import { untrack } from 'svelte'
-	import { page } from '$app/stores'
-	import { replaceState } from '$app/navigation'
-	import api from '$lib/api'
-	import Chart from '$lib/components/Chart.svelte'
-	import MetricsLoading from '$lib/components/MetricsLoading.svelte'
-	import Select from '$lib/components/Select.svelte'
-	import type { MetricSeries } from '$lib/charts/util'
+	import { page } from '$app/state'
+	import { goto } from '$app/navigation'
+	import api from '#lib/api/index.ts'
+	import Chart from '#lib/components/Chart.svelte'
+	import MetricsLoading from '#lib/components/MetricsLoading.svelte'
+	import Select from '#lib/components/Select.svelte'
+	import type { MetricSeries } from '#lib/charts/util.ts'
 
 	/**
 	 * Daily per-deployment charts from project.metricsByDeployment. The samples
@@ -26,7 +26,7 @@
 		{ value: '30d', label: '30 Days' }
 	]
 
-	const requested = $page.url.searchParams.get('range')
+	const requested = page.url.searchParams.get('range')
 	const filter = $state({
 		range: requested === '7d' || requested === '30d' ? requested : '30d'
 	})
@@ -69,9 +69,9 @@
 	}
 
 	function selectRange () {
-		const u = new URL($page.url)
+		const u = new URL(page.url.href)
 		u.searchParams.set('range', filter.range)
-		replaceState(u, {})
+		goto(u, { shallow: true, replace: true })
 		fetchMetrics()
 	}
 

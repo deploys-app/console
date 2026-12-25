@@ -1,10 +1,10 @@
 <script lang="ts">
 	import dayjs from 'dayjs'
 	import { goto } from '$app/navigation'
-	import * as modal from '$lib/modal'
-	import api from '$lib/api'
-	import InvoiceStatusBadge from '$lib/components/InvoiceStatusBadge.svelte'
-	import { canManageBilling, canDeleteBilling, isInvoiceUnpaid } from '$lib/billing'
+	import * as modal from '#lib/modal/index.ts'
+	import api from '#lib/api/index.ts'
+	import InvoiceStatusBadge from '#lib/components/InvoiceStatusBadge.svelte'
+	import { canManageBilling, canDeleteBilling, isInvoiceUnpaid } from '#lib/billing.ts'
 	import type { PageData } from './$types'
 
 	const { data }: { data: PageData } = $props()

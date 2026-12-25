@@ -1,13 +1,13 @@
 <script lang="ts">
 	import type { PageData } from './$types'
-	import * as format from '$lib/format'
+	import * as format from '#lib/format/index.ts'
 	import { onMount } from 'svelte'
-	import { setupCopy } from '$lib/clipboard'
-	import ErrorRow from '$lib/components/ErrorRow.svelte'
-	import GuardedButton from '$lib/components/GuardedButton.svelte'
-	import NoDataRow from '$lib/components/NoDataRow.svelte'
-	import * as modal from '$lib/modal'
-	import api from '$lib/api'
+	import { setupCopy } from '#lib/clipboard.ts'
+	import ErrorRow from '#lib/components/ErrorRow.svelte'
+	import GuardedButton from '#lib/components/GuardedButton.svelte'
+	import NoDataRow from '#lib/components/NoDataRow.svelte'
+	import * as modal from '#lib/modal/index.ts'
+	import api from '#lib/api/index.ts'
 
 	const { data }: { data: PageData } = $props()
 

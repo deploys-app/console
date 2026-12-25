@@ -1,19 +1,19 @@
 <script lang="ts">
 	import type { PageData } from './$types'
-	import type { OverrideForm } from '$lib/cache/overrides'
+	import type { OverrideForm } from '#lib/cache/overrides.ts'
 	import { untrack } from 'svelte'
 	import { goto } from '$app/navigation'
-	import * as modal from '$lib/modal'
-	import api from '$lib/api'
-	import DangerZone from '$lib/components/DangerZone.svelte'
-	import GuardedButton from '$lib/components/GuardedButton.svelte'
+	import * as modal from '#lib/modal/index.ts'
+	import api from '#lib/api/index.ts'
+	import DangerZone from '#lib/components/DangerZone.svelte'
+	import GuardedButton from '#lib/components/GuardedButton.svelte'
 	import {
 		actionLabels,
 		modeLabels,
 		describeOverride,
 		normalizeOverrides,
 		toApiOverrides
-	} from '$lib/cache/overrides'
+	} from '#lib/cache/overrides.ts'
 
 	const { data }: { data: PageData } = $props()
 

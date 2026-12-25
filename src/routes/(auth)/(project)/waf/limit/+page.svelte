@@ -2,15 +2,15 @@
 	import type { PageData } from './$types'
 	import { untrack } from 'svelte'
 	import { goto } from '$app/navigation'
-	import * as modal from '$lib/modal'
-	import api from '$lib/api'
-	import Select from '$lib/components/Select.svelte'
-	import GuardedButton from '$lib/components/GuardedButton.svelte'
-	import WafConditionBuilder from '$lib/components/WafConditionBuilder.svelte'
-	import WafTestPanel from '$lib/components/WafTestPanel.svelte'
-	import { parseExpression } from '$lib/waf/expression'
-	import { normalizeRules, toApiRules } from '$lib/waf/rules'
-	import type { KeyRow } from '$lib/waf/limits'
+	import * as modal from '#lib/modal/index.ts'
+	import api from '#lib/api/index.ts'
+	import Select from '#lib/components/Select.svelte'
+	import GuardedButton from '#lib/components/GuardedButton.svelte'
+	import WafConditionBuilder from '#lib/components/WafConditionBuilder.svelte'
+	import WafTestPanel from '#lib/components/WafTestPanel.svelte'
+	import { parseExpression } from '#lib/waf/expression.ts'
+	import { normalizeRules, toApiRules } from '#lib/waf/rules.ts'
+	import type { KeyRow } from '#lib/waf/limits.ts'
 	import {
 		DEFAULT_LIMIT_MESSAGE,
 		keyTypeLabels,
@@ -19,7 +19,7 @@
 		normalizeLimits,
 		toApiLimits,
 		windowOptions
-	} from '$lib/waf/limits'
+	} from '#lib/waf/limits.ts'
 
 	const { data }: { data: PageData } = $props()
 

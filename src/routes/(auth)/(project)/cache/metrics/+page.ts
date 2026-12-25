@@ -1,5 +1,5 @@
 import { redirect, error } from '@sveltejs/kit'
-import api from '$lib/api'
+import api from '#lib/api/index.ts'
 import type { PageLoad } from './$types'
 
 // Metrics are fetched client-side (per time range) so the range switcher is

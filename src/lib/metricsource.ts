@@ -2,7 +2,7 @@
  * Status + chart helpers for metric sources. Mirrors api/metricsource.go's
  * metricSourceStatus (disabled → error → truncated → ok).
  */
-import type { MetricSeries } from '$lib/charts/util'
+import type { MetricSeries } from '#lib/charts/util.ts'
 
 export type MetricSourceStatus = 'ok' | 'disabled' | 'truncated' | 'error'
 

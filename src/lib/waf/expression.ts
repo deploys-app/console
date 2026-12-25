@@ -14,7 +14,7 @@
 // This module mirrors the api package's macro scanner (`wafListRefs`) and
 // builds/parses the macro form like any other operator.
 
-import { validListName } from '$lib/waf/lists'
+import { validListName } from '#lib/waf/lists.ts'
 
 /**
  * Escape a JS string for use inside a CEL double-quoted string literal. Returns

@@ -1,11 +1,11 @@
 <script lang="ts">
-	import { page } from '$app/stores'
-	import api from '$lib/api'
+	import { page } from '$app/state'
+	import api from '#lib/api/index.ts'
 	import { onMount, tick, untrack } from 'svelte'
-	import Chart from '$lib/components/Chart.svelte'
-	import Select from '$lib/components/Select.svelte'
+	import Chart from '#lib/components/Chart.svelte'
+	import Select from '#lib/components/Select.svelte'
 	import type { PageData } from './$types'
-	import type { MetricSeries } from '$lib/charts/util'
+	import type { MetricSeries } from '#lib/charts/util.ts'
 
 	const { data }: { data: PageData } = $props()
 
@@ -24,7 +24,7 @@
 	const reloadInterval = 60 * 1000 // 1m
 
 	const filter = $state({
-		range: $page.url.searchParams.get('range') || '1h'
+		range: page.url.searchParams.get('range') || '1h'
 	})
 
 	let chart = $state<MetricSeries[]>([])

@@ -1,8 +1,8 @@
 import type { RequestHandler } from './$types'
-import { env } from '$env/dynamic/private'
-import { sanitizeRedirect } from '$lib/server/redirect'
+import { AUTH_ENDPOINT, OAUTH2_CLIENT_ID } from '$app/env/private'
+import { sanitizeRedirect } from '#lib/server/redirect.ts'
 
-const authEndpoint = env.AUTH_ENDPOINT || 'https://auth.deploys.app'
+const authEndpoint = AUTH_ENDPOINT || 'https://auth.deploys.app'
 
 const webcrypto = crypto
 
@@ -63,7 +63,7 @@ export const GET: RequestHandler = async ({ cookies, url }) => {
 
 	const q = new URLSearchParams()
 	q.set('response_type', 'code')
-	q.set('client_id', env.OAUTH2_CLIENT_ID)
+	q.set('client_id', OAUTH2_CLIENT_ID)
 	q.set('redirect_uri', callback.toString())
 	q.set('state', state)
 	q.set('code_challenge', codeChallenge)

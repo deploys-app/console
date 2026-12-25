@@ -32,6 +32,11 @@ The production deployment configures a confidential client (its own
 `OAUTH2_CLIENT_SECRET`); when that variable is set the console sends it at the
 token exchange, otherwise it falls back to PKCE-only.
 
+### Environment variables
+
+Variables are declared in `src/env.ts`; one that is not declared there is not
+available to the app. They are read when the server starts, not at build time.
+
 ## Building
 
 To create a production build:

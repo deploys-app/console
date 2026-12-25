@@ -1,13 +1,15 @@
 {
-	"extends": "./.svelte-kit/tsconfig.json",
+	"extends": "$app/tsconfig",
 	"compilerOptions": {
 		// Every file the type-checker sees is TypeScript — no allowJs. The only
-		// remaining .js (svelte.config.js, server.js) are loaded outside Vite /
-		// run directly at runtime and aren't part of this program.
+		// remaining .js (server.js, tests/) is run directly and isn't part of
+		// this program.
 		"allowJs": false,
+		"checkJs": false,
 		"strict": true,
 		// don't type-check third-party .d.ts files (e.g. type-fest internals,
 		// @svelte-plugins/datepicker) — our own sources stay fully strict.
 		"skipLibCheck": true
-	}
+	},
+	"include": ["src", "vite.config.ts"]
 }

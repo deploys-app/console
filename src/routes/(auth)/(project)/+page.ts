@@ -1,5 +1,5 @@
-import api from '$lib/api'
-import { invoiceDashboardNotice } from '$lib/billing'
+import api from '#lib/api/index.ts'
+import { invoiceDashboardNotice } from '#lib/billing.ts'
 import type { PageLoad } from './$types'
 
 export const load: PageLoad = async ({ parent, fetch }) => {

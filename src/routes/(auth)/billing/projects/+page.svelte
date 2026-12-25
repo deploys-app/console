@@ -1,10 +1,10 @@
 <script lang="ts">
-	import NoDataRow from '$lib/components/NoDataRow.svelte'
-	import ErrorRow from '$lib/components/ErrorRow.svelte'
-	import * as format from '$lib/format'
-	import * as modal from '$lib/modal'
-	import api from '$lib/api'
-	import { canManageBilling } from '$lib/billing'
+	import NoDataRow from '#lib/components/NoDataRow.svelte'
+	import ErrorRow from '#lib/components/ErrorRow.svelte'
+	import * as format from '#lib/format/index.ts'
+	import * as modal from '#lib/modal/index.ts'
+	import api from '#lib/api/index.ts'
+	import { canManageBilling } from '#lib/billing.ts'
 	import type { PageData } from './$types'
 
 	const { data }: { data: PageData } = $props()

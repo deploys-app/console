@@ -1,13 +1,13 @@
 <script lang="ts">
-	import api from '$lib/api'
-	import GuardedButton from '$lib/components/GuardedButton.svelte'
+	import api from '#lib/api/index.ts'
+	import GuardedButton from '#lib/components/GuardedButton.svelte'
 	import {
 		WAF_LIST_MAX_ENTRIES,
 		WAF_LIST_NAME_MAX,
 		WAF_LIST_NAME_MIN,
 		parseIPListEntries,
 		validListName
-	} from '$lib/waf/lists'
+	} from '#lib/waf/lists.ts'
 
 	interface Props {
 		project: string

@@ -2,11 +2,11 @@
 	import type { PageData } from './$types'
 	import { untrack } from 'svelte'
 	import { goto } from '$app/navigation'
-	import NoDataRow from '$lib/components/NoDataRow.svelte'
-	import * as modal from '$lib/modal'
-	import api from '$lib/api'
-	import OptionSelect from '$lib/components/OptionSelect.svelte'
-	import GuardedButton from '$lib/components/GuardedButton.svelte'
+	import NoDataRow from '#lib/components/NoDataRow.svelte'
+	import * as modal from '#lib/modal/index.ts'
+	import api from '#lib/api/index.ts'
+	import OptionSelect from '#lib/components/OptionSelect.svelte'
+	import GuardedButton from '#lib/components/GuardedButton.svelte'
 
 	const { data }: { data: PageData } = $props()
 	const role = $derived(data.role)

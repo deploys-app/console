@@ -1,10 +1,10 @@
 <script lang="ts">
 	import dayjs from 'dayjs'
-	import NoDataRow from '$lib/components/NoDataRow.svelte'
-	import ErrorRow from '$lib/components/ErrorRow.svelte'
-	import InvoiceStatusBadge from '$lib/components/InvoiceStatusBadge.svelte'
-	import * as format from '$lib/format'
-	import { isInvoiceUnpaid } from '$lib/billing'
+	import NoDataRow from '#lib/components/NoDataRow.svelte'
+	import ErrorRow from '#lib/components/ErrorRow.svelte'
+	import InvoiceStatusBadge from '#lib/components/InvoiceStatusBadge.svelte'
+	import * as format from '#lib/format/index.ts'
+	import { isInvoiceUnpaid } from '#lib/billing.ts'
 	import type { PageData } from './$types'
 
 	const { data }: { data: PageData } = $props()

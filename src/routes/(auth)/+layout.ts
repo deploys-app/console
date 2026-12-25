@@ -1,5 +1,5 @@
 import { redirect, error } from '@sveltejs/kit'
-import api from '$lib/api'
+import api from '#lib/api/index.ts'
 import type { LayoutLoad } from './$types'
 
 export const load: LayoutLoad = async ({ fetch, url, data }) => {

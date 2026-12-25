@@ -1,4 +1,4 @@
-import api from '$lib/api'
+import api from '#lib/api/index.ts'
 import { redirect, error } from '@sveltejs/kit'
 import type { LayoutLoad } from './$types'
 

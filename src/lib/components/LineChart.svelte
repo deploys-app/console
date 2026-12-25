@@ -1,7 +1,7 @@
 <script lang="ts">
 	import dayjs from 'dayjs'
-	import { palette, niceScale, linePath, areaPath } from '$lib/charts/util'
-	import type { LineSeries } from '$lib/charts/util'
+	import { palette, niceScale, linePath, areaPath } from '#lib/charts/util.ts'
+	import type { LineSeries } from '#lib/charts/util.ts'
 
 	/**
 	 * A responsive, theme-reactive SVG line/area chart. Drives both the metric

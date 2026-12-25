@@ -1,5 +1,5 @@
 <script lang="ts">
-	import NoDataRow from '$lib/components/NoDataRow.svelte'
+	import NoDataRow from '#lib/components/NoDataRow.svelte'
 
 	let group = $state<Api.EnvGroup | null>(null)
 	let isActive = $state(false)

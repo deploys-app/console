@@ -1,8 +1,8 @@
 <script lang="ts">
-	import { browser } from '$app/environment'
+	import { browser } from '$app/env'
 	import { onDestroy } from 'svelte'
-	import { podErrorReason, podErrorDetail, dominantReason } from '$lib/deployment/podError'
-	import { podPrefixStripper } from '$lib/deployment/podName'
+	import { podErrorReason, podErrorDetail, dominantReason } from '#lib/deployment/podError.ts'
+	import { podPrefixStripper } from '#lib/deployment/podName.ts'
 
 	interface Props {
 		// Pre-signed log-service /errors URL (Api.Deployment.errorsUrl).

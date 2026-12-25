@@ -1,6 +1,6 @@
 <script lang="ts">
-	import api from '$lib/api'
-	import Select from '$lib/components/Select.svelte'
+	import api from '#lib/api/index.ts'
+	import Select from '#lib/components/Select.svelte'
 
 	/**
 	 * Edit an existing GitHub link in place: change the linked service account,

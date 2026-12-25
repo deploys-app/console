@@ -1,7 +1,7 @@
 <script lang="ts">
-	import ListTable from '$lib/components/ListTable.svelte'
-	import * as format from '$lib/format'
-	import GuardedButton from '$lib/components/GuardedButton.svelte'
+	import ListTable from '#lib/components/ListTable.svelte'
+	import * as format from '#lib/format/index.ts'
+	import GuardedButton from '#lib/components/GuardedButton.svelte'
 	import type { PageData } from './$types'
 
 	const { data }: { data: PageData } = $props()

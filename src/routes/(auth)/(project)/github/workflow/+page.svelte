@@ -1,12 +1,12 @@
 <script lang="ts">
 	import { onMount, untrack } from 'svelte'
 	import type { PageData } from './$types'
-	import api from '$lib/api'
-	import Select from '$lib/components/Select.svelte'
-	import EnvVarEditor from '$lib/components/EnvVarEditor.svelte'
-	import GuardedButton from '$lib/components/GuardedButton.svelte'
-	import { denyTooltip } from '$lib/permission'
-	import { setupCopy } from '$lib/clipboard'
+	import api from '#lib/api/index.ts'
+	import Select from '#lib/components/Select.svelte'
+	import EnvVarEditor from '#lib/components/EnvVarEditor.svelte'
+	import GuardedButton from '#lib/components/GuardedButton.svelte'
+	import { denyTooltip } from '#lib/permission.ts'
+	import { setupCopy } from '#lib/clipboard.ts'
 	import GitHubNav from '../_components/GitHubNav.svelte'
 
 	const { data }: { data: PageData } = $props()

@@ -1,13 +1,13 @@
 <script lang="ts">
-	import DeploymentStatusIcon from '$lib/components/DeploymentStatusIcon.svelte'
-	import NoDataRow from '$lib/components/NoDataRow.svelte'
-	import * as format from '$lib/format'
-	import ErrorRow from '$lib/components/ErrorRow.svelte'
-	import GuardedButton from '$lib/components/GuardedButton.svelte'
-	import api from '$lib/api'
+	import DeploymentStatusIcon from '#lib/components/DeploymentStatusIcon.svelte'
+	import NoDataRow from '#lib/components/NoDataRow.svelte'
+	import * as format from '#lib/format/index.ts'
+	import ErrorRow from '#lib/components/ErrorRow.svelte'
+	import GuardedButton from '#lib/components/GuardedButton.svelte'
+	import api from '#lib/api/index.ts'
 	import { onMount } from 'svelte'
-	import { getPermissionContext } from '$lib/permission'
-	import { registerPageActions } from '$lib/pageactions/store.svelte'
+	import { getPermissionContext } from '#lib/permission.ts'
+	import { registerPageActions } from '#lib/pageactions/store.svelte.ts'
 	import type { PageData } from './$types'
 
 	const { data }: { data: PageData } = $props()

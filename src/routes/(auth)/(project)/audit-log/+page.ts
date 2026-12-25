@@ -1,4 +1,4 @@
-import api from '$lib/api'
+import api from '#lib/api/index.ts'
 import type { PageLoad } from './$types'
 
 const LIMIT = 50

@@ -1,10 +1,10 @@
 <script lang="ts">
 	import { untrack } from 'svelte'
-	import api from '$lib/api'
-	import { getPermissionContext } from '$lib/permission'
-	import WafConditionRow from '$lib/components/WafConditionRow.svelte'
-	import { buildGroup, parseExpression } from '$lib/waf/expression'
-	import type { ExpressionSpec, Combinator } from '$lib/waf/expression'
+	import api from '#lib/api/index.ts'
+	import { getPermissionContext } from '#lib/permission.ts'
+	import WafConditionRow from '#lib/components/WafConditionRow.svelte'
+	import { buildGroup, parseExpression } from '#lib/waf/expression.ts'
+	import type { ExpressionSpec, Combinator } from '#lib/waf/expression.ts'
 
 	interface Props {
 		expression?: string // bindable CEL expression — kept in two-way sync with the rows

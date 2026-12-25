@@ -8,7 +8,7 @@
 // keeps updating naturally.
 
 import type { RequestHandler } from './$types'
-import { env } from '$env/dynamic/private'
+import { MOCK_API } from '$app/env/private'
 
 // Pod references use full id-named pod names (`d128-77-<rsHash>-<podHash>`) so
 // the events page exercises pod-name prefix stripping in free-text messages.
@@ -53,7 +53,7 @@ function buildFeed (count: number) {
 }
 
 export const GET: RequestHandler = async () => {
-	if (!env.MOCK_API) return new Response('not found', { status: 404 })
+	if (!MOCK_API) return new Response('not found', { status: 404 })
 
 	const events = buildFeed(12 + (Math.random() * 8 | 0))
 	return new Response(JSON.stringify(events), {

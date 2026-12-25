@@ -1,8 +1,8 @@
 <script lang="ts">
 	import type { PageData } from './$types'
 	import { onMount } from 'svelte'
-	import api from '$lib/api'
-	import * as modal from '$lib/modal'
+	import api from '#lib/api/index.ts'
+	import * as modal from '#lib/modal/index.ts'
 	import ModalSelectProject from '../ModalSelectProject.svelte'
 
 	const { data }: { data: PageData } = $props()

@@ -1,7 +1,7 @@
 import type { RequestHandler } from './$types'
-import { env } from '$env/dynamic/private'
+import { AUTH_ENDPOINT } from '$app/env/private'
 
-const authEndpoint = env.AUTH_ENDPOINT || 'https://auth.deploys.app'
+const authEndpoint = AUTH_ENDPOINT || 'https://auth.deploys.app'
 const landing = 'https://www.deploys.app/'
 
 export const POST: RequestHandler = async ({ locals }) => {

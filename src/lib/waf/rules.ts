@@ -3,7 +3,7 @@
 // logs/metrics as rule_id), so they must survive reordering. Order = execution
 // order, with `priority` derived from index on every whole-zone write.
 
-import { makeGenId, withStableIds } from '$lib/form/ids'
+import { makeGenId, withStableIds } from '#lib/form/ids.ts'
 
 export interface RuleForm {
 	id: string

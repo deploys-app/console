@@ -1,7 +1,7 @@
 <script lang="ts">
-	import Select from '$lib/components/Select.svelte'
-	import * as modal from '$lib/modal'
-	import api from '$lib/api'
+	import Select from '#lib/components/Select.svelte'
+	import * as modal from '#lib/modal/index.ts'
+	import api from '#lib/api/index.ts'
 
 	/**
 	 * Purge edge-cached content for one of the project's domains. The edge cache

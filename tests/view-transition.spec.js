@@ -59,6 +59,23 @@ test.describe('view transitions', () => {
 		expect(await page.evaluate(() => window.__vtCount)).toBe(1)
 	})
 
+	test('changing a metrics range rewrites the URL without a transition', async ({ page }) => {
+		await page.goto('/metrics?project=test-project')
+		await page.evaluate(() => {
+			window.__vtCount = 0
+			const orig = document.startViewTransition.bind(document)
+			document.startViewTransition = (cb) => {
+				window.__vtCount++
+				return orig(cb)
+			}
+		})
+
+		await page.locator('.content-wrapper').getByRole('combobox').first().click()
+		await page.getByRole('option', { name: '7 Days' }).click()
+		await expect(page).toHaveURL(/range=7d/)
+		expect(await page.evaluate(() => window.__vtCount)).toBe(0)
+	})
+
 	test('no transition while the mobile nav drawer is open — its slide-out must stay live', async ({ page }) => {
 		await page.setViewportSize({ width: 390, height: 844 })
 		await page.goto('/deployment?project=test-project')

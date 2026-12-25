@@ -1,8 +1,8 @@
 <script lang="ts">
-	import NoDataRow from '$lib/components/NoDataRow.svelte'
-	import * as format from '$lib/format'
-	import * as modal from '$lib/modal'
-	import api from '$lib/api'
+	import NoDataRow from '#lib/components/NoDataRow.svelte'
+	import * as format from '#lib/format/index.ts'
+	import * as modal from '#lib/modal/index.ts'
+	import api from '#lib/api/index.ts'
 
 	interface Props {
 		project: string

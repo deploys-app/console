@@ -1,6 +1,6 @@
 import { error, redirect } from '@sveltejs/kit'
-import api from '$lib/api'
-import { browser } from '$app/environment'
+import api from '#lib/api/index.ts'
+import { browser } from '$app/env'
 import type { LayoutLoad } from './$types'
 
 interface BrowserCache {

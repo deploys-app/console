@@ -1,15 +1,15 @@
 <script lang="ts">
 	import { goto } from '$app/navigation'
 	import type { PageData } from './$types'
-	import * as format from '$lib/format'
-	import * as modal from '$lib/modal'
-	import api from '$lib/api'
-	import DangerZone from '$lib/components/DangerZone.svelte'
-	import GuardedButton from '$lib/components/GuardedButton.svelte'
-	import CustomMetricsChart from '$lib/components/CustomMetricsChart.svelte'
-	import { getPermissionContext } from '$lib/permission'
-	import { registerPageActions, type PageAction } from '$lib/pageactions/store.svelte'
-	import { metricSourceStatus } from '$lib/metricsource'
+	import * as format from '#lib/format/index.ts'
+	import * as modal from '#lib/modal/index.ts'
+	import api from '#lib/api/index.ts'
+	import DangerZone from '#lib/components/DangerZone.svelte'
+	import GuardedButton from '#lib/components/GuardedButton.svelte'
+	import CustomMetricsChart from '#lib/components/CustomMetricsChart.svelte'
+	import { getPermissionContext } from '#lib/permission.ts'
+	import { registerPageActions, type PageAction } from '#lib/pageactions/store.svelte.ts'
+	import { metricSourceStatus } from '#lib/metricsource.ts'
 
 	const { data }: { data: PageData } = $props()
 

@@ -1,10 +1,10 @@
 <script lang="ts">
 	import type { PageData } from './$types'
-	import NoDataRow from '$lib/components/NoDataRow.svelte'
-	import ErrorRow from '$lib/components/ErrorRow.svelte'
-	import * as modal from '$lib/modal'
-	import * as format from '$lib/format'
-	import api from '$lib/api'
+	import NoDataRow from '#lib/components/NoDataRow.svelte'
+	import ErrorRow from '#lib/components/ErrorRow.svelte'
+	import * as modal from '#lib/modal/index.ts'
+	import * as format from '#lib/format/index.ts'
+	import api from '#lib/api/index.ts'
 
 	const { data }: { data: PageData } = $props()
 

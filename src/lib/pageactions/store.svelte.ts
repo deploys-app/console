@@ -5,7 +5,7 @@
 // $effect so navigating away (component destroy) always clears them, and the set
 // re-registers when the derived state that gates the actions (e.g. can-pause)
 // changes. Svelte context can't carry this — SearchModal lives above the page —
-// so it's a module-level rune store, mirroring $lib/modal/store.svelte.ts.
+// so it's a module-level rune store, mirroring #lib/modal/store.svelte.ts.
 //
 // Multiple components can contribute at once (a section layout AND a tab page, or
 // a detail Header AND a ListTable within a tab), so registrations stack: each

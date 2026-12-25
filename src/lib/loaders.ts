@@ -1,4 +1,4 @@
-import api from '$lib/api'
+import api from '#lib/api/index.ts'
 import type { LoadEvent } from '@sveltejs/kit'
 
 type ListData<K extends string, T> = { [P in K]: T[] } & { error?: Api.Error }

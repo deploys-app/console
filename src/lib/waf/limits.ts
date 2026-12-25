@@ -2,7 +2,7 @@
 // ids are auto-generated and stable for the life of a limit (like rule ids),
 // but limits have no priority — order doesn't matter.
 
-import { makeGenId, withStableIds } from '$lib/form/ids'
+import { makeGenId, withStableIds } from '#lib/form/ids.ts'
 
 /**
  * One characteristic of the bucket key. Header/cookie carry a name; the rest

@@ -1,11 +1,11 @@
 <script lang="ts">
 	import { onMount } from 'svelte'
-	import * as format from '$lib/format'
+	import * as format from '#lib/format/index.ts'
 	import { goto } from '$app/navigation'
-	import * as modal from '$lib/modal'
-	import api from '$lib/api'
-	import GuardedButton from '$lib/components/GuardedButton.svelte'
-	import { denyTooltip, getPermissionContext } from '$lib/permission'
+	import * as modal from '#lib/modal/index.ts'
+	import api from '#lib/api/index.ts'
+	import GuardedButton from '#lib/components/GuardedButton.svelte'
+	import { denyTooltip, getPermissionContext } from '#lib/permission.ts'
 	import type { PageData } from './$types'
 
 	const { can } = getPermissionContext()

@@ -8,15 +8,15 @@
 	// The (auth) layout failed to load, so its chrome and global stylesheet aren't
 	// mounted here — import the stylesheet directly so this page is themed.
 	import '$style/app.css'
-	import { page } from '$app/stores'
+	import { page } from '$app/state'
 
-	const isUnauth = $derived($page.status === 401)
+	const isUnauth = $derived(page.status === 401)
 	// A 404 won't change on retry, so the "Try again" action is hidden for it.
-	const isNotFound = $derived($page.status === 404)
+	const isNotFound = $derived(page.status === 404)
 
 	// Preserve where the user was so sign-in lands them back here. The URL is
 	// same-origin by construction; /auth/signin + /auth/callback re-validate it.
-	const next = $derived($page.url.pathname + $page.url.search)
+	const next = $derived(page.url.pathname + page.url.search)
 	const signinHref = $derived(
 		next && next !== '/'
 			? `/auth/signin?redirect=${encodeURIComponent(next)}`
@@ -53,8 +53,8 @@
 			<div class="empty-state">
 				<i class="fa-solid fa-triangle-exclamation empty-icon error-icon"></i>
 				<p class="empty-title">Something went wrong</p>
-				<p class="empty-sub">{$page.error?.message || 'An unexpected error occurred.'}</p>
-				<p class="error-status">Error {$page.status}</p>
+				<p class="empty-sub">{page.error?.message || 'An unexpected error occurred.'}</p>
+				<p class="error-status">Error {page.status}</p>
 				<a class="button is-variant-secondary is-icon-left mt-2" href={next} data-sveltekit-reload>
 					<i class="fa-solid fa-rotate-right"></i>
 					Try again

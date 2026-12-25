@@ -1,11 +1,11 @@
 <script lang="ts">
 	import type { PageData } from './$types'
-	import NoDataRow from '$lib/components/NoDataRow.svelte'
-	import * as modal from '$lib/modal'
-	import api from '$lib/api'
-	import ErrorRow from '$lib/components/ErrorRow.svelte'
-	import GuardedButton from '$lib/components/GuardedButton.svelte'
-	import { denyTooltip, getPermissionContext } from '$lib/permission'
+	import NoDataRow from '#lib/components/NoDataRow.svelte'
+	import * as modal from '#lib/modal/index.ts'
+	import api from '#lib/api/index.ts'
+	import ErrorRow from '#lib/components/ErrorRow.svelte'
+	import GuardedButton from '#lib/components/GuardedButton.svelte'
+	import { denyTooltip, getPermissionContext } from '#lib/permission.ts'
 	import gravatarUrl from 'gravatar-url'
 
 	const { data }: { data: PageData } = $props()

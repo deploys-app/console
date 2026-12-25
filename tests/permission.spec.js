@@ -1,7 +1,6 @@
 // Unit tests for the pure permission helper. permission.js has no SvelteKit or
 // browser dependencies, so it imports cleanly into a plain Node-run Playwright
-// spec (the repo's only test runner) via a relative path — the $lib alias is
-// not resolved here. These cases mirror the server's effective-grant matching.
+// spec (the repo's only test runner) via a relative path. These cases mirror the server's effective-grant matching.
 
 import { test, expect } from '@playwright/test'
 import { hasPermission, denyTooltip } from '../src/lib/permission.js'

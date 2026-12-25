@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { type Snippet } from 'svelte'
-	import { denyTooltip, getPermissionContext } from '$lib/permission'
+	import { denyTooltip, getPermissionContext } from '#lib/permission.ts'
 
 	interface Props {
 		/**

@@ -1,9 +1,9 @@
 <script lang="ts">
 	import gravatarUrl from 'gravatar-url'
-	import * as format from '$lib/format'
-	import * as modal from '$lib/modal'
-	import api from '$lib/api'
-	import { billingRoleLabel, billingRoleDescription } from '$lib/billing'
+	import * as format from '#lib/format/index.ts'
+	import * as modal from '#lib/modal/index.ts'
+	import api from '#lib/api/index.ts'
+	import { billingRoleLabel, billingRoleDescription } from '#lib/billing.ts'
 	import type { PageData } from './$types'
 
 	const { data }: { data: PageData } = $props()

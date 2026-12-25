@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { page } from '$app/stores'
+	import { page } from '$app/state'
 
 	/**
 	 * Shared sub-navigation for the GitHub feature. Repositories is the
@@ -11,7 +11,7 @@
 
 	const { project }: Props = $props()
 
-	const onWorkflow = $derived($page.url.pathname.startsWith('/github/workflow'))
+	const onWorkflow = $derived(page.url.pathname.startsWith('/github/workflow'))
 	const q = $derived(project ? `?project=${project}` : '')
 </script>
 

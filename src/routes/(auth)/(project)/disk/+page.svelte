@@ -1,8 +1,8 @@
 <script lang="ts">
-	import StatusIcon from '$lib/components/StatusIcon.svelte'
-	import ListTable from '$lib/components/ListTable.svelte'
-	import * as format from '$lib/format'
-	import { denyTooltip, getPermissionContext } from '$lib/permission'
+	import StatusIcon from '#lib/components/StatusIcon.svelte'
+	import ListTable from '#lib/components/ListTable.svelte'
+	import * as format from '#lib/format/index.ts'
+	import { denyTooltip, getPermissionContext } from '#lib/permission.ts'
 	import type { PageData } from './$types'
 
 	const { data }: { data: PageData } = $props()

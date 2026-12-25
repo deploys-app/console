@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { invalidateAll } from '$app/navigation'
+	import { refreshAll } from '$app/navigation'
 
 	interface Props {
 		span?: number
@@ -21,7 +21,7 @@
 		try {
 			// Re-runs the page/layout load() functions, so a transient failure
 			// recovers in place without a full reload.
-			await invalidateAll()
+			await refreshAll()
 		} finally {
 			retrying = false
 		}

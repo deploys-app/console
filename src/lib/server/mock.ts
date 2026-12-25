@@ -3,7 +3,7 @@
 // src/routes/api/registry/[fn]/+server.js) so the console can run fully
 // offline without the real api.deploys.app backend or an OAuth token.
 
-import { type ExpressionSpec, parseExpression, parseList, wafListRefs } from '$lib/waf/expression'
+import { type ExpressionSpec, parseExpression, parseList, wafListRefs } from '#lib/waf/expression.ts'
 
 const CREATED_AT = '2026-05-01T08:00:00Z'
 const LOCATION_ID = 'gke.cluster-rcf2'

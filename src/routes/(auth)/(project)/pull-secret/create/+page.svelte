@@ -2,10 +2,10 @@
 	import { goto } from '$app/navigation'
 	import validUrl from 'valid-url'
 	import type { PageData } from './$types'
-	import * as modal from '$lib/modal'
-	import api from '$lib/api'
-	import Select from '$lib/components/Select.svelte'
-	import GuardedButton from '$lib/components/GuardedButton.svelte'
+	import * as modal from '#lib/modal/index.ts'
+	import api from '#lib/api/index.ts'
+	import Select from '#lib/components/Select.svelte'
+	import GuardedButton from '#lib/components/GuardedButton.svelte'
 
 	const { data }: { data: PageData } = $props()
 

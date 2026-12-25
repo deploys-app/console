@@ -1,12 +1,12 @@
 <script lang="ts">
-	import DeploymentStatusIcon from '$lib/components/DeploymentStatusIcon.svelte'
-	import DeploymentPodErrors from '$lib/deployment/DeploymentPodErrors.svelte'
-	import { page } from '$app/stores'
-	import api from '$lib/api'
-	import * as modal from '$lib/modal'
-	import * as format from '$lib/format'
-	import { denyTooltip, getPermissionContext } from '$lib/permission'
-	import { registerPageActions, type PageAction } from '$lib/pageactions/store.svelte'
+	import DeploymentStatusIcon from '#lib/components/DeploymentStatusIcon.svelte'
+	import DeploymentPodErrors from '#lib/deployment/DeploymentPodErrors.svelte'
+	import { page } from '$app/state'
+	import api from '#lib/api/index.ts'
+	import * as modal from '#lib/modal/index.ts'
+	import * as format from '#lib/format/index.ts'
+	import { denyTooltip, getPermissionContext } from '#lib/permission.ts'
+	import { registerPageActions, type PageAction } from '#lib/pageactions/store.svelte.ts'
 
 	interface Props {
 		deployment: Api.Deployment
@@ -15,7 +15,7 @@
 
 	const { deployment, invalidate }: Props = $props()
 
-	const project = $derived($page.data.project)
+	const project = $derived(page.data.project)
 
 	const { can } = getPermissionContext()
 
