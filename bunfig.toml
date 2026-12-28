@@ -2,3 +2,30 @@
 # so the build and tests do not need a Node.js install on PATH.
 [run]
 bun = true
+
+# `bun fmt` settings. Every other option is the formatter's default.
+[fmt]
+useTabs = true
+singleQuote = true
+semi = false
+trailingComma = "none"
+printWidth = 120
+# Only code is formatted: Svelte, TypeScript, JavaScript and CSS.
+# node_modules, lockfiles and everything in .gitignore are always skipped; the
+# generated and build directories are repeated here so they stay out regardless.
+ignorePatterns = [
+	".svelte-kit/",
+	"build/",
+	"package/",
+	"node_modules/",
+	"static/",
+	"test-results/",
+	"playwright-report/",
+	"bun.lock",
+	"**/*.md",
+	"**/*.yaml",
+	"**/*.yml",
+	"**/*.json",
+	"**/*.toml",
+	"**/*.html"
+]

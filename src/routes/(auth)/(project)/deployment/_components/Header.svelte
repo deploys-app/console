@@ -136,7 +136,9 @@
 		}
 		if (canPause) actions.push({ id: 'deployment.pause', label: 'Pause', icon: 'fa-pause', run: pause })
 		if (canResume) actions.push({ id: 'deployment.resume', label: 'Resume', icon: 'fa-play', run: resume })
-		if (canRestart) actions.push({ id: 'deployment.restart', label: 'Restart', icon: 'fa-rotate-right', keywords: 'reboot', run: restart })
+		if (canRestart) {
+			actions.push({ id: 'deployment.restart', label: 'Restart', icon: 'fa-rotate-right', keywords: 'reboot', run: restart })
+		}
 		return registerPageActions(actions)
 	})
 </script>

@@ -66,10 +66,16 @@
 
 	// ─── Status banner ───
 	const banner = $derived.by(() => {
-		if (domain.status === 'error') return { tone: 'negative', icon: 'fa-solid fa-circle-exclamation', title: 'DNS verification failed' }
-		if (domain.status !== 'success') return { tone: 'warning', icon: 'fa-solid fa-clock', title: domain.wildcard ? 'Waiting for ownership record' : 'Waiting for DNS' }
+		if (domain.status === 'error') {
+			return { tone: 'negative', icon: 'fa-solid fa-circle-exclamation', title: 'DNS verification failed' }
+		}
+		if (domain.status !== 'success') {
+			return { tone: 'warning', icon: 'fa-solid fa-clock', title: domain.wildcard ? 'Waiting for ownership record' : 'Waiting for DNS' }
+		}
 		if (hasDnsErrors) return { tone: 'warning', icon: 'fa-solid fa-triangle-exclamation', title: 'DNS needs attention' }
-		if (certPendingLong) return { tone: 'warning', icon: 'fa-solid fa-certificate', title: 'Certificate is taking longer than expected' }
+		if (certPendingLong) {
+			return { tone: 'warning', icon: 'fa-solid fa-certificate', title: 'Certificate is taking longer than expected' }
+		}
 		return { tone: 'positive', icon: 'fa-solid fa-circle-check', title: 'Domain is active' }
 	})
 	const showDnsMeta = $derived(domain.verification?.dns?.verifiedAt || domain.verification?.dns?.lastCheckedAt)

@@ -1933,7 +1933,9 @@ const handlers: Record<string, (args: any) => object> = {
 			const lo = new Date(args.after).getTime()
 			arr = arr.filter((it) => new Date(it.createdAt).getTime() >= lo)
 		}
-		if (args?.resourceType) arr = arr.filter((it) => it.resource.type.toLowerCase() === String(args.resourceType).toLowerCase())
+		if (args?.resourceType) {
+			arr = arr.filter((it) => it.resource.type.toLowerCase() === String(args.resourceType).toLowerCase())
+		}
 		if (args?.actor) arr = arr.filter((it) => it.actor.email === args.actor)
 		if (args?.channel) arr = arr.filter((it) => it.channel === args.channel)
 		if (args?.outcome) arr = arr.filter((it) => it.outcome === args.outcome)

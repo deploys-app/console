@@ -9,6 +9,8 @@
     "prepare": "bun --bun svelte-kit sync",
     "check": "svelte-check --tsconfig ./tsconfig.json",
     "check:watch": "svelte-check --tsconfig ./tsconfig.json --watch",
+    "format": "bun fmt",
+    "format:check": "bun fmt --check",
     "test": "playwright test",
     "lint": "eslint ."
   },

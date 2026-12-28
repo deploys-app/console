@@ -49,7 +49,9 @@
 		if (navigation.shallow) return
 		if (!document.startViewTransition) return
 		if (navigation.from?.url.pathname === navigation.to?.url.pathname &&
-			navigation.from?.url.search === navigation.to?.url.search) return
+			navigation.from?.url.search === navigation.to?.url.search) {
+			return
+		}
 		if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
 		// The mobile nav drawer closes as the navigation commits; its slide-out
 		// must stay live — a view transition freezes it in the old snapshot and

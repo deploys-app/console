@@ -19,52 +19,36 @@ export default [
 		ignores: ['build/', '.svelte-kit/', 'package/']
 	},
 	{
+		// `bun fmt` owns formatting (see bunfig.toml); do not add layout rules it covers.
 		rules: {
 			'svelte/no-navigation-without-resolve': 'off',
-			indent: ['error', 'tab'],
 			'no-var': 'warn',
 			'object-shorthand': ['warn', 'properties'],
 
 			'accessor-pairs': ['error', { setWithoutGet: true, enforceForClassMembers: true }],
-			'array-bracket-spacing': ['error', 'never'],
-			'array-callback-return': ['error', {
-				allowImplicit: false,
-				checkForEach: false
-			}],
-			'arrow-spacing': ['error', { before: true, after: true }],
-			'block-spacing': ['error', 'always'],
-			'brace-style': ['error', '1tbs', { allowSingleLine: true }],
-			camelcase: ['error', {
-				allow: ['^UNSAFE_'],
-				properties: 'never',
-				ignoreGlobals: true,
-				ignoreImports: true
-			}],
-			'comma-dangle': ['error', {
-				arrays: 'never',
-				objects: 'never',
-				imports: 'never',
-				exports: 'never',
-				functions: 'never'
-			}],
-			'comma-spacing': ['error', { before: false, after: true }],
-			'comma-style': ['error', 'last'],
-			'computed-property-spacing': ['error', 'never', { enforceForClassMembers: true }],
+			'array-callback-return': [
+				'error',
+				{
+					allowImplicit: false,
+					checkForEach: false
+				}
+			],
+			camelcase: [
+				'error',
+				{
+					allow: ['^UNSAFE_'],
+					properties: 'never',
+					ignoreGlobals: true,
+					ignoreImports: true
+				}
+			],
 			'constructor-super': 'error',
 			curly: ['error', 'multi-line'],
 			'default-case-last': 'error',
-			'dot-location': ['error', 'property'],
 			'dot-notation': ['error', { allowKeywords: true }],
-			'eol-last': 'error',
 			eqeqeq: ['error', 'always', { null: 'ignore' }],
-			'func-call-spacing': ['error', 'never'],
-			'generator-star-spacing': ['error', { before: true, after: true }],
-			'key-spacing': ['error', { beforeColon: false, afterColon: true }],
-			'keyword-spacing': ['error', { before: true, after: true }],
 			'lines-between-class-members': ['error', 'always', { exceptAfterSingleLine: true }],
-			'multiline-ternary': ['error', 'always-multiline'],
 			'new-cap': ['error', { newIsCap: true, capIsNew: false, properties: true }],
-			'new-parens': 'error',
 			'no-array-constructor': 'error',
 			'no-async-promise-executor': 'error',
 			'no-caller': 'error',
@@ -90,9 +74,7 @@ export default [
 			'no-extend-native': 'error',
 			'no-extra-bind': 'error',
 			'no-extra-boolean-cast': 'error',
-			'no-extra-parens': ['error', 'functions'],
 			'no-fallthrough': 'error',
-			'no-floating-decimal': 'error',
 			'no-func-assign': 'error',
 			'no-global-assign': 'error',
 			'no-implied-eval': 'error',
@@ -106,16 +88,6 @@ export default [
 			'no-misleading-character-class': 'error',
 			'no-prototype-builtins': 'error',
 			'no-useless-catch': 'error',
-			'no-mixed-operators': ['error', {
-				groups: [
-					['==', '!=', '===', '!==', '>', '>=', '<', '<='],
-					['&&', '||'],
-					['in', 'instanceof']
-				],
-				allowSamePrecedence: true
-			}],
-			'no-mixed-spaces-and-tabs': ['error', 'smart-tabs'],
-			'no-multi-spaces': 'error',
 			'no-multi-str': 'error',
 			'no-new': 'error',
 			'no-new-func': 'error',
@@ -135,7 +107,6 @@ export default [
 			'no-template-curly-in-string': 'error',
 			'no-this-before-super': 'error',
 			'no-throw-literal': 'error',
-			'no-trailing-spaces': 'error',
 			'no-undef': 'error',
 			'no-undef-init': 'error',
 			'no-unexpected-multiline': 'error',
@@ -145,12 +116,15 @@ export default [
 			'no-unreachable-loop': 'error',
 			'no-unsafe-finally': 'error',
 			'no-unsafe-negation': 'error',
-			'no-unused-vars': ['error', {
-				args: 'none',
-				caughtErrors: 'none',
-				ignoreRestSiblings: true,
-				vars: 'all'
-			}],
+			'no-unused-vars': [
+				'error',
+				{
+					args: 'none',
+					caughtErrors: 'none',
+					ignoreRestSiblings: true,
+					vars: 'all'
+				}
+			],
 			'no-use-before-define': ['error', { functions: false, classes: false, variables: false }],
 			'no-useless-call': 'error',
 			'no-useless-computed-key': 'error',
@@ -159,52 +133,39 @@ export default [
 			'no-useless-rename': 'error',
 			'no-useless-return': 'error',
 			'no-void': 'error',
-			'no-whitespace-before-property': 'error',
 			'no-with': 'error',
-			'object-curly-newline': ['error', { multiline: true, consistent: true }],
-			'object-curly-spacing': ['error', 'always'],
-			'object-property-newline': ['error', { allowMultiplePropertiesPerLine: true }],
 			'one-var': ['error', { initialized: 'never' }],
-			'operator-linebreak': ['error', 'after', { overrides: { '?': 'before', ':': 'before', '|>': 'before' } }],
-			'padded-blocks': ['error', { blocks: 'never', switches: 'never', classes: 'never' }],
 			'prefer-const': ['error', { destructuring: 'all' }],
 			'prefer-promise-reject-errors': 'error',
 			'prefer-regex-literals': ['error', { disallowRedundantWrapping: true }],
-			'quote-props': ['error', 'as-needed'],
-			quotes: ['error', 'single', { avoidEscape: true, allowTemplateLiterals: false }],
-			'rest-spread-spacing': ['error', 'never'],
-			semi: ['error', 'never'],
-			'semi-spacing': ['error', { before: false, after: true }],
-			'space-before-blocks': ['error', 'always'],
-			'space-before-function-paren': ['error', 'always'],
-			'space-in-parens': ['error', 'never'],
-			'space-infix-ops': 'error',
-			'space-unary-ops': ['error', { words: true, nonwords: false }],
-			'spaced-comment': ['error', 'always', {
-				line: { markers: ['*package', '!', '/', ',', '='] },
-				block: {
-					balanced: true,
-					markers: ['*package', '!', ',', ':', '::', 'flow-include'],
-					exceptions: ['*']
+			'spaced-comment': [
+				'error',
+				'always',
+				{
+					line: { markers: ['*package', '!', '/', ',', '='] },
+					block: {
+						balanced: true,
+						markers: ['*package', '!', ',', ':', '::', 'flow-include'],
+						exceptions: ['*']
+					}
 				}
-			}],
+			],
 			'symbol-description': 'error',
-			'template-curly-spacing': ['error', 'never'],
-			'template-tag-spacing': ['error', 'never'],
 			'unicode-bom': ['error', 'never'],
-			'use-isnan': ['error', {
-				enforceForSwitchCase: true,
-				enforceForIndexOf: true
-			}],
+			'use-isnan': [
+				'error',
+				{
+					enforceForSwitchCase: true,
+					enforceForIndexOf: true
+				}
+			],
 			'valid-typeof': ['error', { requireStringLiterals: true }],
-			'wrap-iife': ['error', 'any', { functionPrototypeMethods: true }],
-			'yield-star-spacing': ['error', 'both'],
 			yoda: ['error', 'never']
 		}
 	},
 	{
 		// TypeScript sources. Wire the TS parser and defer identifier/type-aware
-		// checks to typescript-eslint; the stylistic rules above still apply.
+		// checks to typescript-eslint; the core rules above still apply.
 		files: ['**/*.ts'],
 		languageOptions: {
 			parser: tsParser
@@ -216,12 +177,15 @@ export default [
 			// core no-unused-vars can't see type-only references; defer to the
 			// TS-aware version for .ts files.
 			'no-unused-vars': 'off',
-			'@typescript-eslint/no-unused-vars': ['error', {
-				args: 'none',
-				caughtErrors: 'none',
-				ignoreRestSiblings: true,
-				vars: 'all'
-			}],
+			'@typescript-eslint/no-unused-vars': [
+				'error',
+				{
+					args: 'none',
+					caughtErrors: 'none',
+					ignoreRestSiblings: true,
+					vars: 'all'
+				}
+			],
 			// TypeScript resolves identifiers and types itself; core no-undef
 			// gives false positives on type names and ambient globals.
 			'no-undef': 'off'
