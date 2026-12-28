@@ -150,7 +150,7 @@
 					</thead>
 					<tbody>
 						{#each members as m (m.email)}
-							{@const other = m.roles.filter((r) => r !== role.role)}
+							{const other = $derived(m.roles.filter((r) => r !== role.role))}
 							<tr>
 								<td>{m.email}</td>
 								<td>

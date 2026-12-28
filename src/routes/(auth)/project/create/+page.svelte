@@ -99,7 +99,7 @@
 				options={billingAccounts.map((it) => ({ value: it.id, label: `${it.name} (${it.id})` }))} />
 		</div>
 
-		<button class="button mt-4 mr-auto" class:is-loading={saving}>
+		<button class={['button mt-4 mr-auto', { 'is-loading': saving }]}>
 			{#if project}
 				Update Project
 			{:else}

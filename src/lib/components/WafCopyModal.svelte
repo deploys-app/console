@@ -135,7 +135,7 @@
 	}
 </script>
 
-<div class="modal" onclick={close} class:is-active={isActive} aria-hidden={!isActive}>
+<div class={['modal', { 'is-active': isActive }]} onclick={close} aria-hidden={!isActive}>
 	<!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
 	<div class="modal-panel" onclick={(e) => e.stopPropagation()}>
 		<div class="modal-close" onclick={close} onkeypress={close} tabindex="0" role="button">✕</div>
@@ -184,7 +184,7 @@
 
 				<div class="actions mt-6">
 					<button class="button is-variant-tertiary" onclick={close} disabled={submitting}>Cancel</button>
-					<button class="button" class:is-loading={submitting}
+					<button class={['button', { 'is-loading': submitting }]}
 						onclick={copy} disabled={!target || submitting}>
 						Copy firewall
 					</button>

@@ -119,6 +119,6 @@
 
 		<hr>
 
-		<button class="button mr-auto" class:is-loading={saving}>Save</button>
+		<button class={['button mr-auto', { 'is-loading': saving }]}>Save</button>
 	</form>
 </div>

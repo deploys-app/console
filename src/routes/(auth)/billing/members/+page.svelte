@@ -166,7 +166,7 @@
 				</div>
 			</div>
 			<div class="field invite-submit">
-				<button class="button is-icon-left" type="submit" class:is-loading={inviting} disabled={inviting}>
+				<button class={['button is-icon-left', { 'is-loading': inviting }]} type="submit" disabled={inviting}>
 					<i class="fa-solid fa-user-plus"></i>
 					Invite
 				</button>

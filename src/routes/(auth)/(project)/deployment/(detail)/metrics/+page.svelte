@@ -313,12 +313,12 @@
 
 {#if metricSources.length > 0}
 	<div class="tabs is-variant-underline mb-4" role="tablist" aria-label="Metrics kind">
-		<button type="button" class="tab-button" class:is-active={metricsView === 'platform'}
+		<button type="button" class={['tab-button', { 'is-active': metricsView === 'platform' }]}
 			role="tab" aria-selected={metricsView === 'platform'}
 			onclick={() => (metricsView = 'platform')}>
 			Platform
 		</button>
-		<button type="button" class="tab-button" class:is-active={metricsView === 'custom'}
+		<button type="button" class={['tab-button', { 'is-active': metricsView === 'custom' }]}
 			role="tab" aria-selected={metricsView === 'custom'}
 			onclick={() => (metricsView = 'custom')}>
 			Custom

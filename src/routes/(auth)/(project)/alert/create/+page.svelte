@@ -280,12 +280,12 @@
 		<h6><strong>Target</strong></h6>
 
 		<div class="tabs is-variant-underline" role="tablist" aria-label="Target kind">
-			<button type="button" class="tab-button" class:is-active={form.kind === 'deployment'}
+			<button type="button" class={['tab-button', { 'is-active': form.kind === 'deployment' }]}
 				role="tab" aria-selected={form.kind === 'deployment'}
 				onclick={() => setKind('deployment')}>
 				Deployment
 			</button>
-			<button type="button" class="tab-button" class:is-active={form.kind === 'custom'}
+			<button type="button" class={['tab-button', { 'is-active': form.kind === 'custom' }]}
 				role="tab" aria-selected={form.kind === 'custom'}
 				onclick={() => setKind('custom')}>
 				Custom

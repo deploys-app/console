@@ -87,7 +87,7 @@
 	}
 </script>
 
-<div class="modal" onclick={onBackdrop} class:is-active={isActive} aria-hidden={!isActive}>
+<div class={['modal', { 'is-active': isActive }]} onclick={onBackdrop} aria-hidden={!isActive}>
 	<div class="modal-panel">
 		<div class="modal-close" onclick={close} onkeypress={close} tabindex="0" role="button">✕</div>
 		<h4><strong>{editing ? 'Edit IP list' : 'New IP list'}</strong></h4>

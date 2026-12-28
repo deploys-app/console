@@ -32,13 +32,11 @@
 
 <div class="panel is-level-300 grid gap-6">
 	<div class="tabs is-variant-underline w-full flex-col lg:flex-row">
-		<a class="tab-button"
-			class:is-active={page.url.pathname === '/registry/detail/tags'}
+		<a class={['tab-button', { 'is-active': page.url.pathname === '/registry/detail/tags' }]}
 			href={`/registry/detail/tags?project=${project}&repository=${id}`}>
 			Tags
 		</a>
-		<a class="tab-button"
-			class:is-active={page.url.pathname === '/registry/detail/manifests'}
+		<a class={['tab-button', { 'is-active': page.url.pathname === '/registry/detail/manifests' }]}
 			href={`/registry/detail/manifests?project=${project}&repository=${id}`}>
 			Manifests
 		</a>

@@ -57,13 +57,11 @@
 
 <div class="panel is-level-300 grid gap-6">
 	<div class="tabs is-variant-underline w-full flex-col lg:flex-row">
-		<a class="tab-button"
-			class:is-active={page.url.pathname === '/disk/metrics'}
+		<a class={['tab-button', { 'is-active': page.url.pathname === '/disk/metrics' }]}
 			href={`/disk/metrics?project=${project}&location=${disk.location}&name=${disk.name}`}>
 			Metric
 		</a>
-		<a class="tab-button"
-			class:is-active={page.url.pathname === '/disk/detail'}
+		<a class={['tab-button', { 'is-active': page.url.pathname === '/disk/detail' }]}
 			href={`/disk/detail?project=${project}&location=${disk.location}&name=${disk.name}`}>
 			Details
 		</a>

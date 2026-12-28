@@ -25,7 +25,7 @@
 	actions
 	key={(it) => it.name}>
 	{#snippet row(it)}
-		{@const status = metricSourceStatus(it)}
+		{const status = $derived(metricSourceStatus(it))}
 		<td>
 			<a class="link cell-name" href="/metrics-sources/detail?project={project}&name={it.name}">
 				{it.name}

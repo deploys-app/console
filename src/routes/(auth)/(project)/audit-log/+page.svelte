@@ -478,7 +478,7 @@
 		<div class="filter-actions">
 			<button type="button" class="button is-variant-secondary"
 				onclick={reset} disabled={applying}>Reset</button>
-			<button type="submit" class="button" class:is-loading={applying}>Apply</button>
+			<button type="submit" class={['button', { 'is-loading': applying }]}>Apply</button>
 		</div>
 	</form>
 

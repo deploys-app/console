@@ -973,7 +973,7 @@
 
 <!-- Extend auto-delete window (preview keep-alive). No overlay-click-to-close so
      a stray click while typing can't dismiss the form. -->
-<div class="modal" class:is-active={extendOpen} aria-hidden={!extendOpen}>
+<div class={['modal', { 'is-active': extendOpen }]} aria-hidden={!extendOpen}>
 	<div class="modal-panel" style="width: 100%; max-width: 26rem;">
 		<div class="modal-close" onclick={() => (extendOpen = false)} onkeypress={() => (extendOpen = false)} tabindex="0" role="button">✕</div>
 		<h4><strong>Extend auto-delete</strong></h4>
@@ -986,7 +986,7 @@
 		</div>
 		<div class="mt-6 flex justify-end gap-3">
 			<button class="button is-variant-tertiary" type="button" onclick={() => (extendOpen = false)}>Cancel</button>
-			<button class="button" class:is-loading={extending} type="button" disabled={extending} onclick={submitExtend}>Extend</button>
+			<button class={['button', { 'is-loading': extending }]} type="button" disabled={extending} onclick={submitExtend}>Extend</button>
 		</div>
 	</div>
 </div>

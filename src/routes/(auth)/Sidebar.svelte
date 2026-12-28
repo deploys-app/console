@@ -204,7 +204,7 @@
 					{#each projectMenuList as menu (menu.id)}
 						<li>
 							<a href="{menu.link}?project={project}" title={menu.title}>
-								<div class="menu-item" class:is-active={menu.id === pageMenu}>
+								<div class={['menu-item', { 'is-active': menu.id === pageMenu }]}>
 									<span class="menu-icon">
 										<i class="fa-solid {menu.icon}"></i>
 									</span>

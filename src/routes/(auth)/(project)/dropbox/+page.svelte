@@ -303,8 +303,7 @@
 
 	<form class="grid gap-3 w-full" onsubmit={upload}>
 		<label
-			class="drop-zone"
-			class:is-drag-over={dragOver}
+			class={['drop-zone', { 'is-drag-over': dragOver }]}
 			ondragover={onDragOver}
 			ondragleave={onDragLeave}
 			ondrop={onDrop}>
@@ -350,8 +349,7 @@
 				<Select id="dropbox-ttl" bind:value={ttl} options={ttlOptions} disabled={uploading} />
 			</div>
 			<button
-				class="button"
-				class:is-loading={uploading}
+				class={['button', { 'is-loading': uploading }]}
 				type="submit"
 				disabled={!selectedFile || uploading}>
 				<i class="fa-solid fa-upload mr-1"></i>
@@ -390,8 +388,7 @@
 						</div>
 						<div class="upload-actions">
 							<button
-								class="icon-button copy-url"
-								class:is-copied={justCopied === it.downloadUrl}
+								class={['icon-button copy-url', { 'is-copied': justCopied === it.downloadUrl }]}
 								type="button"
 								data-clipboard-text={it.downloadUrl}
 								aria-label="Copy URL">

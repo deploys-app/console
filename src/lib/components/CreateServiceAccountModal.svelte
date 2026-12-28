@@ -105,7 +105,7 @@
 	}
 </script>
 
-<div class="modal" onclick={onBackdrop} class:is-active={isActive} aria-hidden={!isActive}>
+<div class={['modal', { 'is-active': isActive }]} onclick={onBackdrop} aria-hidden={!isActive}>
 	<div class="modal-panel">
 		<div class="modal-close" onclick={close} onkeypress={close} tabindex="0" role="button">✕</div>
 		<h4><strong>Create service account</strong></h4>
@@ -150,8 +150,7 @@
 
 		<div class="flex items-center gap-3 mt-6">
 			<button
-				class="button"
-				class:is-loading={submitting}
+				class={['button', { 'is-loading': submitting }]}
 				disabled={!canSubmit}
 				onclick={create}
 				type="button">

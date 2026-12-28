@@ -453,8 +453,7 @@
 				{#snippet action()}
 					<button
 						type="button"
-						class="button is-variant-secondary is-size-small"
-						class:is-loading={loading}
+						class={['button is-variant-secondary is-size-small', { 'is-loading': loading }]}
 						onclick={loadIssues}>
 						Try again
 					</button>
@@ -468,7 +467,7 @@
 		{:else}
 			<ul class="issue-list">
 				{#each visibleIssues as issue (issue.id)}
-					{@const meta = kindMeta(issue.kind)}
+					{const meta = $derived(kindMeta(issue.kind))}
 					<li class="issue-item" id={`issue-${issue.id}`} data-expanded={expandedId === issue.id}>
 						<button
 							type="button"

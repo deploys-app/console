@@ -103,7 +103,7 @@
 	}
 </script>
 
-<div class="modal" onclick={close} class:is-active={isActive} aria-hidden={!isActive}>
+<div class={['modal', { 'is-active': isActive }]} onclick={close} aria-hidden={!isActive}>
 	<!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
 	<div class="modal-panel" onclick={(e) => e.stopPropagation()}>
 		<div class="modal-close" onclick={close} onkeypress={close} tabindex="0" role="button">✕</div>
@@ -132,11 +132,11 @@
 			<div class="field mt-4">
 				<span class="label">Scope</span>
 				<div class="seg" role="group" aria-label="Purge scope">
-					<button type="button" class="seg-btn" class:is-active={scope === 'everything'}
+					<button type="button" class={['seg-btn', { 'is-active': scope === 'everything' }]}
 						aria-pressed={scope === 'everything'} onclick={() => selectScope('everything')}>Everything</button>
-					<button type="button" class="seg-btn" class:is-active={scope === 'prefix'}
+					<button type="button" class={['seg-btn', { 'is-active': scope === 'prefix' }]}
 						aria-pressed={scope === 'prefix'} onclick={() => selectScope('prefix')}>Path prefix</button>
-					<button type="button" class="seg-btn" class:is-active={scope === 'file'}
+					<button type="button" class={['seg-btn', { 'is-active': scope === 'file' }]}
 						aria-pressed={scope === 'file'} onclick={() => selectScope('file')}>Exact path</button>
 				</div>
 			</div>
@@ -159,7 +159,7 @@
 
 			<div class="actions mt-6">
 				<button class="button is-variant-tertiary" onclick={close} disabled={submitting}>Cancel</button>
-				<button class="button is-variant-negative" class:is-loading={submitting}
+				<button class={['button is-variant-negative', { 'is-loading': submitting }]}
 					onclick={purge} disabled={!canPurge || submitting}>Purge</button>
 			</div>
 		{/if}

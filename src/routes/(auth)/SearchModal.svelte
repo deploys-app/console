@@ -170,7 +170,7 @@
 	}
 </script>
 
-<div class="modal" onclick={onBackdrop} class:is-active={isActive} aria-hidden={!isActive}>
+<div class={['modal', { 'is-active': isActive }]} onclick={onBackdrop} aria-hidden={!isActive}>
 	<div class="modal-panel">
 		<div class="modal-close" onclick={close} onkeypress={close} tabindex="0" role="button">✕</div>
 		{#if mode === 'project'}
@@ -209,8 +209,7 @@
 					{#each section.items as { entry, index } (entry.id)}
 						<div
 							bind:this={rowEls[index]}
-							class="result"
-							class:is-highlighted={index === highlighted}
+							class={['result', { 'is-highlighted': index === highlighted }]}
 							onmouseenter={() => highlighted = index}
 							onclick={() => navigate(entry)}
 							onkeypress={() => navigate(entry)}

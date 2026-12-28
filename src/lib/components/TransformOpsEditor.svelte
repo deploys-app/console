@@ -100,12 +100,12 @@
 				{:else if op.type === 'rewrite-path'}
 					<div class="grid gap-3">
 						<div class="tabs is-variant-underline" role="tablist">
-							<button type="button" class="tab-button" class:is-active={op.pathMode === 'path'}
+							<button type="button" class={['tab-button', { 'is-active': op.pathMode === 'path' }]}
 								role="tab" aria-selected={op.pathMode === 'path'}
 								onclick={() => (op.pathMode = 'path')}>
 								<i class="fa-solid fa-equals mr-2"></i><span>Literal path</span>
 							</button>
-							<button type="button" class="tab-button" class:is-active={op.pathMode === 'regex'}
+							<button type="button" class={['tab-button', { 'is-active': op.pathMode === 'regex' }]}
 								role="tab" aria-selected={op.pathMode === 'regex'}
 								onclick={() => (op.pathMode = 'regex')}>
 								<i class="fa-solid fa-asterisk mr-2"></i><span>Regex</span>

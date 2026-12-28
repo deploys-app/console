@@ -106,7 +106,7 @@
 </div>
 
 {#if testResult}
-	<div class="test-result" class:is-ok={testResult.result === 'success'} class:is-fail={testResult.result !== 'success'}>
+	<div class={['test-result', { 'is-ok': testResult.result === 'success', 'is-fail': testResult.result !== 'success' }]}>
 		{#if testResult.result === 'success'}
 			<i class="fa-solid fa-circle-check"></i>
 			<span>Test delivered — HTTP {testResult.httpStatus}, {testResult.latencyMs} ms.</span>

@@ -284,8 +284,8 @@
 				</thead>
 				<tbody>
 					{#each topOverrides as override (override.overrideId)}
-						{@const meta = overrideMeta.get(override.overrideId)}
-						{@const action = meta?.action ?? override.action}
+						{const meta = $derived(overrideMeta.get(override.overrideId))}
+						{const action = $derived(meta?.action ?? override.action)}
 						<tr>
 							<td>
 								<div class="rule-cell">

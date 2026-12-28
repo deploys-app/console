@@ -223,9 +223,9 @@
 		</div>
 		<div class="perf-controls">
 			<div class="seg" role="group" aria-label="Metric">
-				<button type="button" class="seg-btn" class:is-active={view === 'requests'}
+				<button type="button" class={['seg-btn', { 'is-active': view === 'requests' }]}
 					aria-pressed={view === 'requests'} onclick={() => (view = 'requests')}>Requests</button>
-				<button type="button" class="seg-btn" class:is-active={view === 'bandwidth'}
+				<button type="button" class={['seg-btn', { 'is-active': view === 'bandwidth' }]}
 					aria-pressed={view === 'bandwidth'} onclick={() => (view = 'bandwidth')}>Bandwidth</button>
 			</div>
 			<RangeSwitch value={range} onselect={selectRange} />

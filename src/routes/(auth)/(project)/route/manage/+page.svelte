@@ -438,7 +438,7 @@
 			<div class="connector">
 				<i class="connector__arrow is-horiz fa-solid fa-arrow-right-long"></i>
 				<i class="connector__arrow is-vert fa-solid fa-arrow-down-long"></i>
-				<span class="gate" class:is-public={authType === 'none'}>
+				<span class={['gate', { 'is-public': authType === 'none' }]}>
 					<i class="fa-solid {authIcon}"></i>
 					{authLabel}
 				</span>

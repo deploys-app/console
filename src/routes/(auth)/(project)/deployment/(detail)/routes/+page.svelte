@@ -241,7 +241,7 @@
 	</div>
 </div>
 
-<div class="modal" onclick={onBackdrop} class:is-active={formOpen} aria-hidden={!formOpen}>
+<div class={['modal', { 'is-active': formOpen }]} onclick={onBackdrop} aria-hidden={!formOpen}>
 	<div class="modal-panel">
 		<div class="modal-close" onclick={closeForm} onkeypress={closeForm} tabindex="0" role="button">✕</div>
 		<h4><strong>{formMode === 'create' ? 'Create route' : 'Edit route'}</strong></h4>

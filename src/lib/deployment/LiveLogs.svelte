@@ -342,7 +342,7 @@
 		{:else}
 			<ol class="log-list">
 				{#each lines as line (line.id)}
-					<li class="log-row" class:is-hidden={filteredIds && !filteredIds.has(line.id)} data-severity={line.severity}>
+					<li class={['log-row', { 'is-hidden': filteredIds && !filteredIds.has(line.id) }]} data-severity={line.severity}>
 						<span class="log-row__time" title={line.timestamp}>{relTime(line.timestamp, now)}</span>
 						<span class="log-row__mark" aria-hidden="true"></span>
 						<span class="log-row__pod" style="--pod-h: {podHue(line.pod)}" title={line.pod}>{podLabel(line.pod)}</span>

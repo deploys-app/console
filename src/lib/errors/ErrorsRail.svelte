@@ -83,7 +83,7 @@
 			onclick={() => onRefresh?.()}
 			disabled={refreshing}
 			aria-label="Refresh errors">
-			<i class="fa-solid fa-arrows-rotate" class:fa-spin={refreshing} aria-hidden="true"></i>
+			<i class={['fa-solid fa-arrows-rotate', { 'fa-spin': refreshing }]} aria-hidden="true"></i>
 		</button>
 	{/if}
 </header>

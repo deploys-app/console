@@ -16,10 +16,10 @@
 </script>
 
 <nav class="tabs is-variant-underline github-nav" aria-label="GitHub sections">
-	<a class="tab-button" class:is-active={!onWorkflow} href={`/github${q}`} aria-current={!onWorkflow ? 'page' : undefined}>
+	<a class={['tab-button', { 'is-active': !onWorkflow }]} href={`/github${q}`} aria-current={!onWorkflow ? 'page' : undefined}>
 		<i class="fa-solid fa-book-bookmark mr-2"></i>Repositories
 	</a>
-	<a class="tab-button" class:is-active={onWorkflow} href={`/github/workflow${q}`} aria-current={onWorkflow ? 'page' : undefined}>
+	<a class={['tab-button', { 'is-active': onWorkflow }]} href={`/github/workflow${q}`} aria-current={onWorkflow ? 'page' : undefined}>
 		<i class="fa-solid fa-diagram-project mr-2"></i>Workflow
 	</a>
 </nav>

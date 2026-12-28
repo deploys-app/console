@@ -224,8 +224,7 @@
 						disabled={loadingRepos || repoOptions.length === 0} />
 				</div>
 				<button
-					class="button is-variant-secondary"
-					class:is-loading={loadingRepos}
+					class={['button is-variant-secondary', { 'is-loading': loadingRepos }]}
 					disabled={loadingRepos}
 					onclick={loadRepos}
 					aria-label="Refresh"
@@ -291,8 +290,7 @@
 
 	<div class="flex items-center gap-3">
 		<button
-			class="button"
-			class:is-loading={linking}
+			class={['button', { 'is-loading': linking }]}
 			disabled={linking || !canLink}
 			onclick={link}
 			type="button">

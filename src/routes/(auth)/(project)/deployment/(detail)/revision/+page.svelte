@@ -606,7 +606,7 @@
 <!-- Rollback confirmation: spells out what's being rolled back — the revision
      being left and the revision whose image + configuration will be redeployed
      as a new revision. -->
-<div class="modal" onclick={onRollbackBackdrop} class:is-active={!!rollbackTarget} aria-hidden={!rollbackTarget}>
+<div class={['modal', { 'is-active': !!rollbackTarget }]} onclick={onRollbackBackdrop} aria-hidden={!rollbackTarget}>
 	<div class="modal-panel">
 		<div class="modal-close" onclick={closeRollback} onkeypress={closeRollback} tabindex="0" role="button">✕</div>
 		<h4><strong>Rollback {deployment.name}?</strong></h4>

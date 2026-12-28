@@ -42,7 +42,7 @@
 	actions
 	key={(it) => `${it.domain}-${it.location}`}>
 	{#snippet row(it)}
-		{@const dnsHasErrors = (it.verification?.dns?.errors?.length ?? 0) > 0}
+		{const dnsHasErrors = $derived((it.verification?.dns?.errors?.length ?? 0) > 0)}
 		<td>
 			<StatusIcon status={it.status} />
 			<a href={`/domain/detail?project=${project}&domain=${it.domain}`} class="link cell-name">{it.domain}</a>
