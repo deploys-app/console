@@ -28,7 +28,7 @@ interface ResourceSource {
 	group: string
 	icon: string
 	fn: string // api function name
-	map: (it: any, project: string) => { key: string, label: string, sublabel?: string, keywords?: string, href: string }
+	map: (it: any, project: string) => { key: string; label: string; sublabel?: string; keywords?: string; href: string }
 }
 
 /**
@@ -37,10 +37,8 @@ interface ResourceSource {
  * id-based Kubernetes resource name users see on pods and services. Hidden
  * from the row, same as a project's numeric id.
  */
-function deploymentIdKeywords (id: unknown): string | undefined {
-	const s = typeof id === 'string'
-		? id.trim()
-		: typeof id === 'number' && Number.isSafeInteger(id) ? String(id) : ''
+function deploymentIdKeywords(id: unknown): string | undefined {
+	const s = typeof id === 'string' ? id.trim() : typeof id === 'number' && Number.isSafeInteger(id) ? String(id) : ''
 	if (!/^\d+$/.test(s) || s === '0') return undefined
 	return `${s} d${s}`
 }
@@ -173,7 +171,7 @@ const resourceSources: ResourceSource[] = [
  * (type "project" → Enter) opens the project sub-mode rather than listing every
  * project inline, so a large project list never floods the results.
  */
-export function switchProjectEntry (): SearchEntry {
+export function switchProjectEntry(): SearchEntry {
 	return {
 		id: 'cmd:switch-project',
 		group: 'Commands',
@@ -195,14 +193,18 @@ export function switchProjectEntry (): SearchEntry {
  * no-op and would just be visual noise in the palette. These populate the
  * project sub-mode reached via {@link switchProjectEntry}.
  */
-export function projectEntries (projects: Api.Project[], currentProject: string, page: { url: { search: string }, data: { overrideRedirect?: string } }): SearchEntry[] {
+export function projectEntries(
+	projects: Api.Project[],
+	currentProject: string,
+	page: { url: { search: string }; data: { overrideRedirect?: string } }
+): SearchEntry[] {
 	const overrideRedirect = page.data?.overrideRedirect || ''
 	return projects
 		.filter((p) => p.project !== currentProject)
 		.map((p) => {
 			const q = new URLSearchParams(page.url.search)
 			q.set('project', p.project)
-			return ({
+			return {
 				id: `project:${p.project}`,
 				group: 'Switch project',
 				icon: 'fa-folder-open',
@@ -211,7 +213,7 @@ export function projectEntries (projects: Api.Project[], currentProject: string,
 				// `p.id` is the numeric project number — searchable but not shown.
 				keywords: p.id,
 				href: `${overrideRedirect}?${q.toString()}`
-			} as SearchEntry)
+			} as SearchEntry
 		})
 }
 
@@ -222,7 +224,7 @@ export function projectEntries (projects: Api.Project[], currentProject: string,
  * ahead of navigation and resources. The store only holds actionable items, so
  * every entry is safe to select as-is.
  */
-export function pageActionEntries (): SearchEntry[] {
+export function pageActionEntries(): SearchEntry[] {
 	return allPageActions().map((a) => ({
 		id: `page:${a.id}`,
 		group: 'This page',
@@ -238,7 +240,7 @@ export function pageActionEntries (): SearchEntry[] {
  * Navigation entries — the sidebar sections, jumpable by name. Always available
  * (no fetch) so the palette is useful the instant it opens.
  */
-export function navEntries (project: string): SearchEntry[] {
+export function navEntries(project: string): SearchEntry[] {
 	return projectMenu.map((m) => ({
 		id: `nav:${m.id}`,
 		group: 'Go to',
@@ -258,27 +260,29 @@ export function navEntries (project: string): SearchEntry[] {
  * parallel requests hitting a momentary backend/DB blip) must NOT fire the
  * global `onUnauth` handler and reload the whole app out from under the user.
  */
-export async function fetchResourceEntries (project: string, fetch: typeof globalThis.fetch): Promise<SearchEntry[]> {
-	const settled = await Promise.all(resourceSources.map(async (src) => {
-		try {
-			const res = await api.invoke<Api.List<any>>(src.fn, { project }, fetch, { silent: true })
-			const items = res.result?.items ?? []
-			return items.map((it) => {
-				const m = src.map(it, project)
-				return ({
-					id: `${src.fn}:${m.key}`,
-					group: src.group,
-					icon: src.icon,
-					label: m.label,
-					sublabel: m.sublabel,
-					keywords: m.keywords,
-					href: m.href
-				} as SearchEntry)
-			})
-		} catch {
-			return ([] as SearchEntry[])
-		}
-	}))
+export async function fetchResourceEntries(project: string, fetch: typeof globalThis.fetch): Promise<SearchEntry[]> {
+	const settled = await Promise.all(
+		resourceSources.map(async (src) => {
+			try {
+				const res = await api.invoke<Api.List<any>>(src.fn, { project }, fetch, { silent: true })
+				const items = res.result?.items ?? []
+				return items.map((it) => {
+					const m = src.map(it, project)
+					return {
+						id: `${src.fn}:${m.key}`,
+						group: src.group,
+						icon: src.icon,
+						label: m.label,
+						sublabel: m.sublabel,
+						keywords: m.keywords,
+						href: m.href
+					} as SearchEntry
+				})
+			} catch {
+				return [] as SearchEntry[]
+			}
+		})
+	)
 	return settled.flat()
 }
 
@@ -290,7 +294,7 @@ export async function fetchResourceEntries (project: string, fetch: typeof globa
  * A pod or service name is `d<id>-<projectId>-…`. The palette indexes `d<id>`,
  * so pasting the longer name still finds that deployment.
  */
-export function filterEntries (entries: SearchEntry[], query: string): SearchEntry[] {
+export function filterEntries(entries: SearchEntry[], query: string): SearchEntry[] {
 	const tokens = query.trim().toLowerCase().split(/\s+/).filter(Boolean)
 	if (!tokens.length) return entries
 	return entries.filter((e) => {
@@ -299,7 +303,7 @@ export function filterEntries (entries: SearchEntry[], query: string): SearchEnt
 	})
 }
 
-function tokenIn (haystack: string, token: string): boolean {
+function tokenIn(haystack: string, token: string): boolean {
 	if (haystack.includes(token)) return true
 	const m = /^d(\d+)-\d/.exec(token)
 	return !!m && haystack.includes(`d${m[1]}`)

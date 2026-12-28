@@ -35,14 +35,16 @@
 
 		reload()
 		const poll = setInterval(reload, POLL_INTERVAL_MS)
-		const ticker = setInterval(() => { now = Date.now() }, 1000)
+		const ticker = setInterval(() => {
+			now = Date.now()
+		}, 1000)
 		return () => {
 			clearInterval(poll)
 			clearInterval(ticker)
 		}
 	})
 
-	async function reload () {
+	async function reload() {
 		try {
 			const response = await fetch(deployment.eventUrl)
 			if (response.status === 403) return
@@ -55,7 +57,7 @@
 		}
 	}
 
-	function severityOf (type: string): 'warn' | 'error' | 'normal' {
+	function severityOf(type: string): 'warn' | 'error' | 'normal' {
 		const t = type.toLowerCase()
 		if (t === 'normal') return 'normal'
 		if (t === 'warning' || t === 'warn') return 'warn'
@@ -63,7 +65,7 @@
 	}
 
 	// ts is ISO 8601 or unix ms
-	function relTime (ts: string | number, nowMs: number): string {
+	function relTime(ts: string | number, nowMs: number): string {
 		const t = typeof ts === 'number' ? ts : Date.parse(ts)
 		if (isNaN(t)) return ''
 		const diff = Math.max(0, nowMs - t)
@@ -86,6 +88,74 @@
 	})
 </script>
 
+<DeploymentPodErrors
+	url={deployment.errorsUrl}
+	status={deployment.status}
+	action={deployment.action}
+	type={deployment.type}
+	internalAddress={deployment.internalAddress}
+/>
+
+<div class="events-shell">
+	<header class="events-rail">
+		<h6 class="events-rail__brand">Events</h6>
+
+		<div class="events-rail__stats">
+			<span class="stat" title={lastFetchOk ? 'auto-refreshing' : 'connecting'}>
+				<span class="stat-dot" data-state={lastFetchOk ? 'live' : 'cold'}></span>
+				<span class="stat__value">{lastFetchOk ? 'Polling' : 'Connecting'}</span>
+				<span class="stat__unit">· {POLL_INTERVAL_MS / 1000}s</span>
+			</span>
+
+			<span class="stat" title="time since last refresh">
+				<span class="stat__value">{pollText}</span>
+			</span>
+
+			{#if events.length > 0}
+				<span class="stat-count" data-tone="normal" title="normal events">
+					<span class="stat-count__num">{counts.normal}</span> normal
+				</span>
+				{#if counts.warn > 0}
+					<span class="stat-count" data-tone="warn" title="warning events">
+						<span class="stat-count__num">{counts.warn}</span> warn
+					</span>
+				{/if}
+				{#if counts.error > 0}
+					<span class="stat-count" data-tone="error" title="error events">
+						<span class="stat-count__num">{counts.error}</span> error
+					</span>
+				{/if}
+			{/if}
+		</div>
+	</header>
+
+	<main class="events-surface">
+		{#if events.length === 0}
+			<div class="events-empty">
+				<div class="events-empty__rings"><span class="events-empty__core"></span></div>
+				<div class="events-empty__label">No Events</div>
+				<div class="events-empty__hint">
+					{lastFetchOk ? 'cluster is quiet · refreshing every ' + POLL_INTERVAL_MS / 1000 + 's' : 'connecting…'}
+				</div>
+			</div>
+		{:else}
+			<ol class="events-list">
+				{#each events as ev, i (i)}
+					<li class="event-row" data-severity={severityOf(ev.type)}>
+						<span class="event-row__time" title={ev.lastSeen}>
+							{relTime(ev.lastSeen, now)}
+						</span>
+						<span class="event-row__mark" aria-hidden="true"></span>
+						<span class="event-row__type">{ev.type}</span>
+						<span class="event-row__reason" title={ev.reason}>{stripPods(ev.reason)}</span>
+						<span class="event-row__msg" title={ev.message}>{stripPods(ev.message)}</span>
+					</li>
+				{/each}
+			</ol>
+		{/if}
+	</main>
+</div>
+
 <style>
 	.events-shell {
 		--rail-fg: hsl(var(--hsl-content));
@@ -101,7 +171,9 @@
 		border: 1px solid var(--rail-divider);
 		border-radius: 10px;
 		overflow: hidden;
-		font-feature-settings: 'tnum' 1, 'ss02' 1;
+		font-feature-settings:
+			'tnum' 1,
+			'ss02' 1;
 	}
 
 	.events-rail {
@@ -110,9 +182,7 @@
 		gap: 1rem;
 		padding: 0.55rem 1rem;
 		border-bottom: 1px solid var(--rail-divider);
-		background: linear-gradient(180deg,
-			hsl(var(--hsl-base-200)) 0%,
-			hsl(var(--hsl-base-100)) 100%);
+		background: linear-gradient(180deg, hsl(var(--hsl-base-200)) 0%, hsl(var(--hsl-base-100)) 100%);
 		box-shadow: inset 0 1px 0 hsl(var(--hsl-content) / 0.04);
 		font-family: var(--ffml-primary);
 		flex-wrap: wrap;
@@ -148,7 +218,9 @@
 		font-weight: 600;
 	}
 
-	.stat__unit { color: var(--rail-fg-muted); }
+	.stat__unit {
+		color: var(--rail-fg-muted);
+	}
 
 	.stat-dot {
 		position: relative;
@@ -170,13 +242,23 @@
 	}
 
 	@keyframes live-pulse {
-		0%, 100% { box-shadow: 0 0 0 0 hsl(var(--hsl-positive) / 0.55); }
-		60%      { box-shadow: 0 0 0 6px hsl(var(--hsl-positive) / 0); }
+		0%,
+		100% {
+			box-shadow: 0 0 0 0 hsl(var(--hsl-positive) / 0.55);
+		}
+		60% {
+			box-shadow: 0 0 0 6px hsl(var(--hsl-positive) / 0);
+		}
 	}
 
 	@keyframes dim-blink {
-		0%, 100% { opacity: 0.45; }
-		50%      { opacity: 1; }
+		0%,
+		100% {
+			opacity: 0.45;
+		}
+		50% {
+			opacity: 1;
+		}
 	}
 
 	.stat-count {
@@ -195,9 +277,15 @@
 		background: currentColor;
 	}
 
-	.stat-count[data-tone='normal']  { color: hsl(var(--hsl-content) / 0.55); }
-	.stat-count[data-tone='warn']    { color: hsl(var(--hsl-warning)); }
-	.stat-count[data-tone='error']   { color: hsl(var(--hsl-negative)); }
+	.stat-count[data-tone='normal'] {
+		color: hsl(var(--hsl-content) / 0.55);
+	}
+	.stat-count[data-tone='warn'] {
+		color: hsl(var(--hsl-warning));
+	}
+	.stat-count[data-tone='error'] {
+		color: hsl(var(--hsl-negative));
+	}
 
 	.stat-count__num {
 		font-variant-numeric: tabular-nums;
@@ -235,11 +323,11 @@
 	.event-row {
 		display: grid;
 		grid-template-columns:
-			[time]   3.25rem
-			[mark]   2px
-			[type]   6rem
+			[time] 3.25rem
+			[mark] 2px
+			[type] 6rem
 			[reason] 11rem
-			[msg]    1fr;
+			[msg] 1fr;
 		align-items: start;
 		column-gap: 0.65rem;
 		padding: 0.2rem 1rem;
@@ -248,7 +336,9 @@
 		transition: background-color 0.12s ease;
 	}
 
-	.event-row:hover { background: hsl(var(--hsl-content) / 0.04); }
+	.event-row:hover {
+		background: hsl(var(--hsl-content) / 0.04);
+	}
 
 	.event-row__time {
 		grid-column: time;
@@ -274,7 +364,9 @@
 	.event-row[data-severity='warn']:hover {
 		background: hsl(var(--hsl-warning) / 0.09);
 	}
-	.event-row[data-severity='warn']  .event-row__mark { background: hsl(var(--hsl-warning)); }
+	.event-row[data-severity='warn'] .event-row__mark {
+		background: hsl(var(--hsl-warning));
+	}
 
 	.event-row[data-severity='error'] {
 		background: hsl(var(--hsl-negative) / 0.05);
@@ -282,7 +374,9 @@
 	.event-row[data-severity='error']:hover {
 		background: hsl(var(--hsl-negative) / 0.1);
 	}
-	.event-row[data-severity='error'] .event-row__mark { background: hsl(var(--hsl-negative)); }
+	.event-row[data-severity='error'] .event-row__mark {
+		background: hsl(var(--hsl-negative));
+	}
 
 	.event-row__type {
 		grid-column: type;
@@ -377,12 +471,23 @@
 	}
 
 	@keyframes ring {
-		0%   { transform: scale(0.4); opacity: 1; }
-		100% { transform: scale(1.4); opacity: 0; }
+		0% {
+			transform: scale(0.4);
+			opacity: 1;
+		}
+		100% {
+			transform: scale(1.4);
+			opacity: 0;
+		}
 	}
 	@keyframes empty-pulse {
-		0%, 100% { opacity: 0.4; }
-		50%      { opacity: 1; }
+		0%,
+		100% {
+			opacity: 0.4;
+		}
+		50% {
+			opacity: 1;
+		}
 	}
 
 	.events-empty__label {
@@ -400,11 +505,11 @@
 	@media (max-width: 768px) {
 		.event-row {
 			grid-template-columns:
-				[time]   2.75rem
-				[mark]   2px
-				[type]   4.5rem
+				[time] 2.75rem
+				[mark] 2px
+				[type] 4.5rem
 				[reason] 8rem
-				[msg]    1fr;
+				[msg] 1fr;
 			column-gap: 0.4rem;
 			padding: 0.2rem 0.5rem;
 			font-size: 0.75rem;
@@ -426,77 +531,23 @@
 			padding: 0.5rem 0.85rem;
 			align-items: center;
 		}
-		.event-row__mark   { grid-area: mark; }
-		.event-row__time   { grid-area: time; text-align: left; padding-top: 0; }
-		.event-row__type   { grid-area: type; }
-		.event-row__reason { grid-area: reason; padding-top: 0; }
-		.event-row__msg    { grid-area: msg; }
+		.event-row__mark {
+			grid-area: mark;
+		}
+		.event-row__time {
+			grid-area: time;
+			text-align: left;
+			padding-top: 0;
+		}
+		.event-row__type {
+			grid-area: type;
+		}
+		.event-row__reason {
+			grid-area: reason;
+			padding-top: 0;
+		}
+		.event-row__msg {
+			grid-area: msg;
+		}
 	}
 </style>
-
-<DeploymentPodErrors
-	url={deployment.errorsUrl}
-	status={deployment.status}
-	action={deployment.action}
-	type={deployment.type}
-	internalAddress={deployment.internalAddress} />
-
-<div class="events-shell">
-	<header class="events-rail">
-		<h6 class="events-rail__brand">Events</h6>
-
-		<div class="events-rail__stats">
-			<span class="stat" title={lastFetchOk ? 'auto-refreshing' : 'connecting'}>
-				<span class="stat-dot" data-state={lastFetchOk ? 'live' : 'cold'}></span>
-				<span class="stat__value">{lastFetchOk ? 'Polling' : 'Connecting'}</span>
-				<span class="stat__unit">· {POLL_INTERVAL_MS / 1000}s</span>
-			</span>
-
-			<span class="stat" title="time since last refresh">
-				<span class="stat__value">{pollText}</span>
-			</span>
-
-			{#if events.length > 0}
-				<span class="stat-count" data-tone="normal" title="normal events">
-					<span class="stat-count__num">{counts.normal}</span> normal
-				</span>
-				{#if counts.warn > 0}
-					<span class="stat-count" data-tone="warn" title="warning events">
-						<span class="stat-count__num">{counts.warn}</span> warn
-					</span>
-				{/if}
-				{#if counts.error > 0}
-					<span class="stat-count" data-tone="error" title="error events">
-						<span class="stat-count__num">{counts.error}</span> error
-					</span>
-				{/if}
-			{/if}
-		</div>
-	</header>
-
-	<main class="events-surface">
-		{#if events.length === 0}
-			<div class="events-empty">
-				<div class="events-empty__rings"><span class="events-empty__core"></span></div>
-				<div class="events-empty__label">No Events</div>
-				<div class="events-empty__hint">
-					{lastFetchOk ? 'cluster is quiet · refreshing every ' + (POLL_INTERVAL_MS / 1000) + 's' : 'connecting…'}
-				</div>
-			</div>
-		{:else}
-			<ol class="events-list">
-				{#each events as ev, i (i)}
-					<li class="event-row" data-severity={severityOf(ev.type)}>
-						<span class="event-row__time" title={ev.lastSeen}>
-							{relTime(ev.lastSeen, now)}
-						</span>
-						<span class="event-row__mark" aria-hidden="true"></span>
-						<span class="event-row__type">{ev.type}</span>
-						<span class="event-row__reason" title={ev.reason}>{stripPods(ev.reason)}</span>
-						<span class="event-row__msg" title={ev.message}>{stripPods(ev.message)}</span>
-					</li>
-				{/each}
-			</ol>
-		{/if}
-	</main>
-</div>

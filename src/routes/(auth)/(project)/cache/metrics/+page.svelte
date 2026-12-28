@@ -20,9 +20,7 @@
 
 	// Override id → its configured form, so the per-override table reads in human
 	// terms rather than raw ids.
-	const overrideMeta = $derived(new Map(
-		normalizeOverrides(data.zone?.overrides).map((o) => [o.id, o])
-	))
+	const overrideMeta = $derived(new Map(normalizeOverrides(data.zone?.overrides).map((o) => [o.id, o])))
 
 	// The three caching results, in chart stacking/legend order.
 	const RESULT_ORDER: Api.CacheMetricsSeries['result'][] = ['applied', 'shadow', 'error']
@@ -32,7 +30,6 @@
 		shadow: 'hsl(var(--hsl-content) / 0.45)',
 		error: 'hsl(var(--hsl-negative))'
 	}
-
 
 	const initialRange = page.url.searchParams.get('range')
 	let range = $state(initialRange && RANGE_SECONDS[initialRange] ? initialRange : '1d')
@@ -45,7 +42,7 @@
 
 	let refreshTimer: ReturnType<typeof setTimeout> | undefined
 
-	async function fetchMetrics () {
+	async function fetchMetrics() {
 		loading = true
 		// `range` is read untracked so the project+location-keyed effect below
 		// isn't also triggered by range changes — those refetch via selectRange.
@@ -66,14 +63,14 @@
 
 	// Live-refresh only short windows — minute-level polling is meaningless for a
 	// 7d/30d view and just churns the chart.
-	function scheduleRefresh () {
+	function scheduleRefresh() {
 		clearTimeout(refreshTimer)
 		if (RANGE_SECONDS[range] <= RANGE_SECONDS['1d']) {
 			refreshTimer = setTimeout(fetchMetrics, 60 * 1000)
 		}
 	}
 
-	function selectRange (r: string) {
+	function selectRange(r: string) {
 		if (r === range) return
 		range = r
 		const u = new URL(page.url.href)
@@ -123,7 +120,11 @@
 		const to = fetchedAt
 		const n = Math.max(1, Math.ceil((to - from) / bucket))
 
-		const grids: Record<string, number[]> = { applied: new Array(n).fill(0), shadow: new Array(n).fill(0), error: new Array(n).fill(0) }
+		const grids: Record<string, number[]> = {
+			applied: new Array(n).fill(0),
+			shadow: new Array(n).fill(0),
+			error: new Array(n).fill(0)
+		}
 		for (const s of result?.series ?? []) {
 			const g = grids[s.result]
 			if (!g) continue
@@ -133,21 +134,19 @@
 			}
 		}
 
-		const out: LineSeries[] = RESULT_ORDER
-			.filter((res) => byResult[res] > 0)
-			.map((res) => ({
-				name: RESULT_LABEL[res],
-				color: RESULT_COLOR[res],
-				dashed: res === 'shadow',
-				points: grids[res].map((v, i) => ({ x: (from + i * bucket) * 1000, y: v }))
-			}))
+		const out: LineSeries[] = RESULT_ORDER.filter((res) => byResult[res] > 0).map((res) => ({
+			name: RESULT_LABEL[res],
+			color: RESULT_COLOR[res],
+			dashed: res === 'shadow',
+			points: grids[res].map((v, i) => ({ x: (from + i * bucket) * 1000, y: v }))
+		}))
 		return out
 	})
 
 	// Rank overrides by decision volume. Each (override, action, result) series
 	// collapses onto its override; the action of its largest series wins the badge.
 	const topOverrides = $derived.by(() => {
-		const byOverride: Record<string, { overrideId: string, total: number, action: Api.CacheAction, top: number }> = {}
+		const byOverride: Record<string, { overrideId: string; total: number; action: Api.CacheAction; top: number }> = {}
 		for (const s of result?.series ?? []) {
 			const cur = byOverride[s.overrideId]
 			if (cur) {
@@ -165,10 +164,10 @@
 			.sort((a, b) => b.total - a.total)
 	})
 
-	function share (v: number): number {
+	function share(v: number): number {
 		return total > 0 ? v / total : 0
 	}
-	function pct (v: number): string {
+	function pct(v: number): string {
 		return total > 0 ? `${Math.round((v / total) * 100)}%` : '—'
 	}
 
@@ -185,7 +184,7 @@
 	</div>
 </div>
 
-<br>
+<br />
 
 <div class="page-head">
 	<div>
@@ -261,7 +260,8 @@
 				height={320}
 				formatY={(v) => format.count(v)}
 				formatValue={(v) => v.toLocaleString()}
-				legend />
+				legend
+			/>
 		{/if}
 	</div>
 </div>
@@ -294,7 +294,9 @@
 									{/if}
 									<span class="font-mono text-sm text-content/55">{override.overrideId}</span>
 									{#if meta}
-										<span class="text-sm text-content/55">{describeOverride(meta)}{meta.mode === 'shadow' ? ` · ${modeLabels.shadow}` : ''}</span>
+										<span class="text-sm text-content/55"
+											>{describeOverride(meta)}{meta.mode === 'shadow' ? ` · ${modeLabels.shadow}` : ''}</span
+										>
 									{/if}
 								</div>
 							</td>
@@ -313,9 +315,11 @@
 						</tr>
 					{/each}
 					{#if showSpinner}
-						<tr><td colspan="4" class="text-center text-content/40">
-							<i class="fa-solid fa-spinner-third fa-spin"></i>
-						</td></tr>
+						<tr
+							><td colspan="4" class="text-center text-content/40">
+								<i class="fa-solid fa-spinner-third fa-spin"></i>
+							</td></tr
+						>
 					{/if}
 				</tbody>
 			</table>
@@ -368,9 +372,15 @@
 		background: var(--accent, hsl(var(--hsl-content) / 0.2));
 	}
 
-	.stat-tile[data-accent='applied'] { --accent: hsl(var(--hsl-positive)); }
-	.stat-tile[data-accent='shadow'] { --accent: hsl(var(--hsl-content) / 0.45); }
-	.stat-tile[data-accent='error'] { --accent: hsl(var(--hsl-negative)); }
+	.stat-tile[data-accent='applied'] {
+		--accent: hsl(var(--hsl-positive));
+	}
+	.stat-tile[data-accent='shadow'] {
+		--accent: hsl(var(--hsl-content) / 0.45);
+	}
+	.stat-tile[data-accent='error'] {
+		--accent: hsl(var(--hsl-negative));
+	}
 
 	.stat-tile[data-accent='total'] {
 		background: linear-gradient(135deg, hsl(var(--hsl-primary) / 0.12) 0%, hsl(var(--hsl-accent) / 0.12) 100%);
@@ -436,12 +446,22 @@
 		transition: width var(--timing-normal) ease;
 	}
 
-	.stat-tile[data-accent='applied'] .share-bar > span { background: hsl(var(--hsl-positive)); }
-	.stat-tile[data-accent='shadow'] .share-bar > span { background: hsl(var(--hsl-content) / 0.45); }
-	.stat-tile[data-accent='error'] .share-bar > span { background: hsl(var(--hsl-negative)); }
+	.stat-tile[data-accent='applied'] .share-bar > span {
+		background: hsl(var(--hsl-positive));
+	}
+	.stat-tile[data-accent='shadow'] .share-bar > span {
+		background: hsl(var(--hsl-content) / 0.45);
+	}
+	.stat-tile[data-accent='error'] .share-bar > span {
+		background: hsl(var(--hsl-negative));
+	}
 
-	.share-bar[data-action='cache'] > span { background: hsl(var(--hsl-positive)); }
-	.share-bar[data-action='bypass'] > span { background: hsl(var(--hsl-warning)); }
+	.share-bar[data-action='cache'] > span {
+		background: hsl(var(--hsl-positive));
+	}
+	.share-bar[data-action='bypass'] > span {
+		background: hsl(var(--hsl-warning));
+	}
 
 	/* Panels */
 	.panel-head {
@@ -509,9 +529,15 @@
 		border-radius: 0.25rem;
 	}
 
-	.legend-item[data-result='applied'] .legend-dot { background: hsl(var(--hsl-positive)); }
-	.legend-item[data-result='shadow'] .legend-dot { background: hsl(var(--hsl-content) / 0.45); }
-	.legend-item[data-result='error'] .legend-dot { background: hsl(var(--hsl-negative)); }
+	.legend-item[data-result='applied'] .legend-dot {
+		background: hsl(var(--hsl-positive));
+	}
+	.legend-item[data-result='shadow'] .legend-dot {
+		background: hsl(var(--hsl-content) / 0.45);
+	}
+	.legend-item[data-result='error'] .legend-dot {
+		background: hsl(var(--hsl-negative));
+	}
 
 	/* Top-overrides table */
 	.rule-cell {

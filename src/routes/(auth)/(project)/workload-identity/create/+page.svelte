@@ -20,7 +20,7 @@
 
 	let saving = $state(false)
 
-	async function save (e: Event) {
+	async function save(e: Event) {
 		e.preventDefault()
 
 		if (saving) {
@@ -29,12 +29,16 @@
 
 		saving = true
 		try {
-			const resp = await api.invoke('workloadIdentity.create', {
-				project,
-				location: form.location,
-				name: form.name,
-				gsa: form.gsa
-			}, fetch)
+			const resp = await api.invoke(
+				'workloadIdentity.create',
+				{
+					project,
+					location: form.location,
+					name: form.name,
+					gsa: form.gsa
+				},
+				fetch
+			)
 			if (!resp.ok) {
 				modal.error({ error: resp.error })
 				return
@@ -55,7 +59,7 @@
 	</div>
 </div>
 
-<br>
+<br />
 <div class="page-head">
 	<div>
 		<h4><strong>Create workload identity</strong></h4>
@@ -68,7 +72,7 @@
 		<div class="field">
 			<label for="input-name">Name</label>
 			<div class="input">
-				<input id="input-name" placeholder="name" bind:value={form.name}>
+				<input id="input-name" placeholder="name" bind:value={form.name} />
 			</div>
 		</div>
 		<div class="field">
@@ -78,15 +82,18 @@
 				bind:value={form.location}
 				required
 				placeholder="Select Location"
-				options={locations.filter((it) => it.features.workloadIdentity).map((it) => ({ value: it.id, label: it.id }))} />
+				options={locations.filter((it) => it.features.workloadIdentity).map((it) => ({ value: it.id, label: it.id }))}
+			/>
 		</div>
 		<div class="field">
 			<label for="input-gsa">GSA</label>
 			<div class="input">
-				<input id="input-gsa" placeholder="email gsa" bind:value={form.gsa}>
+				<input id="input-gsa" placeholder="email gsa" bind:value={form.gsa} />
 			</div>
 		</div>
-		<hr>
-		<GuardedButton permission="workloadidentity.create" type="submit" class="button mr-auto" loading={saving}>Create</GuardedButton>
+		<hr />
+		<GuardedButton permission="workloadidentity.create" type="submit" class="button mr-auto" loading={saving}
+			>Create</GuardedButton
+		>
 	</form>
 </div>

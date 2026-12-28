@@ -39,20 +39,22 @@
 		{ value: 'mcp', label: 'MCP' }
 	]
 
-	function parseDate (v: string): Date | null {
+	function parseDate(v: string): Date | null {
 		if (!v) return null
 		const d = new Date(v)
 		return isNaN(d.getTime()) ? null : d
 	}
 
-	const form = $state(untrack(() => ({
-		resourceType: data.filters.resourceType,
-		actor: data.filters.actor,
-		channel: data.filters.channel,
-		outcome: data.filters.outcome,
-		startDate: parseDate(data.filters.after),
-		endDate: parseDate(data.filters.before)
-	})))
+	const form = $state(
+		untrack(() => ({
+			resourceType: data.filters.resourceType,
+			actor: data.filters.actor,
+			channel: data.filters.channel,
+			outcome: data.filters.outcome,
+			startDate: parseDate(data.filters.after),
+			endDate: parseDate(data.filters.before)
+		}))
+	)
 
 	let isDatePickerOpen = $state(false)
 	let applying = $state(false)
@@ -89,36 +91,43 @@
 	let sentinel = $state<HTMLElement | null>(null)
 	$effect(() => {
 		if (!sentinel) return
-		const io = new IntersectionObserver((entries) => {
-			if (entries[0].isIntersecting) loadMore()
-		}, { rootMargin: '300px' })
+		const io = new IntersectionObserver(
+			(entries) => {
+				if (entries[0].isIntersecting) loadMore()
+			},
+			{ rootMargin: '300px' }
+		)
 		io.observe(sentinel)
 		return () => io.disconnect()
 	})
 
-	function toRFC3339 (v: string): string | undefined {
+	function toRFC3339(v: string): string | undefined {
 		if (!v) return undefined
 		const d = new Date(v)
 		if (isNaN(d.getTime())) return undefined
 		return d.toISOString()
 	}
 
-	async function loadMore () {
+	async function loadMore() {
 		if (loadingMore || !hasMore || !cursor) return
 		const token = loadToken
 		loadingMore = true
 		loadMoreError = ''
 		try {
-			const res = await api.invoke<Api.List<Api.AuditLogItem>>('auditLog.list', {
-				project,
-				resourceType: data.filters.resourceType,
-				actor: data.filters.actor,
-				channel: data.filters.channel,
-				outcome: data.filters.outcome,
-				after: toRFC3339(data.filters.after),
-				before: cursor,
-				limit: PAGE_SIZE
-			}, fetch)
+			const res = await api.invoke<Api.List<Api.AuditLogItem>>(
+				'auditLog.list',
+				{
+					project,
+					resourceType: data.filters.resourceType,
+					actor: data.filters.actor,
+					channel: data.filters.channel,
+					outcome: data.filters.outcome,
+					after: toRFC3339(data.filters.after),
+					before: cursor,
+					limit: PAGE_SIZE
+				},
+				fetch
+			)
 			if (token !== loadToken) return // filters changed; discard
 			if (res.error) {
 				loadMoreError = res.error.message || 'Failed to load more'
@@ -146,17 +155,17 @@
 		return `${s || '…'}  →  ${e || '…'}`
 	})
 
-	function toggleDatePicker () {
+	function toggleDatePicker() {
 		isDatePickerOpen = !isDatePickerOpen
 	}
 
-	function clearDateRange (e: Event) {
+	function clearDateRange(e: Event) {
 		e.stopPropagation()
 		form.startDate = null
 		form.endDate = null
 	}
 
-	async function apply (e: SubmitEvent) {
+	async function apply(e: SubmitEvent) {
 		e.preventDefault()
 		if (applying) return
 		applying = true
@@ -177,7 +186,7 @@
 		}
 	}
 
-	async function reset () {
+	async function reset() {
 		if (applying) return
 		applying = true
 		try {
@@ -194,8 +203,165 @@
 			applying = false
 		}
 	}
-
 </script>
+
+<div class="page-head">
+	<div>
+		<h4><strong>Audit Logs</strong></h4>
+		<p class="page-sub">
+			{items.length}
+			{items.length === 1 ? 'event' : 'events'}{hasMore ? '+' : ''}
+		</p>
+	</div>
+</div>
+<div class="panel is-level-300">
+	<form onsubmit={apply}>
+		<div class="filter-row">
+			<div class="field">
+				<label class="label" for="filter-resource-type">Resource type</label>
+				<Select
+					id="filter-resource-type"
+					bind:value={form.resourceType}
+					options={[{ value: '', label: 'All' }, ...RESOURCE_TYPES.map((t) => ({ value: t.value, label: t.label }))]}
+				/>
+			</div>
+			<div class="field">
+				<label class="label" for="filter-outcome">Outcome</label>
+				<Select
+					id="filter-outcome"
+					bind:value={form.outcome}
+					options={[
+						{ value: '', label: 'All' },
+						{ value: 'success', label: 'Success' },
+						{ value: 'failure', label: 'Failure' }
+					]}
+				/>
+			</div>
+			<div class="field">
+				<span class="label">Date range</span>
+				<DatePicker
+					theme="audit-log-dp"
+					bind:isOpen={isDatePickerOpen}
+					bind:startDate={form.startDate}
+					bind:endDate={form.endDate}
+					isRange
+					isMultipane
+					showPresets
+					align="right"
+					includeFont={false}
+				>
+					<button type="button" class="date-range-trigger" onclick={toggleDatePicker}>
+						<i class="fa-regular fa-calendar icon-cal"></i>
+						{#if dateRangeLabel}
+							<span class="value">{dateRangeLabel}</span>
+							<span
+								class="icon-clear"
+								role="button"
+								tabindex="-1"
+								aria-label="Clear date range"
+								onclick={clearDateRange}
+								onkeydown={(e) => (e.key === 'Enter' || e.key === ' ') && clearDateRange(e)}
+							>
+								<i class="fa-solid fa-xmark"></i>
+							</span>
+						{:else}
+							<span class="placeholder value">Any time</span>
+						{/if}
+					</button>
+				</DatePicker>
+			</div>
+			<div class="field">
+				<label class="label" for="filter-channel">Channel</label>
+				<Select id="filter-channel" bind:value={form.channel} options={[{ value: '', label: 'All' }, ...CHANNELS]} />
+			</div>
+		</div>
+		<div class="actor-row">
+			<div class="field">
+				<label class="label" for="filter-actor">Actor</label>
+				<div class="input">
+					<input id="filter-actor" type="text" placeholder="email or service account" bind:value={form.actor} />
+				</div>
+			</div>
+		</div>
+
+		<div class="filter-actions">
+			<button type="button" class="button is-variant-secondary" onclick={reset} disabled={applying}>Reset</button>
+			<button type="submit" class={['button', { 'is-loading': applying }]}>Apply</button>
+		</div>
+	</form>
+
+	<div class="table-container mt-4">
+		<table class="table is-variant-compact">
+			<thead>
+				<tr>
+					<th>Time</th>
+					<th>Outcome</th>
+					<th>Actor</th>
+					<th>Channel</th>
+					<th>Action</th>
+					<th>Resource</th>
+					<th>Detail</th>
+				</tr>
+			</thead>
+			<tbody>
+				{#each items as it (it.id)}
+					<tr>
+						<td>{format.datetime(it.createdAt)}</td>
+						<td><OutcomeBadge outcome={it.outcome} /></td>
+						<td>
+							{it.actor.email}
+							{#if it.actor.type === 'ServiceAccount'}
+								<span class="actor-tag">service account</span>
+							{/if}
+							{#if it.actor.label}
+								<span class="agent-tag" title="agent session (scoped token)">
+									<i class="fa-solid fa-robot"></i>{it.actor.label}
+								</span>
+							{/if}
+						</td>
+						<td><ChannelBadge channel={it.channel} /></td>
+						<td><span class="action-cell">{it.action}</span></td>
+						<td>
+							{#if it.resource.type}
+								<strong>{it.resource.type}</strong>
+								{#if it.resource.name}
+									<span class="resource-name">/ {it.resource.name}</span>
+								{/if}
+								{#if it.resource.locationId}
+									<span class="resource-location">@ {it.resource.locationId}</span>
+								{/if}
+							{/if}
+						</td>
+						<td>
+							{#if it.detail}
+								<span class="detail-text">{it.detail}</span>
+							{/if}
+						</td>
+					</tr>
+				{/each}
+				<NoDataRow span={7} list={items} {error} />
+				<ErrorRow span={7} {error} />
+				{#if hasMore || loadingMore || loadMoreError}
+					<tr class="loadmore-row">
+						<td colspan="7">
+							<div bind:this={sentinel} class="loadmore-sentinel">
+								{#if loadingMore}
+									<i class="fa-solid fa-circle-notch fa-spin"></i>
+									<span>Loading more…</span>
+								{:else if loadMoreError}
+									<span class="loadmore-error">{loadMoreError}</span>
+									<button type="button" class="button is-variant-tertiary is-size-small" onclick={loadMore}
+										>Retry</button
+									>
+								{/if}
+							</div>
+						</td>
+					</tr>
+				{/if}
+			</tbody>
+		</table>
+	</div>
+</div>
 
 <style>
 	.filter-row {
@@ -235,7 +401,9 @@
 		font: inherit;
 		text-align: left;
 		cursor: pointer;
-		transition: border-color 0.16s ease-in-out, box-shadow 0.16s ease-in-out;
+		transition:
+			border-color 0.16s ease-in-out,
+			box-shadow 0.16s ease-in-out;
 	}
 
 	.date-range-trigger:hover {
@@ -378,7 +546,10 @@
 		color: hsl(var(--hsl-primary));
 		vertical-align: middle;
 	}
-	.agent-tag i { font-size: 0.62rem; opacity: 0.8; }
+	.agent-tag i {
+		font-size: 0.62rem;
+		opacity: 0.8;
+	}
 
 	.loadmore-row > td {
 		padding: 0;
@@ -398,158 +569,3 @@
 		color: hsl(var(--hsl-negative));
 	}
 </style>
-
-<div class="page-head">
-	<div>
-		<h4><strong>Audit Logs</strong></h4>
-		<p class="page-sub">
-			{items.length} {items.length === 1 ? 'event' : 'events'}{hasMore ? '+' : ''}
-		</p>
-	</div>
-</div>
-<div class="panel is-level-300">
-	<form onsubmit={apply}>
-		<div class="filter-row">
-			<div class="field">
-				<label class="label" for="filter-resource-type">Resource type</label>
-				<Select
-					id="filter-resource-type"
-					bind:value={form.resourceType}
-					options={[{ value: '', label: 'All' }, ...RESOURCE_TYPES.map((t) => ({ value: t.value, label: t.label }))]} />
-			</div>
-			<div class="field">
-				<label class="label" for="filter-outcome">Outcome</label>
-				<Select
-					id="filter-outcome"
-					bind:value={form.outcome}
-					options={[
-						{ value: '', label: 'All' },
-						{ value: 'success', label: 'Success' },
-						{ value: 'failure', label: 'Failure' }
-					]} />
-			</div>
-			<div class="field">
-				<span class="label">Date range</span>
-				<DatePicker
-					theme="audit-log-dp"
-					bind:isOpen={isDatePickerOpen}
-					bind:startDate={form.startDate}
-					bind:endDate={form.endDate}
-					isRange
-					isMultipane
-					showPresets
-					align="right"
-					includeFont={false}
-				>
-					<button type="button" class="date-range-trigger" onclick={toggleDatePicker}>
-						<i class="fa-regular fa-calendar icon-cal"></i>
-						{#if dateRangeLabel}
-							<span class="value">{dateRangeLabel}</span>
-							<span class="icon-clear" role="button" tabindex="-1"
-								aria-label="Clear date range"
-								onclick={clearDateRange}
-								onkeydown={(e) => (e.key === 'Enter' || e.key === ' ') && clearDateRange(e)}>
-								<i class="fa-solid fa-xmark"></i>
-							</span>
-						{:else}
-							<span class="placeholder value">Any time</span>
-						{/if}
-					</button>
-				</DatePicker>
-			</div>
-			<div class="field">
-				<label class="label" for="filter-channel">Channel</label>
-				<Select
-					id="filter-channel"
-					bind:value={form.channel}
-					options={[{ value: '', label: 'All' }, ...CHANNELS]} />
-			</div>
-		</div>
-		<div class="actor-row">
-			<div class="field">
-				<label class="label" for="filter-actor">Actor</label>
-				<div class="input">
-					<input id="filter-actor" type="text" placeholder="email or service account"
-						bind:value={form.actor}>
-				</div>
-			</div>
-		</div>
-
-		<div class="filter-actions">
-			<button type="button" class="button is-variant-secondary"
-				onclick={reset} disabled={applying}>Reset</button>
-			<button type="submit" class={['button', { 'is-loading': applying }]}>Apply</button>
-		</div>
-	</form>
-
-	<div class="table-container mt-4">
-		<table class="table is-variant-compact">
-			<thead>
-				<tr>
-					<th>Time</th>
-					<th>Outcome</th>
-					<th>Actor</th>
-					<th>Channel</th>
-					<th>Action</th>
-					<th>Resource</th>
-					<th>Detail</th>
-				</tr>
-			</thead>
-			<tbody>
-				{#each items as it (it.id)}
-					<tr>
-						<td>{format.datetime(it.createdAt)}</td>
-						<td><OutcomeBadge outcome={it.outcome} /></td>
-						<td>
-							{it.actor.email}
-							{#if it.actor.type === 'ServiceAccount'}
-								<span class="actor-tag">service account</span>
-							{/if}
-							{#if it.actor.label}
-								<span class="agent-tag" title="agent session (scoped token)">
-									<i class="fa-solid fa-robot"></i>{it.actor.label}
-								</span>
-							{/if}
-						</td>
-						<td><ChannelBadge channel={it.channel} /></td>
-						<td><span class="action-cell">{it.action}</span></td>
-						<td>
-							{#if it.resource.type}
-								<strong>{it.resource.type}</strong>
-								{#if it.resource.name}
-									<span class="resource-name">/ {it.resource.name}</span>
-								{/if}
-								{#if it.resource.locationId}
-									<span class="resource-location">@ {it.resource.locationId}</span>
-								{/if}
-							{/if}
-						</td>
-						<td>
-							{#if it.detail}
-								<span class="detail-text">{it.detail}</span>
-							{/if}
-						</td>
-					</tr>
-				{/each}
-				<NoDataRow span={7} list={items} {error} />
-				<ErrorRow span={7} {error} />
-				{#if hasMore || loadingMore || loadMoreError}
-					<tr class="loadmore-row">
-						<td colspan="7">
-							<div bind:this={sentinel} class="loadmore-sentinel">
-								{#if loadingMore}
-									<i class="fa-solid fa-circle-notch fa-spin"></i>
-									<span>Loading more…</span>
-								{:else if loadMoreError}
-									<span class="loadmore-error">{loadMoreError}</span>
-									<button type="button" class="button is-variant-tertiary is-size-small"
-										onclick={loadMore}>Retry</button>
-								{/if}
-							</div>
-						</td>
-					</tr>
-				{/if}
-			</tbody>
-		</table>
-	</div>
-</div>

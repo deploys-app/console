@@ -18,18 +18,22 @@
 
 	let saving = $state(false)
 
-	async function save (e: SubmitEvent) {
+	async function save(e: SubmitEvent) {
 		e.preventDefault()
 		if (saving) return
 
 		saving = true
 		try {
-			const resp = await api.invoke('cache.set', {
-				project,
-				location: form.location,
-				description: form.description,
-				overrides: []
-			}, fetch)
+			const resp = await api.invoke(
+				'cache.set',
+				{
+					project,
+					location: form.location,
+					description: form.description,
+					overrides: []
+				},
+				fetch
+			)
 			if (!resp.ok) {
 				modal.error({ error: resp.error })
 				return
@@ -40,7 +44,7 @@
 		}
 	}
 
-	function cancel () {
+	function cancel() {
 		goto(`/cache?project=${project}`)
 	}
 </script>
@@ -54,7 +58,7 @@
 	</div>
 </div>
 
-<br>
+<br />
 
 <div class="page-head">
 	<div>
@@ -66,8 +70,10 @@
 <div class="panel is-level-300 grid gap-6">
 	{#if locations.length === 0}
 		<p class="text-content/60">
-			Every location already has cache configured. Manage an existing one
-			from the <a href={`/cache?project=${project}`} class="link">cache list</a>.
+			Every location already has cache configured. Manage an existing one from the <a
+				href={`/cache?project=${project}`}
+				class="link">cache list</a
+			>.
 		</p>
 	{:else}
 		<form class="grid gap-4 w-full" onsubmit={save}>
@@ -78,16 +84,17 @@
 					bind:value={form.location}
 					required
 					placeholder="Select Location"
-					options={locations.map((it) => ({ value: it.id, label: it.id }))} />
+					options={locations.map((it) => ({ value: it.id, label: it.id }))}
+				/>
 			</div>
 			<div class="field">
 				<label for="input-description">Description</label>
 				<div class="input">
-					<input id="input-description" bind:value={form.description} placeholder="Optional description">
+					<input id="input-description" bind:value={form.description} placeholder="Optional description" />
 				</div>
 			</div>
 
-			<hr>
+			<hr />
 
 			<div class="flex gap-3">
 				<GuardedButton permission="cache.set" type="submit" loading={saving}>Save</GuardedButton>

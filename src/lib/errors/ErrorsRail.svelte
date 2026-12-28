@@ -41,7 +41,8 @@
 				class="filter-pill"
 				aria-pressed={status === f.value}
 				data-active={status === f.value}
-				onclick={() => (status = f.value)}>
+				onclick={() => (status = f.value)}
+			>
 				{f.label}
 			</button>
 		{/each}
@@ -68,7 +69,8 @@
 			aria-label="Filter issues"
 			spellcheck="false"
 			autocomplete="off"
-			bind:value={query} />
+			bind:value={query}
+		/>
 		{#if query}
 			<button type="button" class="filter-search__clear" onclick={() => (query = '')} aria-label="Clear filter">
 				<i class="fa-solid fa-xmark"></i>
@@ -82,7 +84,8 @@
 			class="rail-refresh"
 			onclick={() => onRefresh?.()}
 			disabled={refreshing}
-			aria-label="Refresh errors">
+			aria-label="Refresh errors"
+		>
 			<i class={['fa-solid fa-arrows-rotate', { 'fa-spin': refreshing }]} aria-hidden="true"></i>
 		</button>
 	{/if}
@@ -97,9 +100,7 @@
 		gap: 0.85rem;
 		padding: 0.6rem 1rem;
 		border-bottom: 1px solid var(--shell-divider, hsl(var(--hsl-content) / 0.08));
-		background: linear-gradient(180deg,
-			hsl(var(--hsl-base-200)) 0%,
-			hsl(var(--hsl-base-100)) 100%);
+		background: linear-gradient(180deg, hsl(var(--hsl-base-200)) 0%, hsl(var(--hsl-base-100)) 100%);
 		box-shadow: inset 0 1px 0 hsl(var(--hsl-content) / 0.04);
 		font-family: var(--ffml-primary);
 		flex-wrap: wrap;
@@ -118,7 +119,9 @@
 		font-variant-numeric: tabular-nums;
 	}
 
-	.errors-rail__spacer { flex: 1; }
+	.errors-rail__spacer {
+		flex: 1;
+	}
 
 	/* status filter pills */
 	.filter-pills {
@@ -141,9 +144,14 @@
 		font-weight: 600;
 		color: hsl(var(--hsl-content) / 0.55);
 		cursor: pointer;
-		transition: background 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
+		transition:
+			background 0.15s ease,
+			color 0.15s ease,
+			box-shadow 0.15s ease;
 	}
-	.filter-pill:hover { color: hsl(var(--hsl-content) / 0.85); }
+	.filter-pill:hover {
+		color: hsl(var(--hsl-content) / 0.85);
+	}
 	.filter-pill[data-active='true'] {
 		background: hsl(var(--hsl-base-100));
 		color: hsl(var(--hsl-content));
@@ -162,14 +170,19 @@
 		background: hsl(var(--hsl-content) / 0.04);
 		border: 1px solid hsl(var(--hsl-content) / 0.08);
 		border-radius: 6px;
-		transition: border-color 0.15s ease, background 0.15s ease;
+		transition:
+			border-color 0.15s ease,
+			background 0.15s ease;
 	}
 	.filter-search:focus-within {
 		border-color: hsl(var(--hsl-primary) / 0.5);
 		background: hsl(var(--hsl-base-100));
 		box-shadow: 0 0 0 3px hsl(var(--hsl-primary) / 0.08);
 	}
-	.filter-search__icon { font-size: 0.625rem; color: hsl(var(--hsl-content) / 0.4); }
+	.filter-search__icon {
+		font-size: 0.625rem;
+		color: hsl(var(--hsl-content) / 0.4);
+	}
 	.filter-search__input {
 		background: transparent;
 		border: none;
@@ -178,7 +191,10 @@
 		color: hsl(var(--hsl-content));
 		width: 11rem;
 	}
-	.filter-search__input::placeholder { color: hsl(var(--hsl-content) / 0.4); letter-spacing: 0.02em; }
+	.filter-search__input::placeholder {
+		color: hsl(var(--hsl-content) / 0.4);
+		letter-spacing: 0.02em;
+	}
 	.filter-search__clear {
 		position: relative;
 		display: inline-flex;
@@ -202,7 +218,9 @@
 		position: absolute;
 		inset: -0.75rem;
 	}
-	.filter-search__clear:hover { color: hsl(var(--hsl-content)); }
+	.filter-search__clear:hover {
+		color: hsl(var(--hsl-content));
+	}
 
 	/* sort selector — compact native select sized to sit in the rail next to the
 	   status pills (the .select component class is too tall, like .input). */
@@ -234,9 +252,13 @@
 		font-weight: 600;
 		color: hsl(var(--hsl-content));
 		cursor: pointer;
-		transition: border-color 0.15s ease, background 0.15s ease;
+		transition:
+			border-color 0.15s ease,
+			background 0.15s ease;
 	}
-	.sort-control__select:hover { background: hsl(var(--hsl-content) / 0.07); }
+	.sort-control__select:hover {
+		background: hsl(var(--hsl-content) / 0.07);
+	}
 	.sort-control__select:focus-visible {
 		outline: none;
 		border-color: hsl(var(--hsl-primary) / 0.5);
@@ -264,7 +286,10 @@
 		color: hsl(var(--hsl-content) / 0.55);
 		font-size: 0.75rem;
 		cursor: pointer;
-		transition: border-color 0.15s ease, background 0.15s ease, color 0.15s ease;
+		transition:
+			border-color 0.15s ease,
+			background 0.15s ease,
+			color 0.15s ease;
 	}
 	.rail-refresh:hover:not(:disabled) {
 		background: hsl(var(--hsl-content) / 0.07);
@@ -275,5 +300,8 @@
 		border-color: hsl(var(--hsl-primary) / 0.5);
 		box-shadow: 0 0 0 3px hsl(var(--hsl-primary) / 0.08);
 	}
-	.rail-refresh:disabled { cursor: default; color: hsl(var(--hsl-content) / 0.4); }
+	.rail-refresh:disabled {
+		cursor: default;
+		color: hsl(var(--hsl-content) / 0.4);
+	}
 </style>

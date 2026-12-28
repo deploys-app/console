@@ -14,21 +14,31 @@
 	const source = $derived(data.source)
 	const isEdit = $derived(!!data.source)
 
-	const form = $state(untrack(() => ({
-		name: source?.name ?? '',
-		location: source?.location ?? '',
-		deployment: source?.deployment ?? '',
-		port: source?.port ?? 9090,
-		path: source?.path ?? '/metrics',
-		disabled: source?.disabled ?? false
-	})))
+	const form = $state(
+		untrack(() => ({
+			name: source?.name ?? '',
+			location: source?.location ?? '',
+			deployment: source?.deployment ?? '',
+			port: source?.port ?? 9090,
+			path: source?.path ?? '/metrics',
+			disabled: source?.disabled ?? false
+		}))
+	)
 
-	let deployments = $state<{ name: string, paused: boolean }[]>([])
+	let deployments = $state<{ name: string; paused: boolean }[]>([])
 	let deploymentsLoaded = $state(false)
 
 	const deploymentOptions = $derived([
 		...(form.deployment && deploymentsLoaded && !deployments.some((d) => d.name === form.deployment)
-			? [{ value: form.deployment, label: form.deployment, dot: 'negative' as const, badge: 'Not found', badgeTone: 'negative' as const }]
+			? [
+					{
+						value: form.deployment,
+						label: form.deployment,
+						dot: 'negative' as const,
+						badge: 'Not found',
+						badgeTone: 'negative' as const
+					}
+				]
 			: []),
 		...deployments.map((d) => ({
 			value: d.name,
@@ -39,7 +49,7 @@
 		}))
 	])
 
-	async function fetchDeployments () {
+	async function fetchDeployments() {
 		deployments = []
 		deploymentsLoaded = false
 
@@ -57,7 +67,7 @@
 		deploymentsLoaded = true
 	}
 
-	function onLocationChange () {
+	function onLocationChange() {
 		form.deployment = ''
 		fetchDeployments()
 	}
@@ -68,21 +78,25 @@
 
 	let saving = $state(false)
 
-	async function save (e: SubmitEvent) {
+	async function save(e: SubmitEvent) {
 		e.preventDefault()
 		if (saving) return
 
 		saving = true
 		try {
-			const resp = await api.invoke('metricSource.set', {
-				project,
-				name: form.name,
-				location: form.location,
-				deployment: form.deployment,
-				port: Number(form.port),
-				path: form.path.trim() || '/metrics',
-				disabled: form.disabled
-			}, fetch)
+			const resp = await api.invoke(
+				'metricSource.set',
+				{
+					project,
+					name: form.name,
+					location: form.location,
+					deployment: form.deployment,
+					port: Number(form.port),
+					path: form.path.trim() || '/metrics',
+					disabled: form.disabled
+				},
+				fetch
+			)
 			if (!resp.ok) {
 				modal.error({ error: resp.error })
 				return
@@ -93,7 +107,7 @@
 		}
 	}
 
-	function cancel () {
+	function cancel() {
 		goto(`/metrics-sources?project=${project}`)
 	}
 </script>
@@ -104,7 +118,9 @@
 	</div>
 	{#if isEdit && source}
 		<div class="breadcrumb-item">
-			<a href={`/metrics-sources/detail?project=${project}&name=${encodeURIComponent(source.name)}`} class="link"><h6>{source.name}</h6></a>
+			<a href={`/metrics-sources/detail?project=${project}&name=${encodeURIComponent(source.name)}`} class="link"
+				><h6>{source.name}</h6></a
+			>
 		</div>
 		<div class="breadcrumb-item"><h6>Edit</h6></div>
 	{:else}
@@ -112,12 +128,15 @@
 	{/if}
 </div>
 
-<br>
+<br />
 
 <div class="page-head">
 	<div>
 		<h4><strong>{isEdit ? 'Edit metric source' : 'Create metric source'}</strong></h4>
-		<p class="page-sub">Scrape a path on one of your deployments once a minute. The platform reaches the pod in-cluster — there is no URL to set.</p>
+		<p class="page-sub">
+			Scrape a path on one of your deployments once a minute. The platform reaches the pod in-cluster — there is no URL
+			to set.
+		</p>
 	</div>
 </div>
 
@@ -126,13 +145,13 @@
 		<div class="field">
 			<label for="input-name">Name</label>
 			<div class="input">
-				<input id="input-name" placeholder="web" bind:value={form.name} required readonly={isEdit}>
+				<input id="input-name" placeholder="web" bind:value={form.name} required readonly={isEdit} />
 			</div>
 		</div>
 
-		<br>
-		<hr>
-		<br>
+		<br />
+		<hr />
+		<br />
 
 		<h6><strong>Scrape target</strong></h6>
 
@@ -145,7 +164,8 @@
 					onchange={onLocationChange}
 					required
 					placeholder="Select Location"
-					options={locations.map((it) => ({ value: it.id, label: it.id }))} />
+					options={locations.map((it) => ({ value: it.id, label: it.id }))}
+				/>
 			</div>
 			{#if form.location}
 				<div class="field">
@@ -155,7 +175,8 @@
 						bind:value={form.deployment}
 						required
 						placeholder="Select Deployment"
-						options={deploymentOptions} />
+						options={deploymentOptions}
+					/>
 				</div>
 			{/if}
 		</div>
@@ -164,27 +185,27 @@
 			<div class="field">
 				<label for="input-port">Port</label>
 				<div class="input">
-					<input id="input-port" type="number" min="1" max="65535" bind:value={form.port} required>
+					<input id="input-port" type="number" min="1" max="65535" bind:value={form.port} required />
 				</div>
 			</div>
 			<div class="field">
 				<label for="input-path">Path</label>
 				<div class="input">
-					<input id="input-path" placeholder="/metrics" bind:value={form.path} required>
+					<input id="input-path" placeholder="/metrics" bind:value={form.path} required />
 				</div>
 			</div>
 		</div>
 
-		<br>
-		<hr>
-		<br>
+		<br />
+		<hr />
+		<br />
 
 		<label class="checkbox">
-			<input type="checkbox" bind:checked={form.disabled}>
+			<input type="checkbox" bind:checked={form.disabled} />
 			Disabled (do not scrape until re-enabled)
 		</label>
 
-		<hr>
+		<hr />
 
 		<div class="flex gap-3">
 			<GuardedButton permission="metricSource.set" type="submit" loading={saving}>

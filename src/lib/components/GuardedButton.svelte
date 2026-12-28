@@ -66,13 +66,7 @@
 		{@render children?.()}
 	</a>
 {:else}
-	<button
-		class={[klass, { 'is-loading': loading }]}
-		{type}
-		{onclick}
-		{title}
-		disabled={disabled || loading}
-		{...rest}>
+	<button class={[klass, { 'is-loading': loading }]} {type} {onclick} {title} disabled={disabled || loading} {...rest}>
 		{@render children?.()}
 	</button>
 {/if}

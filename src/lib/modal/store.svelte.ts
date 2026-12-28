@@ -60,7 +60,7 @@ export const modalState = $state<ModalState>({ ...defaults })
 
 let resolver: ((result: unknown) => void) | null = null
 
-function open (patch: Partial<ModalState>): Promise<unknown> {
+function open(patch: Partial<ModalState>): Promise<unknown> {
 	// Defensive: if a modal is somehow still pending, resolve it as dismissed
 	// before taking over so its caller never hangs. Shape it per the OUTGOING kind
 	// (modalState isn't reassigned until the Object.assign below) so a displaced
@@ -82,7 +82,7 @@ function open (patch: Partial<ModalState>): Promise<unknown> {
  * when the confirm button was the one activated. Resolves the pending promise
  * with the shape each helper expects, then clears the open flag.
  */
-export function settle (confirmed: boolean): void {
+export function settle(confirmed: boolean): void {
 	const resolve = resolver
 	resolver = null
 	const { kind, value } = modalState
@@ -99,8 +99,8 @@ interface ConfirmOptions {
 	callback?: (() => void) | null
 }
 
-export async function confirm ({ title, yes, callback }: ConfirmOptions): Promise<boolean> {
-	const ok = await open({
+export async function confirm({ title, yes, callback }: ConfirmOptions): Promise<boolean> {
+	const ok = (await open({
 		kind: 'confirm',
 		icon: 'warning',
 		heading: 'Are you sure?',
@@ -108,7 +108,7 @@ export async function confirm ({ title, yes, callback }: ConfirmOptions): Promis
 		confirmText: yes || 'Yes',
 		confirmVariant: 'is-variant-negative',
 		cancel: true
-	}) as boolean
+	})) as boolean
 	if (ok) callback?.()
 	return ok
 }
@@ -122,11 +122,17 @@ interface ErrorOptions {
  * Turn an arbitrary error into renderable, escaped pieces. Precedence matches the
  * old SweetAlert helper: domain-in-use list > validation list > message.
  */
-function errorContent (error: unknown): { lines: string[], listItems: string[], note: string } {
+function errorContent(error: unknown): { lines: string[]; listItems: string[]; note: string } {
 	if (typeof error === 'string') return { lines: [error], listItems: [], note: '' }
 	if (error instanceof Error) return { lines: [error.message], listItems: [], note: '' }
 	if (error && typeof error === 'object') {
-		const e = error as { domainInUsed?: unknown, routes?: unknown, routesMore?: unknown, validate?: unknown, message?: unknown }
+		const e = error as {
+			domainInUsed?: unknown
+			routes?: unknown
+			routesMore?: unknown
+			validate?: unknown
+			message?: unknown
+		}
 		// Domain delete blocked by routes — show the blockers as a list with a
 		// clear next step instead of the raw "api: domain in used by route(s): …".
 		if (e.domainInUsed) {
@@ -141,7 +147,11 @@ function errorContent (error: unknown): { lines: string[], listItems: string[], 
 					note: more ? `…and ${more} more.` : ''
 				}
 			}
-			return { lines: ['This domain is still in use by one or more routes. Delete its routes first.'], listItems: [], note: '' }
+			return {
+				lines: ['This domain is still in use by one or more routes. Delete its routes first.'],
+				listItems: [],
+				note: ''
+			}
 		}
 		if (Array.isArray(e.validate)) return { lines: e.validate.map(String), listItems: [], note: '' }
 		if (typeof e.message === 'string') return { lines: [e.message], listItems: [], note: '' }
@@ -149,7 +159,7 @@ function errorContent (error: unknown): { lines: string[], listItems: string[], 
 	return { lines: ['Unexpected error.'], listItems: [], note: '' }
 }
 
-export async function error ({ error, callback }: ErrorOptions): Promise<void> {
+export async function error({ error, callback }: ErrorOptions): Promise<void> {
 	if (!error) {
 		callback?.()
 		return
@@ -169,7 +179,7 @@ interface SuccessOptions {
 	content?: string
 }
 
-export async function success ({ content }: SuccessOptions): Promise<void> {
+export async function success({ content }: SuccessOptions): Promise<void> {
 	await open({
 		kind: 'success',
 		icon: 'success',
@@ -201,8 +211,18 @@ interface PromptOptions {
  * confirmed (may be empty unless `requireMatch` is set), or `null` when
  * cancelled/dismissed.
  */
-export async function prompt ({ title, text, label, placeholder, multiline, yes, variant, initial, requireMatch }: PromptOptions): Promise<string | null> {
-	return await open({
+export async function prompt({
+	title,
+	text,
+	label,
+	placeholder,
+	multiline,
+	yes,
+	variant,
+	initial,
+	requireMatch
+}: PromptOptions): Promise<string | null> {
+	return (await open({
 		kind: 'prompt',
 		icon: 'warning',
 		heading: title || '',
@@ -213,5 +233,5 @@ export async function prompt ({ title, text, label, placeholder, multiline, yes,
 		input: { label, placeholder, multiline },
 		requireMatch: requireMatch ?? null,
 		value: initial ?? ''
-	}) as string | null
+	})) as string | null
 }

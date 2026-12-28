@@ -17,7 +17,7 @@
 	let desc = $state(untrack(() => serviceAccount?.description))
 	let saving = $state(false)
 
-	async function save (e: SubmitEvent) {
+	async function save(e: SubmitEvent) {
 		e.preventDefault()
 
 		if (saving) {
@@ -63,11 +63,15 @@
 	</div>
 </div>
 
-<br>
+<br />
 
 <div class="page-head">
 	<div>
-		<h4><strong>{#if id}Edit service account{:else}Create service account{/if}</strong></h4>
+		<h4>
+			<strong
+				>{#if id}Edit service account{:else}Create service account{/if}</strong
+			>
+		</h4>
 		<p class="page-sub">Programmatic identity for API and automation access.</p>
 	</div>
 </div>
@@ -78,14 +82,14 @@
 			<div class="field">
 				<label for="input-email">Email</label>
 				<div class="input">
-					<input id="input-email" value={serviceAccount?.email} readonly>
+					<input id="input-email" value={serviceAccount?.email} readonly />
 				</div>
 			</div>
 		{:else}
 			<div class="field">
 				<label for="input-sid">ID</label>
 				<div class="input">
-					<input id="input-sid" placeholder="ID" bind:value={sid}>
+					<input id="input-sid" placeholder="ID" bind:value={sid} />
 				</div>
 			</div>
 		{/if}
@@ -93,7 +97,7 @@
 		<div class="field">
 			<label for="input-name">Name</label>
 			<div class="input">
-				<input id="input-name" placeholder="Name" required bind:value={name}>
+				<input id="input-name" placeholder="Name" required bind:value={name} />
 			</div>
 		</div>
 
@@ -109,6 +113,7 @@
 			type="submit"
 			class="button mr-auto"
 			loading={saving}
-			disabled={saving}>Save</GuardedButton>
+			disabled={saving}>Save</GuardedButton
+		>
 	</form>
 </div>

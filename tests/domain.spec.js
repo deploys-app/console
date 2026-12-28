@@ -7,10 +7,7 @@ test.describe('domains', () => {
 			'domain.list': {
 				ok: true,
 				result: {
-					items: [
-						sampleDomain,
-						{ ...sampleDomain, domain: 'foo.example.com', wildcard: true, cdn: false }
-					]
+					items: [sampleDomain, { ...sampleDomain, domain: 'foo.example.com', wildcard: true, cdn: false }]
 				}
 			}
 		})

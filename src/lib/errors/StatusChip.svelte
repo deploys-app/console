@@ -1,5 +1,7 @@
 <script lang="ts">
-	interface Props { status: Api.ErrorStatus }
+	interface Props {
+		status: Api.ErrorStatus
+	}
 	const { status }: Props = $props()
 </script>
 
@@ -42,8 +44,12 @@
 	}
 	/* Chips had no dark-mode lift (unlike .kind-badge), so the tints washed out on
 	   the dark surface — raise the fills in dark. */
-	:global(.dark) .status-chip[data-status='open'] { background: hsl(var(--hsl-negative) / 0.22); }
-	:global(.dark) .status-chip[data-status='resolved'] { background: hsl(var(--hsl-positive) / 0.22); }
+	:global(.dark) .status-chip[data-status='open'] {
+		background: hsl(var(--hsl-negative) / 0.22);
+	}
+	:global(.dark) .status-chip[data-status='resolved'] {
+		background: hsl(var(--hsl-positive) / 0.22);
+	}
 	:global(.dark) .status-chip[data-status='muted'] {
 		background: hsl(var(--hsl-content) / 0.16);
 		color: hsl(var(--hsl-content) / 0.72);

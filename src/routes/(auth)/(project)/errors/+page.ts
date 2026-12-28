@@ -12,11 +12,15 @@ export const load: PageLoad = async ({ parent, fetch }) => {
 	// the list is present on first paint instead of flashing a client-side
 	// "Loading errors…" after mount. Subsequent (project/status/sort) reloads and
 	// load-more are still owned by the client effect in +page.svelte.
-	const initial = await api.invoke<Api.ErrorListResult>('error.list', {
-		project,
-		status: INITIAL_STATUS,
-		sort: INITIAL_SORT
-	}, fetch)
+	const initial = await api.invoke<Api.ErrorListResult>(
+		'error.list',
+		{
+			project,
+			status: INITIAL_STATUS,
+			sort: INITIAL_SORT
+		},
+		fetch
+	)
 	return {
 		project,
 		menu: 'errors',

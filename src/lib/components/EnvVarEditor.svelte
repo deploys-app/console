@@ -12,7 +12,7 @@
 
 	let { entries = $bindable() }: { entries: EnvVar[] } = $props()
 
-	function toText (rows: EnvVar[]): string {
+	function toText(rows: EnvVar[]): string {
 		return rows.map(({ k, v }) => `${k}=${v}`).join('\n')
 	}
 
@@ -20,7 +20,7 @@
 	let envText = $state(toText(entries))
 
 	// Mirror table edits into the text editor so it's current when opened.
-	function sync () {
+	function sync() {
 		envText = toText(entries)
 	}
 
@@ -33,7 +33,7 @@
 	})
 
 	// Parse the text editor back into rows, dropping blank lines.
-	function parseText () {
+	function parseText() {
 		entries = envText
 			.split('\n')
 			.filter((t) => t.length > 0)
@@ -41,12 +41,12 @@
 			.map(([k, ...v]) => ({ k, v: v.join('=') }))
 	}
 
-	function addVar () {
+	function addVar() {
 		entries = [...entries, { k: '', v: '' }]
 		sync()
 	}
 
-	function removeVar (i: number) {
+	function removeVar(i: number) {
 		entries = entries.filter((_, k) => k !== i)
 		sync()
 	}
@@ -68,18 +68,22 @@
 					<tr>
 						<td>
 							<div class="input">
-								<input bind:value={it.k} placeholder="Variable name" onchange={sync}>
+								<input bind:value={it.k} placeholder="Variable name" onchange={sync} />
 							</div>
 						</td>
 						<td class="p-0 pl-3">:</td>
 						<td class="pl-3">
 							<div class="input">
-								<input bind:value={it.v} placeholder="Value" onchange={sync}>
+								<input bind:value={it.v} placeholder="Value" onchange={sync} />
 							</div>
 						</td>
 						<td style="padding: 19px 12px;">
-							<button class="icon-button" type="button" aria-label="Remove an environment variable"
-								onclick={() => removeVar(i)}>
+							<button
+								class="icon-button"
+								type="button"
+								aria-label="Remove an environment variable"
+								onclick={() => removeVar(i)}
+							>
 								<i class="fa-solid fa-trash-alt"></i>
 							</button>
 						</td>
@@ -99,7 +103,7 @@
 		</table>
 	</div>
 
-	<button class="button is-variant-secondary flex m-auto" type="button" onclick={() => showText = !showText}>
+	<button class="button is-variant-secondary flex m-auto" type="button" onclick={() => (showText = !showText)}>
 		{#if showText}Hide{:else}Show{/if}&nbsp;Text Editor
 	</button>
 	{#if showText}

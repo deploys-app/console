@@ -10,11 +10,11 @@ export const load: PageLoad = async ({ parent, fetch }) => {
 	])
 
 	const target = `deployment://${deployment.name}`
-	const routes = (routesResp.result?.items ?? [])
-		.filter((r) => r.location === deployment.location && r.target === target)
+	const routes = (routesResp.result?.items ?? []).filter(
+		(r) => r.location === deployment.location && r.target === target
+	)
 
-	const domains = (domainsResp.result?.items ?? [])
-		.filter((d) => d.status === 'success')
+	const domains = (domainsResp.result?.items ?? []).filter((d) => d.status === 'success')
 
 	return {
 		routes,

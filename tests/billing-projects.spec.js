@@ -28,7 +28,10 @@ test.describe('billing account projects', () => {
 		await expect(main.getByRole('link', { name: 'Test Project' })).toHaveAttribute('href', '/?project=test-project')
 		await expect(main.getByText('other-project')).toBeVisible()
 		await expect(main.getByRole('link', { name: 'Other Project' })).toHaveCount(0)
-		await expect(main.getByRole('link', { name: 'New project' })).toHaveAttribute('href', '/project/create?billingAccount=ba-1')
+		await expect(main.getByRole('link', { name: 'New project' })).toHaveAttribute(
+			'href',
+			'/project/create?billingAccount=ba-1'
+		)
 
 		await main.getByRole('link', { name: 'Test Project' }).click()
 		await expect(page).toHaveURL(/\/\?project=test-project/)
@@ -44,7 +47,10 @@ test.describe('billing account projects', () => {
 
 		const main = page.locator('.content-wrapper')
 		await expect(main.getByText('No projects are billed to this account.')).toBeVisible()
-		await expect(main.getByRole('link', { name: 'New project' })).toHaveAttribute('href', '/project/create?billingAccount=ba-1')
+		await expect(main.getByRole('link', { name: 'New project' })).toHaveAttribute(
+			'href',
+			'/project/create?billingAccount=ba-1'
+		)
 	})
 
 	test('an owner confirms unlink and the project leaves the account', async ({ page }) => {
@@ -69,10 +75,12 @@ test.describe('billing account projects', () => {
 		await expect(main.getByText('Test Project')).toHaveCount(0)
 		await expect(main.getByText('Other Project')).toBeVisible()
 
-		await expect.poll(async () => {
-			const log = await getRequestLog()
-			return log.some((r) => r.path === '/billing.unlinkProject')
-		}).toBe(true)
+		await expect
+			.poll(async () => {
+				const log = await getRequestLog()
+				return log.some((r) => r.path === '/billing.unlinkProject')
+			})
+			.toBe(true)
 		const req = JSON.parse((await getRequestLog()).find((r) => r.path === '/billing.unlinkProject')?.body ?? '{}')
 		expect(req).toMatchObject({ id: 'ba-1', project: 'test-project' })
 	})

@@ -18,7 +18,7 @@
 
 	let saving = $state(false)
 
-	async function save (e: Event) {
+	async function save(e: Event) {
 		e.preventDefault()
 
 		if (saving) {
@@ -27,12 +27,16 @@
 
 		saving = true
 		try {
-			const resp = await api.invoke('domain.create', {
-				project,
-				location: form.location,
-				domain: form.domain,
-				wildcard: form.wildcard
-			}, fetch)
+			const resp = await api.invoke(
+				'domain.create',
+				{
+					project,
+					location: form.location,
+					domain: form.domain,
+					wildcard: form.wildcard
+				},
+				fetch
+			)
 			if (!resp.ok) {
 				modal.error({ error: resp.error })
 				return
@@ -53,7 +57,7 @@
 	</div>
 </div>
 
-<br>
+<br />
 
 <div class="page-head">
 	<div>
@@ -67,7 +71,7 @@
 		<div class="field">
 			<label for="input-domain">Domain</label>
 			<div class="input">
-				<input id="input-domain" bind:value={form.domain}>
+				<input id="input-domain" bind:value={form.domain} />
 			</div>
 		</div>
 		<div class="field">
@@ -77,7 +81,8 @@
 				bind:value={form.location}
 				required
 				placeholder="Select Location"
-				options={locations.map((it) => ({ value: it.id, label: it.id }))} />
+				options={locations.map((it) => ({ value: it.id, label: it.id }))}
+			/>
 		</div>
 
 		<div class="field mt-3">
@@ -86,14 +91,13 @@
 
 		<div class="field">
 			<div class="checkbox">
-				<input id="input-wildcard" type="checkbox" bind:checked={form.wildcard}>
+				<input id="input-wildcard" type="checkbox" bind:checked={form.wildcard} />
 				<label for="input-wildcard">Wildcard</label>
 			</div>
 		</div>
 
-		<hr>
+		<hr />
 
 		<GuardedButton permission="domain.create" type="submit" class="button mr-auto" loading={saving}>Save</GuardedButton>
 	</form>
 </div>
-

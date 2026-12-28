@@ -20,13 +20,19 @@
 	$effect(() => {
 		const actions: PageAction[] = []
 		if (can('alert.update')) {
-			actions.push({ id: 'alert-detail:edit', label: 'Edit', icon: 'fa-pen', keywords: 'edit modify update alert rule', href: `/alert/create?project=${project}&name=${encodeURIComponent(alert.name)}` })
+			actions.push({
+				id: 'alert-detail:edit',
+				label: 'Edit',
+				icon: 'fa-pen',
+				keywords: 'edit modify update alert rule',
+				href: `/alert/create?project=${project}&name=${encodeURIComponent(alert.name)}`
+			})
 		}
 		if (!actions.length) return
 		return registerPageActions(actions)
 	})
 
-	function deleteItem () {
+	function deleteItem() {
 		modal.confirm({
 			title: `Delete "${alert.name}"?`,
 			yes: 'Delete',
@@ -51,7 +57,7 @@
 	</div>
 </div>
 
-<br>
+<br />
 
 <div class="page-head">
 	<div class="min-w-0">
@@ -65,8 +71,11 @@
 		</p>
 	</div>
 	<div class="flex gap-3 flex-wrap">
-		<GuardedButton permission="alert.update" class="button is-variant-secondary is-icon-left"
-			href={`/alert/create?project=${project}&name=${encodeURIComponent(alert.name)}`}>
+		<GuardedButton
+			permission="alert.update"
+			class="button is-variant-secondary is-icon-left"
+			href={`/alert/create?project=${project}&name=${encodeURIComponent(alert.name)}`}
+		>
 			<i class="fa-solid fa-pen"></i>
 			Edit
 		</GuardedButton>
@@ -79,11 +88,17 @@
 			<span class="label">Target</span>
 			<p>
 				{#if alert.target.kind === 'custom'}
-					<a class="link font-mono text-sm" href={`/metrics-sources/detail?project=${project}&name=${encodeURIComponent(alert.target.source ?? '')}`}>
+					<a
+						class="link font-mono text-sm"
+						href={`/metrics-sources/detail?project=${project}&name=${encodeURIComponent(alert.target.source ?? '')}`}
+					>
 						{alert.target.source} / {alert.target.series}
 					</a>
 				{:else}
-					<a class="link font-mono text-sm" href={`/deployment/metrics?project=${project}&location=${alert.target.location}&name=${alert.target.deployment}`}>
+					<a
+						class="link font-mono text-sm"
+						href={`/deployment/metrics?project=${project}&location=${alert.target.location}&name=${alert.target.deployment}`}
+					>
 						{alert.target.location} / {alert.target.deployment}
 					</a>
 				{/if}
@@ -93,17 +108,24 @@
 		<div class="grid gap-4 sm:grid-cols-2">
 			<div class="field">
 				<label for="d-condition">Condition</label>
-				<div class="input"><input id="d-condition" class="font-mono" value={alertConditionString(alert.condition)} readonly disabled></div>
+				<div class="input">
+					<input id="d-condition" class="font-mono" value={alertConditionString(alert.condition)} readonly disabled />
+				</div>
 			</div>
 			<div class="field">
 				<label for="d-renotify">Re-notify while firing</label>
 				<div class="input">
-					<input id="d-renotify" value={alert.renotifyMinutes > 0 ? `Every ${alert.renotifyMinutes} minutes` : 'Only on trigger/resolve'} readonly disabled>
+					<input
+						id="d-renotify"
+						value={alert.renotifyMinutes > 0 ? `Every ${alert.renotifyMinutes} minutes` : 'Only on trigger/resolve'}
+						readonly
+						disabled
+					/>
 				</div>
 			</div>
 		</div>
 
-		<hr>
+		<hr />
 
 		<div>
 			<h6><strong>Evaluator state</strong></h6>
@@ -113,23 +135,43 @@
 		<div class="grid gap-4 sm:grid-cols-3">
 			<div class="field">
 				<label for="d-last-value">Last value</label>
-				<div class="input"><input id="d-last-value" class="tabular-nums" value={alertValueString(alert.condition.metric, alert.lastValue)} readonly disabled></div>
+				<div class="input">
+					<input
+						id="d-last-value"
+						class="tabular-nums"
+						value={alertValueString(alert.condition.metric, alert.lastValue)}
+						readonly
+						disabled
+					/>
+				</div>
 			</div>
 			<div class="field">
 				<label for="d-firing-since">Firing since</label>
 				<div class="input">
-					<input id="d-firing-since" value={alert.firingSince ? format.datetime(alert.firingSince) : '—'} readonly disabled title={alert.firingSince ? format.fromNow(alert.firingSince) : ''}>
+					<input
+						id="d-firing-since"
+						value={alert.firingSince ? format.datetime(alert.firingSince) : '—'}
+						readonly
+						disabled
+						title={alert.firingSince ? format.fromNow(alert.firingSince) : ''}
+					/>
 				</div>
 			</div>
 			<div class="field">
 				<label for="d-last-evaluated">Last evaluated</label>
 				<div class="input">
-					<input id="d-last-evaluated" value={alert.lastEvaluatedAt ? format.fromNow(alert.lastEvaluatedAt) : 'Never'} readonly disabled title={alert.lastEvaluatedAt ? format.datetime(alert.lastEvaluatedAt) : ''}>
+					<input
+						id="d-last-evaluated"
+						value={alert.lastEvaluatedAt ? format.fromNow(alert.lastEvaluatedAt) : 'Never'}
+						readonly
+						disabled
+						title={alert.lastEvaluatedAt ? format.datetime(alert.lastEvaluatedAt) : ''}
+					/>
 				</div>
 			</div>
 		</div>
 
-		<hr>
+		<hr />
 
 		<div>
 			<h6><strong>Transition history</strong></h6>
@@ -155,11 +197,17 @@
 							<td><span title={format.datetime(ev.at)}>{format.fromNow(ev.at)}</span></td>
 							<td>
 								{#if ev.transition === 'trigger'}
-									<span class="inline-flex items-center gap-2 text-negative/80"><i class="fa-solid fa-triangle-exclamation"></i> Trigger</span>
+									<span class="inline-flex items-center gap-2 text-negative/80"
+										><i class="fa-solid fa-triangle-exclamation"></i> Trigger</span
+									>
 								{:else if ev.transition === 'resolve'}
-									<span class="inline-flex items-center gap-2 text-positive/80"><i class="fa-solid fa-circle-check"></i> Resolve</span>
+									<span class="inline-flex items-center gap-2 text-positive/80"
+										><i class="fa-solid fa-circle-check"></i> Resolve</span
+									>
 								{:else}
-									<span class="inline-flex items-center gap-2 text-content/60"><i class="fa-solid fa-rotate"></i> Renotify</span>
+									<span class="inline-flex items-center gap-2 text-content/60"
+										><i class="fa-solid fa-rotate"></i> Renotify</span
+									>
 								{/if}
 							</td>
 							<td class="tabular-nums">{alertValueString(alert.condition.metric, ev.value)}</td>
@@ -172,7 +220,9 @@
 		</div>
 
 		<DangerZone description="Permanently delete this alert rule.">
-			<GuardedButton permission="alert.delete" class="button is-variant-negative" type="button" onclick={deleteItem}>Delete</GuardedButton>
+			<GuardedButton permission="alert.delete" class="button is-variant-negative" type="button" onclick={deleteItem}
+				>Delete</GuardedButton
+			>
 		</DangerZone>
 	</div>
 </div>

@@ -16,25 +16,27 @@
 	const lists = $derived(data.lists)
 	const error = $derived(data.error)
 
-	let listModal = $state<{ open:(list?: Api.WafListItem) => void }>()
+	let listModal = $state<{ open: (list?: Api.WafListItem) => void }>()
 
 	const { can } = getPermissionContext()
 	$effect(() => {
 		if (!can('wafList.set')) return
-		return registerPageActions([{
-			id: 'waf-lists:create',
-			label: 'New IP list',
-			icon: 'fa-plus',
-			keywords: 'create new add ip list waf firewall allowlist blocklist',
-			run: () => listModal?.open()
-		}])
+		return registerPageActions([
+			{
+				id: 'waf-lists:create',
+				label: 'New IP list',
+				icon: 'fa-plus',
+				keywords: 'create new add ip list waf firewall allowlist blocklist',
+				run: () => listModal?.open()
+			}
+		])
 	})
 
-	function reload () {
+	function reload() {
 		api.invalidate('wafList.list')
 	}
 
-	function removeList (list: Api.WafListItem) {
+	function removeList(list: Api.WafListItem) {
 		modal.confirm({
 			title: `Delete the IP list "${list.name}"? Rules can no longer reference it.`,
 			yes: 'Delete',
@@ -61,16 +63,15 @@
 	</div>
 </div>
 
-<br>
+<br />
 
 <div class="page-head">
 	<div>
 		<h4><strong>IP lists</strong></h4>
 		<p class="page-sub">
-			{lists.length} {lists.length === 1 ? 'list' : 'lists'} — named IP/CIDR sets
-			shared by rule conditions and rate-limit filters via
-			<code class="font-mono">ipInList(…)</code>. Editing a list re-applies every
-			firewall that references it.
+			{lists.length}
+			{lists.length === 1 ? 'list' : 'lists'} — named IP/CIDR sets shared by rule conditions and rate-limit filters via
+			<code class="font-mono">ipInList(…)</code>. Editing a list re-applies every firewall that references it.
 		</p>
 	</div>
 	<GuardedButton permission="wafList.set" class="button is-icon-left" onclick={() => listModal?.open()}>
@@ -107,8 +108,10 @@
 							{#if (list.referencedBy ?? []).length > 0}
 								<div class="flex flex-wrap gap-x-3 gap-y-1">
 									{#each list.referencedBy as loc (loc)}
-										<a class="link font-mono text-sm"
-											href={`/waf/manage?project=${project}&location=${encodeURIComponent(loc)}`}>{loc}</a>
+										<a
+											class="link font-mono text-sm"
+											href={`/waf/manage?project=${project}&location=${encodeURIComponent(loc)}`}>{loc}</a
+										>
 									{/each}
 								</div>
 							{:else}
@@ -122,12 +125,20 @@
 						</td>
 						<td>
 							<div class="flex gap-1 justify-end">
-								<GuardedButton permission="wafList.set" class="icon-button" aria-label="Edit IP list"
-									onclick={() => listModal?.open(list)}>
+								<GuardedButton
+									permission="wafList.set"
+									class="icon-button"
+									aria-label="Edit IP list"
+									onclick={() => listModal?.open(list)}
+								>
 									<i class="fa-solid fa-pencil"></i>
 								</GuardedButton>
-								<GuardedButton permission="wafList.delete" class="icon-button" aria-label="Delete IP list"
-									onclick={() => removeList(list)}>
+								<GuardedButton
+									permission="wafList.delete"
+									class="icon-button"
+									aria-label="Delete IP list"
+									onclick={() => removeList(list)}
+								>
 									<i class="fa-solid fa-trash-alt"></i>
 								</GuardedButton>
 							</div>
@@ -140,7 +151,8 @@
 					icon="fa-list"
 					message="No IP lists yet"
 					hint="Create a list to reuse the same IPs across firewall rules and rate limits."
-					{error} />
+					{error}
+				/>
 				<ErrorRow span={6} {error} />
 			</tbody>
 		</table>

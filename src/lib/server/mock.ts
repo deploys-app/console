@@ -14,18 +14,16 @@ const USER_EMAIL = 'dev@deploys.app'
 // expects a PodStatus JSON. A data: URI lets a success deployment resolve to the
 // healthy check icon offline without standing up a real pod-status endpoint.
 const HEALTHY_STATUS_URL =
-	'data:application/json,' +
-	encodeURIComponent(JSON.stringify({ count: 1, ready: 1, succeeded: 0, failed: 0 }))
+	'data:application/json,' + encodeURIComponent(JSON.stringify({ count: 1, ready: 1, succeeded: 0, failed: 0 }))
 
 // An unhealthy pod status (no ready pod) for the erroring deployment fixture,
 // so its status icon resolves to the warning state offline.
 const UNHEALTHY_STATUS_URL =
-	'data:application/json,' +
-	encodeURIComponent(JSON.stringify({ count: 2, ready: 0, succeeded: 0, failed: 1 }))
+	'data:application/json,' + encodeURIComponent(JSON.stringify({ count: 2, ready: 0, succeeded: 0, failed: 1 }))
 
-const ok = <T>(result: T = ({} as T)): { ok: true, result: T } => ({ ok: true, result })
+const ok = <T>(result: T = {} as T): { ok: true; result: T } => ({ ok: true, result })
 
-const err = (message: string): { ok: false, error: { message: string } } => ({ ok: false, error: { message } })
+const err = (message: string): { ok: false; error: { message: string } } => ({ ok: false, error: { message } })
 
 const list = <T>(items: T[]) => ok({ items })
 
@@ -34,10 +32,26 @@ const list = <T>(items: T[]) => ok({ items })
 // fields. Mirror that here so the mock list view exercises the real post-change
 // behaviour — e.g. the status icon resolves from props without a statusUrl to poll.
 const DEPLOYMENT_LIST_OMIT = new Set([
-	'env', 'envGroups', 'command', 'args', 'workloadIdentity', 'pullSecret',
-	'disk', 'mountData', 'nodePort', 'annotations', 'access', 'sidecars',
-	'internalUrl', 'logUrl', 'eventUrl', 'podsUrl', 'statusUrl', 'errorsUrl',
-	'address', 'internalAddress'
+	'env',
+	'envGroups',
+	'command',
+	'args',
+	'workloadIdentity',
+	'pullSecret',
+	'disk',
+	'mountData',
+	'nodePort',
+	'annotations',
+	'access',
+	'sidecars',
+	'internalUrl',
+	'logUrl',
+	'eventUrl',
+	'podsUrl',
+	'statusUrl',
+	'errorsUrl',
+	'address',
+	'internalAddress'
 ])
 const toDeploymentListItem = (d: Record<string, unknown>): Record<string, unknown> =>
 	Object.fromEntries(Object.entries(d).filter(([k]) => !DEPLOYMENT_LIST_OMIT.has(k)))
@@ -45,7 +59,7 @@ const toDeploymentListItem = (d: Record<string, unknown>): Record<string, unknow
 /**
  * Synthesize a metric line: a single named series of [unixSeconds, value] points.
  */
-function metricLine (name: string, base: number) {
+function metricLine(name: string, base: number) {
 	const now = Math.floor(Date.now() / 1000)
 	const points = Array.from({ length: 30 }, (_, i) => {
 		const wobble = Math.sin(i / 3) * base * 0.25
@@ -60,7 +74,7 @@ function metricLine (name: string, base: number) {
 // stripping (only the trailing pod hash should show).
 const MOCK_PODS = ['d128-77-7d8f9b6c5-x2k9p', 'd128-77-7d8f9b6c5-q8m2t']
 
-function metricPodLines (base: number) {
+function metricPodLines(base: number) {
 	return MOCK_PODS.map((name, i) => metricLine(name, base * (i === 0 ? 1 : 0.72))[0])
 }
 
@@ -68,7 +82,7 @@ function metricPodLines (base: number) {
  * dailyMetricLine builds a single daily series — one [unixSeconds, value] point
  * per day at midnight for the trailing 30 days — for the daily usage charts.
  */
-function dailyMetricLine (name: string, base: number) {
+function dailyMetricLine(name: string, base: number) {
 	const day = 86400
 	const now = Math.floor(Date.now() / 1000)
 	const today = now - (now % day)
@@ -194,11 +208,16 @@ const billingAccounts = [
 // mock mode (bun dev:mock + Playwright).
 const billingOwnerEmail = 'owner@example.com'
 let billingMembers = [
-	{ email: 'accountant@example.com', role: 'accountant', createdAt: '2026-06-01T09:00:00Z', createdBy: billingOwnerEmail },
+	{
+		email: 'accountant@example.com',
+		role: 'accountant',
+		createdAt: '2026-06-01T09:00:00Z',
+		createdBy: billingOwnerEmail
+	},
 	{ email: 'cfo@example.com', role: 'admin', createdAt: '2026-05-12T10:30:00Z', createdBy: billingOwnerEmail }
 ]
 
-function deployment (project = 'acme') {
+function deployment(project = 'acme') {
 	return {
 		project,
 		location: LOCATION_ID,
@@ -231,7 +250,7 @@ function deployment (project = 'acme') {
 			requireGoogleLogin: true,
 			allowedEmails: ['owner@acme.io'],
 			allowedDomains: ['acme.io']
-		} as null | { requireGoogleLogin: boolean, allowedEmails: string[], allowedDomains: string[] },
+		} as null | { requireGoogleLogin: boolean; allowedEmails: string[]; allowedDomains: string[] },
 		// Hostnames only — both the Detail and Deployment pages prepend the
 		// scheme themselves.
 		url: 'web.acme.rcf2.deploys.app',
@@ -269,7 +288,7 @@ function deployment (project = 'acme') {
 // and release-sha rollback offline.
 const STATIC_RELEASE_SHA = 'a1b2c3d4e5f60718293a4b5c6d7e8f90112233445566778899aabbccddeeff00'
 
-function staticDeployment (project = 'acme', releaseSha = STATIC_RELEASE_SHA) {
+function staticDeployment(project = 'acme', releaseSha = STATIC_RELEASE_SHA) {
 	return {
 		...deployment(project),
 		name: 'website',
@@ -300,7 +319,7 @@ function staticDeployment (project = 'acme', releaseSha = STATIC_RELEASE_SHA) {
 // An erroring WebService: crash-looping, no ready pod. errorsUrl points at the
 // mock /errors feed so the masthead strip + Events Pod Health card render
 // offline; UNHEALTHY_STATUS_URL drives the warning status icon.
-function erroringDeployment (project = 'acme') {
+function erroringDeployment(project = 'acme') {
 	return {
 		...deployment(project),
 		name: 'api',
@@ -517,13 +536,20 @@ const wafZone = {
 	createdBy: USER_EMAIL
 }
 
-const wafRangeSeconds: Record<string, number> = { '1h': 3600, '6h': 21600, '12h': 43200, '1d': 86400, '7d': 604800, '30d': 2592000 }
+const wafRangeSeconds: Record<string, number> = {
+	'1h': 3600,
+	'6h': 21600,
+	'12h': 43200,
+	'1d': 86400,
+	'7d': 604800,
+	'30d': 2592000
+}
 
 // Synthetic match metrics for the seed zone, so the firewall index sparkline +
 // total and the metrics page have something to draw. Scatters counts across the
 // requested window per (rule, action), mirroring waf.metrics' shape (sparse
 // buckets, grand total).
-function wafMetrics (timeRange?: string) {
+function wafMetrics(timeRange?: string) {
 	const now = Math.floor(Date.now() / 1000)
 	const windowSeconds = wafRangeSeconds[timeRange ?? '1d'] ?? wafRangeSeconds['1d']
 
@@ -550,14 +576,21 @@ function wafMetrics (timeRange?: string) {
 }
 
 // Bucket widths per range, matching waf.metrics / waf.limitMetrics server-side.
-const wafBucketSeconds: Record<string, number> = { '1h': 60, '6h': 300, '12h': 600, '1d': 1200, '7d': 3600, '30d': 14400 }
+const wafBucketSeconds: Record<string, number> = {
+	'1h': 60,
+	'6h': 300,
+	'12h': 600,
+	'1d': 1200,
+	'7d': 3600,
+	'30d': 14400
+}
 
 // Synthetic rate-limit metrics for the seed zone's two limits, so the
 // "Rate limit activity" section has a trend to draw. Each limit gets an
 // `allowed` series with large counts and a `limited` series with small counts,
 // tuned so the limited share lands around the limit's target with some
 // time variation across the window.
-function wafLimitMetrics (timeRange?: string) {
+function wafLimitMetrics(timeRange?: string) {
 	const now = Math.floor(Date.now() / 1000)
 	const range = timeRange ?? '1d'
 	const windowSeconds = wafRangeSeconds[range] ?? wafRangeSeconds['1d']
@@ -601,7 +634,7 @@ function wafLimitMetrics (timeRange?: string) {
 // times the zone has been read while pending; the deployer is simulated by
 // flipping the zone from pending → success after the first poll, so the index
 // spinner visibly resolves on its own. Lets create → manage flow work too.
-const wafConfigured = new Map<string, { description: string, polls: number }>()
+const wafConfigured = new Map<string, { description: string; polls: number }>()
 
 /**
  * Build a WAF zone for a session-created location. `advance` simulates the
@@ -610,7 +643,7 @@ const wafConfigured = new Map<string, { description: string, polls: number }>()
  * making the spinner resolve on its own. waf.get reads observe the same state
  * without advancing it.
  */
-function wafConfiguredZone (location: string, advance = false) {
+function wafConfiguredZone(location: string, advance = false) {
 	const entry = wafConfigured.get(location) ?? { description: '', polls: 0 }
 	const status = entry.polls > 0 ? 'success' : 'pending'
 	if (advance) {
@@ -655,37 +688,50 @@ interface WafTestSample {
 	asn?: number
 }
 
-function wafSampleField (spec: ExpressionSpec, req: WafTestSample): string | number {
-	const headers = Object.fromEntries(
-		Object.entries(req.headers ?? {}).map(([k, v]) => [k.toLowerCase(), v])
-	)
+function wafSampleField(spec: ExpressionSpec, req: WafTestSample): string | number {
+	const headers = Object.fromEntries(Object.entries(req.headers ?? {}).map(([k, v]) => [k.toLowerCase(), v]))
 	const path = req.path || '/'
 	switch (spec.field) {
-	case 'method': return (req.method || 'GET').toUpperCase()
-	case 'path': return path
-	case 'host': return req.host ?? ''
-	case 'query': return req.query ?? ''
-	case 'uri': return req.query ? `${path}?${req.query}` : path
-	case 'scheme': return req.scheme || 'https'
-	case 'user_agent': return headers['user-agent'] ?? ''
-	case 'referer': return headers.referer ?? ''
-	case 'remote_ip': return req.ip ?? ''
-	case 'country': return req.country ?? ''
-	case 'asn': return req.asn ?? 0
-	case 'content_length': return 0 // the synthetic request has no body
-	case 'header': return headers[(spec.name ?? '').toLowerCase()] ?? ''
-	case 'arg': {
-		// first value wins, like the engine's request.args map
-		const v = new URLSearchParams(req.query ?? '').get(spec.name ?? '')
-		return v ?? ''
-	}
-	case 'cookie': return (req.cookies ?? {})[spec.name ?? ''] ?? ''
-	default: return ''
+		case 'method':
+			return (req.method || 'GET').toUpperCase()
+		case 'path':
+			return path
+		case 'host':
+			return req.host ?? ''
+		case 'query':
+			return req.query ?? ''
+		case 'uri':
+			return req.query ? `${path}?${req.query}` : path
+		case 'scheme':
+			return req.scheme || 'https'
+		case 'user_agent':
+			return headers['user-agent'] ?? ''
+		case 'referer':
+			return headers.referer ?? ''
+		case 'remote_ip':
+			return req.ip ?? ''
+		case 'country':
+			return req.country ?? ''
+		case 'asn':
+			return req.asn ?? 0
+		case 'content_length':
+			return 0 // the synthetic request has no body
+		case 'header':
+			return headers[(spec.name ?? '').toLowerCase()] ?? ''
+		case 'arg': {
+			// first value wins, like the engine's request.args map
+			const v = new URLSearchParams(req.query ?? '').get(spec.name ?? '')
+			return v ?? ''
+		}
+		case 'cookie':
+			return (req.cookies ?? {})[spec.name ?? ''] ?? ''
+		default:
+			return ''
 	}
 }
 
 /** Naive IPv4-only CIDR membership — enough for dry-running dev fixtures. */
-function wafIpInCidr (ip: string, cidr: string): boolean {
+function wafIpInCidr(ip: string, cidr: string): boolean {
 	const [net, bitsRaw] = cidr.split('/')
 	const bits = bitsRaw === undefined ? 32 : Number(bitsRaw)
 	const toInt = (v: string): number | null => {
@@ -698,36 +744,57 @@ function wafIpInCidr (ip: string, cidr: string): boolean {
 	if (a === null || b === null || !Number.isInteger(bits) || bits < 0 || bits > 32) return false
 	if (bits === 0) return true
 	const mask = (~0 << (32 - bits)) >>> 0
-	return ((a & mask) >>> 0) === ((b & mask) >>> 0)
+	return (a & mask) >>> 0 === (b & mask) >>> 0
 }
 
-function wafEvalCondition (spec: ExpressionSpec, req: WafTestSample): boolean {
+function wafEvalCondition(spec: ExpressionSpec, req: WafTestSample): boolean {
 	const val = wafSampleField(spec, req)
 	const s = String(val)
 	const list = parseList(spec.values ?? '')
 	switch (spec.operator) {
-	case 'equals':
-		if (spec.tls !== undefined) return spec.tls ? s === 'https' : s === 'http'
-		return s === (spec.value ?? '')
-	case 'not_equals': return s !== (spec.value ?? '')
-	case 'in_list': return list.includes(s)
-	case 'not_in_list': return !list.includes(s)
-	case 'contains_any': return list.some((v) => s.includes(v))
-	case 'starts_with': return s.startsWith(spec.value ?? '')
-	case 'not_starts_with': return !s.startsWith(spec.value ?? '')
-	case 'ends_with': return s.endsWith(spec.value ?? '')
-	case 'not_ends_with': return !s.endsWith(spec.value ?? '')
-	case 'matches_regex':
-		try { return new RegExp(spec.value ?? '').test(s) } catch { return false }
-	case 'ip_equals': return s === (spec.value ?? '')
-	case 'in_cidr': return wafIpInCidr(s, spec.value ?? '')
-	case 'num_eq': return Number(val) === Number(spec.value)
-	case 'num_ne': return Number(val) !== Number(spec.value)
-	case 'num_lt': return Number(val) < Number(spec.value)
-	case 'num_gt': return Number(val) > Number(spec.value)
-	case 'num_le': return Number(val) <= Number(spec.value)
-	case 'num_ge': return Number(val) >= Number(spec.value)
-	default: return false
+		case 'equals':
+			if (spec.tls !== undefined) return spec.tls ? s === 'https' : s === 'http'
+			return s === (spec.value ?? '')
+		case 'not_equals':
+			return s !== (spec.value ?? '')
+		case 'in_list':
+			return list.includes(s)
+		case 'not_in_list':
+			return !list.includes(s)
+		case 'contains_any':
+			return list.some((v) => s.includes(v))
+		case 'starts_with':
+			return s.startsWith(spec.value ?? '')
+		case 'not_starts_with':
+			return !s.startsWith(spec.value ?? '')
+		case 'ends_with':
+			return s.endsWith(spec.value ?? '')
+		case 'not_ends_with':
+			return !s.endsWith(spec.value ?? '')
+		case 'matches_regex':
+			try {
+				return new RegExp(spec.value ?? '').test(s)
+			} catch {
+				return false
+			}
+		case 'ip_equals':
+			return s === (spec.value ?? '')
+		case 'in_cidr':
+			return wafIpInCidr(s, spec.value ?? '')
+		case 'num_eq':
+			return Number(val) === Number(spec.value)
+		case 'num_ne':
+			return Number(val) !== Number(spec.value)
+		case 'num_lt':
+			return Number(val) < Number(spec.value)
+		case 'num_gt':
+			return Number(val) > Number(spec.value)
+		case 'num_le':
+			return Number(val) <= Number(spec.value)
+		case 'num_ge':
+			return Number(val) >= Number(spec.value)
+		default:
+			return false
 	}
 }
 
@@ -737,7 +804,7 @@ function wafEvalCondition (spec: ExpressionSpec, req: WafTestSample): boolean {
  * stand-in for "can't evaluate" (treated as no match, never as an error).
  * An EMPTY expression matches everything (only limit filters may be empty).
  */
-function wafEvalExpression (expr: string, req: WafTestSample): boolean | null {
+function wafEvalExpression(expr: string, req: WafTestSample): boolean | null {
 	const group = parseExpression(expr)
 	if (!group) return null
 	if (group.conditions.length === 0) return true
@@ -759,36 +826,42 @@ interface MockWafList {
 }
 
 const wafLists = new Map<string, MockWafList>([
-	['office-ips', {
-		name: 'office-ips',
-		description: 'Office egress ranges',
-		type: 'ip',
-		entries: ['198.51.100.7', '203.0.113.0/24', '2001:db8::/48'],
-		createdAt: CREATED_AT,
-		createdBy: USER_EMAIL,
-		updatedAt: CREATED_AT
-	}],
-	['monitoring', {
-		name: 'monitoring',
-		description: 'Uptime probes exempt from rate limits',
-		type: 'ip',
-		entries: ['192.0.2.10', '192.0.2.11'],
-		createdAt: CREATED_AT,
-		createdBy: USER_EMAIL,
-		updatedAt: CREATED_AT
-	}]
+	[
+		'office-ips',
+		{
+			name: 'office-ips',
+			description: 'Office egress ranges',
+			type: 'ip',
+			entries: ['198.51.100.7', '203.0.113.0/24', '2001:db8::/48'],
+			createdAt: CREATED_AT,
+			createdBy: USER_EMAIL,
+			updatedAt: CREATED_AT
+		}
+	],
+	[
+		'monitoring',
+		{
+			name: 'monitoring',
+			description: 'Uptime probes exempt from rate limits',
+			type: 'ip',
+			entries: ['192.0.2.10', '192.0.2.11'],
+			createdAt: CREATED_AT,
+			createdBy: USER_EMAIL,
+			updatedAt: CREATED_AT
+		}
+	]
 ])
 
 // Locations of the seed zone's rules/limits referencing `name` — the mock twin
 // of the server's ReferencedBy scan over stored expressions.
-function wafListReferencedBy (name: string): string[] {
+function wafListReferencedBy(name: string): string[] {
 	const referenced =
 		wafZone.rules.some((r) => wafListRefs(r.expression).includes(name)) ||
 		wafZone.limits.some((l) => 'filter' in l && wafListRefs(l.filter ?? '').includes(name))
 	return referenced ? [LOCATION_ID] : []
 }
 
-function wafListItem (l: MockWafList) {
+function wafListItem(l: MockWafList) {
 	return { project: 'acme', ...l, referencedBy: wafListReferencedBy(l.name) }
 }
 
@@ -838,11 +911,17 @@ const cacheZone = {
 // sparkline + total and the metrics page have something to draw. Scatters
 // counts across the requested window per (override, action, result), mirroring
 // cache.metrics' shape (sparse buckets, grand total). Reuses wafRangeSeconds.
-function cacheMetrics (timeRange?: string) {
+function cacheMetrics(timeRange?: string) {
 	const now = Math.floor(Date.now() / 1000)
 	const windowSeconds = wafRangeSeconds[timeRange ?? '1d'] ?? wafRangeSeconds['1d']
 
-	const makeSeries = (overrideId: string, action: Api.CacheAction, result: Api.CacheMetricsSeries['result'], buckets: number, scale: number) => {
+	const makeSeries = (
+		overrideId: string,
+		action: Api.CacheAction,
+		result: Api.CacheMetricsSeries['result'],
+		buckets: number,
+		scale: number
+	) => {
 		const points: [number, number][] = []
 		let total = 0
 		for (let i = 0; i < buckets; i++) {
@@ -869,7 +948,7 @@ function cacheMetrics (timeRange?: string) {
 // requests + bytes over the requested window on an even 48-bucket grid, so the
 // stacked HIT/STALE/MISS/BYPASS columns align. BYPASS carries requests but no
 // cache bytes (bypassed responses are origin-served), matching production.
-function cacheResultMetrics (timeRange?: string) {
+function cacheResultMetrics(timeRange?: string) {
 	const now = Math.floor(Date.now() / 1000)
 	const windowSeconds = wafRangeSeconds[timeRange ?? '1d'] ?? wafRangeSeconds['1d']
 	const buckets = 48
@@ -906,7 +985,7 @@ function cacheResultMetrics (timeRange?: string) {
 // this dev session, mapped to { description, polls }. Mirrors wafConfigured —
 // the simulated deployer flips a freshly created zone from pending → success
 // after the first list read, so the index spinner resolves on its own.
-const cacheConfigured = new Map<string, { description: string, polls: number }>()
+const cacheConfigured = new Map<string, { description: string; polls: number }>()
 
 /**
  * Build a cache zone for a session-created location. `advance` simulates the
@@ -914,7 +993,7 @@ const cacheConfigured = new Map<string, { description: string, polls: number }>(
  * pending/create and the next list settles to success. cache.get reads observe
  * the same state without advancing it.
  */
-function cacheConfiguredZone (location: string, advance = false) {
+function cacheConfiguredZone(location: string, advance = false) {
 	const entry = cacheConfigured.get(location) ?? { description: '', polls: 0 }
 	const status = entry.polls > 0 ? 'success' : 'pending'
 	if (advance) {
@@ -946,9 +1025,7 @@ const transformZone = {
 			description: 'Force the apex host to www (301)',
 			phase: 'request',
 			filter: "request.host == 'acme.com'",
-			ops: [
-				{ type: 'redirect', to: 'https://www.acme.com$uri', status: 301 }
-			],
+			ops: [{ type: 'redirect', to: 'https://www.acme.com$uri', status: 301 }],
 			mode: '',
 			priority: 0
 		},
@@ -957,7 +1034,11 @@ const transformZone = {
 			description: 'HSTS + security baseline',
 			phase: 'response',
 			ops: [
-				{ type: 'set-header', name: 'Strict-Transport-Security', value: 'max-age=63072000; includeSubDomains; preload' },
+				{
+					type: 'set-header',
+					name: 'Strict-Transport-Security',
+					value: 'max-age=63072000; includeSubDomains; preload'
+				},
 				{ type: 'set-header', name: 'X-Content-Type-Options', value: 'nosniff' },
 				{ type: 'remove-header', name: 'X-Powered-By' }
 			],
@@ -970,7 +1051,14 @@ const transformZone = {
 			phase: 'response',
 			filter: "request.path.startsWith('/api/')",
 			ops: [
-				{ type: 'cors', allowOrigins: ['https://app.acme.com'], allowMethods: ['GET', 'POST'], allowHeaders: ['Authorization'], allowCredentials: true, maxAge: '1h' }
+				{
+					type: 'cors',
+					allowOrigins: ['https://app.acme.com'],
+					allowMethods: ['GET', 'POST'],
+					allowHeaders: ['Authorization'],
+					allowCredentials: true,
+					maxAge: '1h'
+				}
 			],
 			mode: 'shadow',
 			priority: 2
@@ -986,9 +1074,9 @@ const transformZone = {
 // in this dev session, mapped to { description, polls }. Mirrors cacheConfigured
 // — the simulated deployer flips a freshly created zone from pending → success
 // after the first list read, so the index spinner resolves on its own.
-const transformConfigured = new Map<string, { description: string, polls: number }>()
+const transformConfigured = new Map<string, { description: string; polls: number }>()
 
-function transformConfiguredZone (location: string, advance = false) {
+function transformConfiguredZone(location: string, advance = false) {
 	const entry = transformConfigured.get(location) ?? { description: '', polls: 0 }
 	const status = entry.polls > 0 ? 'success' : 'pending'
 	if (advance) {
@@ -1139,7 +1227,14 @@ const notificationDeliveries = [
 	{ id: '4', startedAt: CREATED_AT, result: 'success', httpStatus: 200, latencyMs: 84, error: '' },
 	{ id: '3', startedAt: CREATED_AT, result: 'retry', httpStatus: 503, latencyMs: 120, error: 'unexpected status 503' },
 	{ id: '2', startedAt: CREATED_AT, result: 'success', httpStatus: 204, latencyMs: 61, error: '' },
-	{ id: '1', startedAt: CREATED_AT, result: 'failed', httpStatus: 0, latencyMs: 30002, error: 'context deadline exceeded' }
+	{
+		id: '1',
+		startedAt: CREATED_AT,
+		result: 'failed',
+		httpStatus: 0,
+		latencyMs: 30002,
+		error: 'context deadline exceeded'
+	}
 ]
 
 // Alert — metric alert rules (project-scoped, location-less at the resource
@@ -1149,8 +1244,8 @@ const notificationDeliveries = [
 interface AlertRuleFixture {
 	project: string
 	name: string
-	target: { kind?: string, location?: string, deployment?: string, source?: string, series?: string }
-	condition: { metric: string, op: string, threshold: number, forMinutes: number }
+	target: { kind?: string; location?: string; deployment?: string; source?: string; series?: string }
+	condition: { metric: string; op: string; threshold: number; forMinutes: number }
 	renotifyMinutes: number
 	disabled: boolean
 	status: 'ok' | 'firing' | 'nodata'
@@ -1365,12 +1460,29 @@ const roles = [
 ]
 
 const permissions = [
-	'project.get', 'project.update', 'project.delete',
-	'deployment.list', 'deployment.get', 'deployment.deploy', 'deployment.delete',
-	'domain.list', 'domain.get', 'domain.create', 'domain.delete',
-	'disk.list', 'disk.get', 'disk.create', 'disk.delete',
-	'role.list', 'role.get', 'role.create', 'role.delete', 'role.bind',
-	'serviceAccount.list', 'serviceAccount.get', 'serviceAccount.create'
+	'project.get',
+	'project.update',
+	'project.delete',
+	'deployment.list',
+	'deployment.get',
+	'deployment.deploy',
+	'deployment.delete',
+	'domain.list',
+	'domain.get',
+	'domain.create',
+	'domain.delete',
+	'disk.list',
+	'disk.get',
+	'disk.create',
+	'disk.delete',
+	'role.list',
+	'role.get',
+	'role.create',
+	'role.delete',
+	'role.bind',
+	'serviceAccount.list',
+	'serviceAccount.get',
+	'serviceAccount.create'
 ]
 
 interface ServiceAccount {
@@ -1490,12 +1602,28 @@ const githubLinks: GithubLink[] = [
 // the order the API would return.
 const auditLogItems = (() => {
 	const samples = [
-		{ resource: { type: 'Deployment', id: 'web', name: 'web' }, action: 'deployment.deploy', detail: 'Deployed revision' },
-		{ resource: { type: 'Domain', id: 'acme.example.com', name: 'acme.example.com' }, action: 'domain.create', detail: 'Added domain' },
+		{
+			resource: { type: 'Deployment', id: 'web', name: 'web' },
+			action: 'deployment.deploy',
+			detail: 'Deployed revision'
+		},
+		{
+			resource: { type: 'Domain', id: 'acme.example.com', name: 'acme.example.com' },
+			action: 'domain.create',
+			detail: 'Added domain'
+		},
 		{ resource: { type: 'Disk', id: 'data', name: 'data' }, action: 'disk.create', detail: 'Created disk' },
 		{ resource: { type: 'Role', id: 'admin', name: 'admin' }, action: 'role.update', detail: 'Updated role' },
-		{ resource: { type: 'PullSecret', id: 'ghcr', name: 'ghcr' }, action: 'pullSecret.create', detail: 'Added pull secret' },
-		{ resource: { type: 'EnvGroup', id: 'web-env', name: 'web-env' }, action: 'envGroup.update', detail: 'Updated env group' }
+		{
+			resource: { type: 'PullSecret', id: 'ghcr', name: 'ghcr' },
+			action: 'pullSecret.create',
+			detail: 'Added pull secret'
+		},
+		{
+			resource: { type: 'EnvGroup', id: 'web-env', name: 'web-env' },
+			action: 'envGroup.update',
+			detail: 'Updated env group'
+		}
 	]
 	// cycle through the channels (plus one legacy '' row) so the badge column
 	// and the channel filter have varied data offline.
@@ -1527,13 +1655,31 @@ const repositories = [
 ]
 
 const repositoryTags = [
-	{ tag: 'latest', digest: 'sha256:1111111111111111111111111111111111111111111111111111111111111111', size: 184320000, createdAt: CREATED_AT },
-	{ tag: 'v1.2.0', digest: 'sha256:2222222222222222222222222222222222222222222222222222222222222222', size: 156237824, createdAt: CREATED_AT }
+	{
+		tag: 'latest',
+		digest: 'sha256:1111111111111111111111111111111111111111111111111111111111111111',
+		size: 184320000,
+		createdAt: CREATED_AT
+	},
+	{
+		tag: 'v1.2.0',
+		digest: 'sha256:2222222222222222222222222222222222222222222222222222222222222222',
+		size: 156237824,
+		createdAt: CREATED_AT
+	}
 ]
 
 const repositoryManifests = [
-	{ digest: 'sha256:1111111111111111111111111111111111111111111111111111111111111111', size: 184320000, createdAt: CREATED_AT },
-	{ digest: 'sha256:2222222222222222222222222222222222222222222222222222222222222222', size: 156237824, createdAt: CREATED_AT }
+	{
+		digest: 'sha256:1111111111111111111111111111111111111111111111111111111111111111',
+		size: 184320000,
+		createdAt: CREATED_AT
+	},
+	{
+		digest: 'sha256:2222222222222222222222222222222222222222222222222222222222222222',
+		size: 156237824,
+		createdAt: CREATED_AT
+	}
 ]
 
 // Invoices covering every status the UI renders (paid / open / pending / void /
@@ -1587,9 +1733,7 @@ const invoices = [
 		paidAt: '',
 		voidedAt: '',
 		createdAt: '2026-07-01T00:00:00Z',
-		lineItems: [
-			{ projectId: '1001', project: 'web-frontend', description: 'Web frontend', amount: 214 }
-		]
+		lineItems: [{ projectId: '1001', project: 'web-frontend', description: 'Web frontend', amount: 214 }]
 	},
 	{
 		id: 'inv_mock_8',
@@ -1610,9 +1754,7 @@ const invoices = [
 		paidAt: '',
 		voidedAt: '',
 		createdAt: '2026-05-01T00:00:00Z',
-		lineItems: [
-			{ projectId: '1001', project: 'web-frontend', description: 'Web frontend', amount: 160.5 }
-		]
+		lineItems: [{ projectId: '1001', project: 'web-frontend', description: 'Web frontend', amount: 160.5 }]
 	},
 	{
 		id: 'inv_mock_7',
@@ -1657,9 +1799,7 @@ const invoices = [
 		paidAt: '',
 		voidedAt: '2026-04-05T00:00:00Z',
 		createdAt: '2026-04-01T00:00:00Z',
-		lineItems: [
-			{ projectId: '1001', project: 'web-frontend', description: 'Web frontend', amount: 1155.6 }
-		]
+		lineItems: [{ projectId: '1001', project: 'web-frontend', description: 'Web frontend', amount: 1155.6 }]
 	},
 	{
 		id: 'inv_mock_5',
@@ -1704,9 +1844,7 @@ const invoices = [
 		paidAt: '2026-01-22T00:00:00Z',
 		voidedAt: '',
 		createdAt: '2026-01-21T00:00:00Z',
-		lineItems: [
-			{ projectId: '1001', project: 'web-frontend', description: 'Web frontend', amount: 80.25 }
-		]
+		lineItems: [{ projectId: '1001', project: 'web-frontend', description: 'Web frontend', amount: 80.25 }]
 	}
 ]
 
@@ -1722,14 +1860,14 @@ const mockPayment = {
 
 // receiptNumberFor mirrors the server: a paid invoice carries a receipt number
 // (DPLY-RC-YYYYMM-NNNN) keyed to its payment month; unpaid invoices have none.
-function receiptNumberFor (inv: (typeof invoices)[number]): string {
+function receiptNumberFor(inv: (typeof invoices)[number]): string {
 	if (inv.status !== 'paid' || !inv.paidAt) {
 		return ''
 	}
 	return `DPLY-RC-${inv.paidAt.slice(0, 7).replace('-', '')}-0001`
 }
 
-function invoiceListItem (inv: (typeof invoices)[number]) {
+function invoiceListItem(inv: (typeof invoices)[number]) {
 	return {
 		id: inv.id,
 		number: inv.number,
@@ -1770,76 +1908,69 @@ const handlers: Record<string, (args: any) => object> = {
 	'me.revokeToken': () => ok({}),
 
 	'project.list': () => list(projects),
-	'project.get': (args) => ok(projects.find((p) => p.project === args?.project) ?? { ...projects[0], project: args?.project ?? 'acme' }),
-	'project.create': (args) => ok({ ...projects[0], project: args?.project ?? 'new-project', name: args?.name ?? 'New Project' }),
+	'project.get': (args) =>
+		ok(projects.find((p) => p.project === args?.project) ?? { ...projects[0], project: args?.project ?? 'acme' }),
+	'project.create': (args) =>
+		ok({ ...projects[0], project: args?.project ?? 'new-project', name: args?.name ?? 'New Project' }),
 	'project.update': () => ok({}),
 	'project.delete': () => ok({}),
-	'project.usage': () => ok({
-		cpuUsage: 0.42,
-		cpu: 1.5,
-		memory: 805306368,
-		egress: 1073741824,
-		cacheEgress: 3221225472,
-		registryEgress: 268435456,
-		dropboxEgress: 134217728,
-		disk: 10737418240,
-		replica: 4,
-		staticStorage: 25769803776,
-		dropboxStorage: 8589934592
-	}),
-	'project.metrics': () => ok({
-		cpuUsage: dailyMetricLine('cpu_usage', 1.5),
-		memory: dailyMetricLine('memory', 805306368),
-		disk: dailyMetricLine('disk', 10737418240),
-		egress: dailyMetricLine('egress', 1073741824),
-		cacheEgress: dailyMetricLine('cache_egress', 3221225472),
-		replica: dailyMetricLine('replica', 3),
-		staticStorage: dailyMetricLine('static_storage', 1610612736)
-	}),
-	'project.metricsByDeployment': () => ok({
-		cpuUsage: [
-			dailyMetricLine('web', 1.1)[0],
-			dailyMetricLine('worker', 0.35)[0]
-		],
-		memory: [
-			dailyMetricLine('web', 536870912)[0],
-			dailyMetricLine('worker', 268435456)[0]
-		],
-		egress: [
-			dailyMetricLine('web', 800000000)[0],
-			dailyMetricLine('worker', 120000000)[0]
-		],
-		requests: [
-			dailyMetricLine('web', 42000)[0],
-			dailyMetricLine('site', 18000)[0]
-		],
-		staticStorage: [
-			dailyMetricLine('site', 1610612736)[0]
-		]
-	}),
+	'project.usage': () =>
+		ok({
+			cpuUsage: 0.42,
+			cpu: 1.5,
+			memory: 805306368,
+			egress: 1073741824,
+			cacheEgress: 3221225472,
+			registryEgress: 268435456,
+			dropboxEgress: 134217728,
+			disk: 10737418240,
+			replica: 4,
+			staticStorage: 25769803776,
+			dropboxStorage: 8589934592
+		}),
+	'project.metrics': () =>
+		ok({
+			cpuUsage: dailyMetricLine('cpu_usage', 1.5),
+			memory: dailyMetricLine('memory', 805306368),
+			disk: dailyMetricLine('disk', 10737418240),
+			egress: dailyMetricLine('egress', 1073741824),
+			cacheEgress: dailyMetricLine('cache_egress', 3221225472),
+			replica: dailyMetricLine('replica', 3),
+			staticStorage: dailyMetricLine('static_storage', 1610612736)
+		}),
+	'project.metricsByDeployment': () =>
+		ok({
+			cpuUsage: [dailyMetricLine('web', 1.1)[0], dailyMetricLine('worker', 0.35)[0]],
+			memory: [dailyMetricLine('web', 536870912)[0], dailyMetricLine('worker', 268435456)[0]],
+			egress: [dailyMetricLine('web', 800000000)[0], dailyMetricLine('worker', 120000000)[0]],
+			requests: [dailyMetricLine('web', 42000)[0], dailyMetricLine('site', 18000)[0]],
+			staticStorage: [dailyMetricLine('site', 1610612736)[0]]
+		}),
 
 	'billing.list': () => list(billingAccounts),
-	'billing.get': (args) => ok(billingAccounts.find((b) => b.id === args?.id) ?? { ...billingAccounts[0], id: args?.id ?? 'ba_mock_1' }),
+	'billing.get': (args) =>
+		ok(billingAccounts.find((b) => b.id === args?.id) ?? { ...billingAccounts[0], id: args?.id ?? 'ba_mock_1' }),
 	'billing.create': (args) => ok({ ...billingAccounts[0], id: 'ba_mock_new', name: args?.name ?? 'New Billing' }),
 	'billing.update': () => ok({}),
 	'billing.delete': () => ok({}),
 	'billing.project': () => ok({ price: 180.5 }),
-	'billing.report': () => ok({
-		projectList: projects.map((p) => ({ sid: p.id, name: p.name })),
-		projectSids: projects.map((p) => p.id),
-		list: [
-			{ projectSid: projects[0].id, name: 'CPU', usageValue: 720, billingValue: 1080 },
-			{ projectSid: projects[0].id, name: 'Memory', usageValue: 720, billingValue: 420 },
-			{ projectSid: projects[1].id, name: 'CPU', usageValue: 240, billingValue: 360 }
-		],
-		chart: {
-			categories: ['Apr 01', 'Apr 08', 'Apr 15', 'Apr 22', 'Apr 30'],
-			series: [
-				{ name: 'Acme Corp', data: [40, 55, 48, 60, 52] },
-				{ name: 'Staging', data: [10, 12, 9, 14, 11] }
-			]
-		}
-	}),
+	'billing.report': () =>
+		ok({
+			projectList: projects.map((p) => ({ sid: p.id, name: p.name })),
+			projectSids: projects.map((p) => p.id),
+			list: [
+				{ projectSid: projects[0].id, name: 'CPU', usageValue: 720, billingValue: 1080 },
+				{ projectSid: projects[0].id, name: 'Memory', usageValue: 720, billingValue: 420 },
+				{ projectSid: projects[1].id, name: 'CPU', usageValue: 240, billingValue: 360 }
+			],
+			chart: {
+				categories: ['Apr 01', 'Apr 08', 'Apr 15', 'Apr 22', 'Apr 30'],
+				series: [
+					{ name: 'Acme Corp', data: [40, 55, 48, 60, 52] },
+					{ name: 'Staging', data: [10, 12, 9, 14, 11] }
+				]
+			}
+		}),
 	'billing.listInvoices': () => list(invoices.map(invoiceListItem)),
 	'billing.getInvoice': (args) => {
 		const inv = invoices.find((i) => i.id === args?.invoiceId) ?? invoices[0]
@@ -1877,12 +2008,14 @@ const handlers: Record<string, (args: any) => object> = {
 	'billing.listProjects': (args) => {
 		const id = String(args?.id ?? '')
 		const bound = projects.filter((p) => !id || p.billingAccount === id)
-		return list(bound.map((p) => ({
-			id: p.id,
-			project: p.project,
-			name: p.name,
-			createdAt: p.createdAt
-		})))
+		return list(
+			bound.map((p) => ({
+				id: p.id,
+				project: p.project,
+				name: p.name,
+				createdAt: p.createdAt
+			}))
+		)
 	},
 	'billing.unlinkProject': (args) => {
 		const sid = String(args?.project ?? '')
@@ -1898,7 +2031,10 @@ const handlers: Record<string, (args: any) => object> = {
 		if (existing) {
 			existing.role = role
 		} else {
-			billingMembers = [...billingMembers, { email, role, createdAt: '2026-06-30T12:00:00Z', createdBy: billingOwnerEmail }]
+			billingMembers = [
+				...billingMembers,
+				{ email, role, createdAt: '2026-06-30T12:00:00Z', createdBy: billingOwnerEmail }
+			]
 		}
 		return ok({})
 	},
@@ -1918,10 +2054,11 @@ const handlers: Record<string, (args: any) => object> = {
 			expiresAt: '2026-06-02T00:00:00Z'
 		})
 	},
-	'billing.uploadWHTCertificate': () => ok({
-		downloadUrl: 'https://dropbox.deploys.app/files/mock-whtcert.pdf',
-		expiresAt: '2027-05-31T00:00:00Z'
-	}),
+	'billing.uploadWHTCertificate': () =>
+		ok({
+			downloadUrl: 'https://dropbox.deploys.app/files/mock-whtcert.pdf',
+			expiresAt: '2027-05-31T00:00:00Z'
+		}),
 
 	'auditLog.list': (args) => {
 		let arr = auditLogItems
@@ -1957,7 +2094,12 @@ const handlers: Record<string, (args: any) => object> = {
 			const revision = Number(args?.revision ?? 0)
 			if (!revision || revision >= base.revision) return ok(base)
 			const sha = `${revision}`.repeat(64).slice(0, 64)
-			return ok({ ...base, revision, site: `site://deploys-static/${args?.project ?? 'acme'}/website@${sha}`, siteManifestDigest: sha })
+			return ok({
+				...base,
+				revision,
+				site: `site://deploys-static/${args?.project ?? 'acme'}/website@${sha}`,
+				siteManifestDigest: sha
+			})
 		}
 		// A TTL'd Static preview, so the detail page exercises the Auto-delete row
 		// and its Extend button offline.
@@ -1996,39 +2138,44 @@ const handlers: Record<string, (args: any) => object> = {
 		// Static deployment: per-revision release-shas, no image.
 		if (args?.name === 'website') {
 			const base = staticDeployment(args?.project)
-			return list([7, 6, 5].map((revision) => {
-				const sha = revision === base.revision ? STATIC_RELEASE_SHA : `${revision}`.repeat(64).slice(0, 64)
+			return list(
+				[7, 6, 5].map((revision) => {
+					const sha = revision === base.revision ? STATIC_RELEASE_SHA : `${revision}`.repeat(64).slice(0, 64)
+					return {
+						...base,
+						location: args?.location ?? LOCATION_ID,
+						revision,
+						site: `site://deploys-static/${args?.project ?? 'acme'}/website@${sha}`,
+						siteManifestDigest: sha
+					}
+				})
+			)
+		}
+		return list(
+			[7, 6, 5].map((revision) => {
+				const base = deployment(args?.project)
 				return {
 					...base,
+					name: args?.name ?? 'web',
 					location: args?.location ?? LOCATION_ID,
 					revision,
-					site: `site://deploys-static/${args?.project ?? 'acme'}/website@${sha}`,
-					siteManifestDigest: sha
+					image: revision === base.revision ? base.image : base.image.replace(/:latest$/, `:v${revision}`)
 				}
-			}))
-		}
-		return list([7, 6, 5].map((revision) => {
-			const base = deployment(args?.project)
-			return {
-				...base,
-				name: args?.name ?? 'web',
-				location: args?.location ?? LOCATION_ID,
-				revision,
-				image: revision === base.revision ? base.image : base.image.replace(/:latest$/, `:v${revision}`)
-			}
-		}))
+			})
+		)
 	},
-	'deployment.metrics': () => ok({
-		cpuUsage: metricPodLines(0.3),
-		cpuLimit: metricPodLines(0.5),
-		memoryUsage: metricPodLines(268435456),
-		memory: metricPodLines(402653184),
-		memoryLimit: metricPodLines(536870912),
-		requests: metricPodLines(120),
-		egress: metricPodLines(1048576),
-		replica: metricLine('d128-77', 2),
-		storage: dailyMetricLine('static_storage', 1610612736)
-	}),
+	'deployment.metrics': () =>
+		ok({
+			cpuUsage: metricPodLines(0.3),
+			cpuLimit: metricPodLines(0.5),
+			memoryUsage: metricPodLines(268435456),
+			memory: metricPodLines(402653184),
+			memoryLimit: metricPodLines(536870912),
+			requests: metricPodLines(120),
+			egress: metricPodLines(1048576),
+			replica: metricLine('d128-77', 2),
+			storage: dailyMetricLine('static_storage', 1610612736)
+		}),
 
 	// Two synthetic pages (newest-first) so the History view, "Load older", the
 	// pod chips and severity colouring all render under bun dev:mock.
@@ -2303,10 +2450,11 @@ const handlers: Record<string, (args: any) => object> = {
 	'error.get': (args) => {
 		const base = Date.now()
 		const at = (mins: number) => new Date(base - mins * 60_000).toISOString()
-		const samples: Record<string, { title: string, sample: string }> = {
+		const samples: Record<string, { title: string; sample: string }> = {
 			iss_go_nilmap: {
 				title: 'panic: assignment to entry in nil map',
-				sample: 'panic: assignment to entry in nil map\n\n' +
+				sample:
+					'panic: assignment to entry in nil map\n\n' +
 					'goroutine 17 [running]:\n' +
 					'main.(*Server).handleCheckout(0xc0001a4000, {0x9b2e40, 0xc0002b8000}, 0xc0001fe000)\n' +
 					'\t/app/internal/server/checkout.go:142 +0x1f4\n' +
@@ -2317,7 +2465,8 @@ const handlers: Record<string, (args: any) => object> = {
 			},
 			iss_py_keyerror: {
 				title: "KeyError: 'user_id'",
-				sample: 'Traceback (most recent call last):\n' +
+				sample:
+					'Traceback (most recent call last):\n' +
 					'  File "/app/handlers/checkout.py", line 88, in post\n' +
 					'    user = session["user_id"]\n' +
 					'  File "/app/lib/session.py", line 42, in __getitem__\n' +
@@ -2326,7 +2475,8 @@ const handlers: Record<string, (args: any) => object> = {
 			},
 			iss_node_undef: {
 				title: "TypeError: Cannot read properties of undefined (reading 'id')",
-				sample: "TypeError: Cannot read properties of undefined (reading 'id')\n" +
+				sample:
+					"TypeError: Cannot read properties of undefined (reading 'id')\n" +
 					'    at resolveUser (/app/src/auth.js:51:23)\n' +
 					'    at /app/src/routes/checkout.js:18:30\n' +
 					'    at Layer.handle [as handle_request] (/app/node_modules/express/lib/router/layer.js:95:5)\n' +
@@ -2334,20 +2484,23 @@ const handlers: Record<string, (args: any) => object> = {
 			},
 			iss_java_npe: {
 				title: 'java.lang.NullPointerException: Cannot invoke "String.length()"',
-				sample: 'java.lang.NullPointerException: Cannot invoke "String.length()" because "name" is null\n' +
+				sample:
+					'java.lang.NullPointerException: Cannot invoke "String.length()" because "name" is null\n' +
 					'\tat com.acme.checkout.CheckoutService.validate(CheckoutService.java:73)\n' +
 					'\tat com.acme.checkout.CheckoutController.post(CheckoutController.java:41)\n' +
 					'\tat java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103)'
 			},
 			iss_ruby_nomethod: {
 				title: "NoMethodError: undefined method `name' for nil:NilClass",
-				sample: "app/services/checkout_service.rb:24:in `validate': undefined method `name' for nil:NilClass (NoMethodError)\n" +
+				sample:
+					"app/services/checkout_service.rb:24:in `validate': undefined method `name' for nil:NilClass (NoMethodError)\n" +
 					"\tfrom app/controllers/checkout_controller.rb:12:in `create'\n" +
 					"\tfrom actionpack (7.1.0) lib/action_controller/metal/basic_implicit_render.rb:8:in `send_action'"
 			},
 			iss_generic_oom: {
 				title: 'fatal: out of memory allocating 268435456 bytes',
-				sample: 'fatal: out of memory allocating 268435456 bytes\n' +
+				sample:
+					'fatal: out of memory allocating 268435456 bytes\n' +
 					'  while processing batch job #4821\n' +
 					'  rss=512MiB limit=512MiB'
 			}
@@ -2371,11 +2524,12 @@ const handlers: Record<string, (args: any) => object> = {
 								? 'generic'
 								: 'go',
 			title: s.title,
-			status: id.startsWith('iss_ruby') || id.startsWith('iss_generic')
-				? 'resolved'
-				: id.startsWith('iss_java')
-					? 'muted'
-					: 'open',
+			status:
+				id.startsWith('iss_ruby') || id.startsWith('iss_generic')
+					? 'resolved'
+					: id.startsWith('iss_java')
+						? 'muted'
+						: 'open',
 			count: 1284,
 			firstSeen: at(60 * 26),
 			lastSeen: at(2),
@@ -2396,14 +2550,18 @@ const handlers: Record<string, (args: any) => object> = {
 	'disk.create': () => ok({}),
 	'disk.update': () => ok({}),
 	'disk.delete': () => ok({}),
-	'disk.metrics': () => ok({
-		usage: metricLine('used', 5368709120),
-		size: metricLine('size', 10737418240)
-	}),
+	'disk.metrics': () =>
+		ok({
+			usage: metricLine('used', 5368709120),
+			size: metricLine('size', 10737418240)
+		}),
 
 	'domain.list': () => list(domains),
 	'domain.get': (args) => {
-		const d = domains.find((x) => x.domain === args?.domain) ?? { ...domains[0], domain: args?.domain ?? 'acme.example.com' }
+		const d = domains.find((x) => x.domain === args?.domain) ?? {
+			...domains[0],
+			domain: args?.domain ?? 'acme.example.com'
+		}
 		return ok({ ...d, location: args?.location ?? LOCATION_ID })
 	},
 	'domain.create': () => ok({}),
@@ -2477,8 +2635,15 @@ const handlers: Record<string, (args: any) => object> = {
 	'waf.test': (args) => {
 		const req: WafTestSample = args?.request ?? {}
 		const expressionMode = !!args?.expression
-		type InRule = { id?: string, expression?: string, action?: string, priority?: number, status?: number, message?: string }
-		type InLimit = { id?: string, mode?: string, filter?: string }
+		type InRule = {
+			id?: string
+			expression?: string
+			action?: string
+			priority?: number
+			status?: number
+			message?: string
+		}
+		type InLimit = { id?: string; mode?: string; filter?: string }
 		const inputRules: InRule[] = expressionMode
 			? [{ id: 'expression', expression: args.expression, action: 'log', priority: 0 }]
 			: (args?.rules ?? [])
@@ -2489,7 +2654,7 @@ const handlers: Record<string, (args: any) => object> = {
 		const ordered = inputRules
 			.map((r, i) => ({ ...r, id: r.id || `#${i}` }))
 			.map((r, i) => ({ r, i }))
-			.sort((a, b) => ((a.r.priority ?? 0) - (b.r.priority ?? 0)) || (a.i - b.i))
+			.sort((a, b) => (a.r.priority ?? 0) - (b.r.priority ?? 0) || a.i - b.i)
 			.map(({ r }) => r)
 
 		const ruleResults = ordered.map((r) => {
@@ -2552,12 +2717,11 @@ const handlers: Record<string, (args: any) => object> = {
 
 	// Named IP lists — session-mutable CRUD. Delete refuses while the seed
 	// zone still references the list, mirroring the server's in-use guard.
-	'wafList.list': () => ok({
-		project: 'acme',
-		items: [...wafLists.values()]
-			.sort((a, b) => a.name.localeCompare(b.name))
-			.map(wafListItem)
-	}),
+	'wafList.list': () =>
+		ok({
+			project: 'acme',
+			items: [...wafLists.values()].sort((a, b) => a.name.localeCompare(b.name)).map(wafListItem)
+		}),
 	'wafList.get': (args) => {
 		const l = wafLists.get(args?.name ?? '')
 		if (!l) return err('api: waf list not found')
@@ -2582,7 +2746,9 @@ const handlers: Record<string, (args: any) => object> = {
 		if (!wafLists.has(name)) return err('api: waf list not found')
 		const refs = wafListReferencedBy(name)
 		if (refs.length > 0) {
-			return err(`waf list "${name}" is in use by the waf zone at ${refs.join(', ')} (rules: "Always allow the office IP list")`)
+			return err(
+				`waf list "${name}" is in use by the waf zone at ${refs.join(', ')} (rules: "Always allow the office IP list")`
+			)
 		}
 		wafLists.delete(name)
 		return ok({})
@@ -2663,45 +2829,64 @@ const handlers: Record<string, (args: any) => object> = {
 	},
 
 	'pullSecret.list': () => list(pullSecrets),
-	'pullSecret.get': (args) => ok({ ...pullSecrets[0], name: args?.name ?? 'dockerhub', location: args?.location ?? LOCATION_ID }),
+	'pullSecret.get': (args) =>
+		ok({ ...pullSecrets[0], name: args?.name ?? 'dockerhub', location: args?.location ?? LOCATION_ID }),
 	'pullSecret.create': () => ok({}),
 	'pullSecret.delete': () => ok({}),
 
 	'workloadIdentity.list': () => list(workloadIdentities),
-	'workloadIdentity.get': (args) => ok({ ...workloadIdentities[0], name: args?.name ?? 'gcs-reader', location: args?.location ?? LOCATION_ID }),
+	'workloadIdentity.get': (args) =>
+		ok({ ...workloadIdentities[0], name: args?.name ?? 'gcs-reader', location: args?.location ?? LOCATION_ID }),
 	'workloadIdentity.create': () => ok({}),
 	'workloadIdentity.delete': () => ok({}),
 
 	// envGroup.list returns metadata + envCount only (Api.EnvGroupListItem); the
 	// values map lives behind envGroup.get.
-	'envGroup.list': () => list(envGroups.map((g) => ({
-		project: g.project,
-		name: g.name,
-		envCount: Object.keys(g.env ?? {}).length,
-		createdAt: g.createdAt,
-		createdBy: g.createdBy
-	}))),
+	'envGroup.list': () =>
+		list(
+			envGroups.map((g) => ({
+				project: g.project,
+				name: g.name,
+				envCount: Object.keys(g.env ?? {}).length,
+				createdAt: g.createdAt,
+				createdBy: g.createdBy
+			}))
+		),
 	'envGroup.get': (args) => ok({ ...envGroups[0], name: args?.name ?? 'shared' }),
 	'envGroup.create': () => ok({}),
 	'envGroup.update': () => ok({}),
 	'envGroup.delete': () => ok({}),
 
 	'scheduler.list': () => list(schedulerJobs),
-	'scheduler.get': (args) => ok(schedulerJobs.find((j) => j.name === args?.name) ?? { ...schedulerJobs[0], name: args?.name ?? 'daily-health-check' }),
+	'scheduler.get': (args) =>
+		ok(
+			schedulerJobs.find((j) => j.name === args?.name) ?? {
+				...schedulerJobs[0],
+				name: args?.name ?? 'daily-health-check'
+			}
+		),
 	'scheduler.create': () => ok({}),
 	'scheduler.update': () => ok({}),
 	'scheduler.delete': () => ok({}),
 	'scheduler.pause': () => ok({}),
 	'scheduler.resume': () => ok({}),
-	'scheduler.trigger': () => ok({ id: '99', startedAt: CREATED_AT, result: 'pending', httpStatus: 0, latencyMs: 0, error: '' }),
+	'scheduler.trigger': () =>
+		ok({ id: '99', startedAt: CREATED_AT, result: 'pending', httpStatus: 0, latencyMs: 0, error: '' }),
 	'scheduler.logs': () => list(schedulerInvocations),
 
 	'notification.list': () => list(notificationChannels),
-	'notification.get': (args) => ok(notificationChannels.find((c) => c.name === args?.name) ?? { ...notificationChannels[0], name: args?.name ?? 'ops-webhook' }),
+	'notification.get': (args) =>
+		ok(
+			notificationChannels.find((c) => c.name === args?.name) ?? {
+				...notificationChannels[0],
+				name: args?.name ?? 'ops-webhook'
+			}
+		),
 	'notification.create': () => ok({}),
 	'notification.update': () => ok({}),
 	'notification.delete': () => ok({}),
-	'notification.test': () => ok({ id: '', startedAt: CREATED_AT, result: 'success', httpStatus: 200, latencyMs: 73, error: '' }),
+	'notification.test': () =>
+		ok({ id: '', startedAt: CREATED_AT, result: 'success', httpStatus: 200, latencyMs: 73, error: '' }),
 	'notification.deliveries': () => list(notificationDeliveries),
 	'notification.pull': () => ok({ project: 'acme', name: 'local-agent', events: [], cursor: 0, hasMore: false }),
 
@@ -2820,24 +3005,24 @@ const handlers: Record<string, (args: any) => object> = {
 	'role.delete': () => ok({}),
 	'role.bind': () => ok({}),
 	'role.permissions': () => ok(permissions),
-	'role.users': () => list([
-		{ email: USER_EMAIL, roles: ['admin'] },
-		{ email: 'teammate@acme.example.com', roles: ['viewer'] }
-	]),
+	'role.users': () =>
+		list([
+			{ email: USER_EMAIL, roles: ['admin'] },
+			{ email: 'teammate@acme.example.com', roles: ['viewer'] }
+		]),
 
 	'github.getApp': () => ok({ installUrl: 'https://github.com/apps/deploys-app/installations/new' }),
 	'github.addInstallation': () => ok({}),
-	'github.listInstallations': () => list([
-		{ installationId: 77, createdAt: '2026-05-01T08:00:00Z' }
-	]),
-	'github.listRepos': () => list([
-		{ repositoryId: 812345678, repository: 'acme/web', private: false },
-		{ repositoryId: 812345679, repository: 'acme/api', private: false },
-		{ repositoryId: 812345680, repository: 'acme/docs', private: false },
-		{ repositoryId: 812345681, repository: 'acme/mobile', private: true },
-		{ repositoryId: 812345682, repository: 'contoso/site', private: false },
-		{ repositoryId: 812345683, repository: 'contoso/backend', private: false }
-	]),
+	'github.listInstallations': () => list([{ installationId: 77, createdAt: '2026-05-01T08:00:00Z' }]),
+	'github.listRepos': () =>
+		list([
+			{ repositoryId: 812345678, repository: 'acme/web', private: false },
+			{ repositoryId: 812345679, repository: 'acme/api', private: false },
+			{ repositoryId: 812345680, repository: 'acme/docs', private: false },
+			{ repositoryId: 812345681, repository: 'acme/mobile', private: true },
+			{ repositoryId: 812345682, repository: 'contoso/site', private: false },
+			{ repositoryId: 812345683, repository: 'contoso/backend', private: false }
+		]),
 	'github.list': () => list([...githubLinks]),
 	'github.lookupRepo': (args) => {
 		const repository = args?.repository ?? ''
@@ -2891,11 +3076,12 @@ const handlers: Record<string, (args: any) => object> = {
 		return ok({})
 	},
 	'serviceAccount.list': () => list(serviceAccounts),
-	'serviceAccount.get': (args) => ok({
-		...serviceAccounts[0],
-		sid: args?.id ?? serviceAccounts[0].sid,
-		keys: [{ secret: 'sk_mock_0000000000000000' }]
-	}),
+	'serviceAccount.get': (args) =>
+		ok({
+			...serviceAccounts[0],
+			sid: args?.id ?? serviceAccounts[0].sid,
+			keys: [{ secret: 'sk_mock_0000000000000000' }]
+		}),
 	'serviceAccount.create': (args) => {
 		const sid = args?.sid ?? 'new-sa'
 		const project = args?.project ?? 'acme'
@@ -2917,14 +3103,16 @@ const handlers: Record<string, (args: any) => object> = {
 	'serviceAccount.deleteKey': () => ok({}),
 
 	'dropbox.list': () => list(dropboxItems),
-	'dropbox.metrics': () => ok({
-		egress: dailyMetricLine('egress', 52428800),
-		storage: dailyMetricLine('storage', 268435456)
-	}),
-	'registry.metrics': () => ok({
-		egress: dailyMetricLine('egress', 104857600),
-		storage: dailyMetricLine('storage', 1073741824)
-	}),
+	'dropbox.metrics': () =>
+		ok({
+			egress: dailyMetricLine('egress', 52428800),
+			storage: dailyMetricLine('storage', 268435456)
+		}),
+	'registry.metrics': () =>
+		ok({
+			egress: dailyMetricLine('egress', 104857600),
+			storage: dailyMetricLine('storage', 1073741824)
+		}),
 
 	'registry.list': () => list(repositories),
 	'registry.get': (args) => ok({ ...repositories[0], name: args?.repository ?? repositories[0].name }),
@@ -2934,23 +3122,24 @@ const handlers: Record<string, (args: any) => object> = {
 	'registry.delete': () => ok({}),
 	'registry.deleteManifest': () => ok({}),
 	'registry.untag': () => ok({}),
-	'registry.gc': (args) => ok({
-		dryRun: !!args?.dryRun,
-		removedManifests: 3,
-		removedTags: 2,
-		reclaimedSize: 61440000,
-		repositories: [
-			{ repository: 'acme/web', manifests: ['sha256:aaaa', 'sha256:bbbb'], tags: ['old-staging'], size: 40960000 },
-			{ repository: 'acme/worker', manifests: ['sha256:cccc'], tags: ['v0.9.0'], size: 20480000 }
-		]
-	})
+	'registry.gc': (args) =>
+		ok({
+			dryRun: !!args?.dryRun,
+			removedManifests: 3,
+			removedTags: 2,
+			reclaimedSize: 61440000,
+			repositories: [
+				{ repository: 'acme/web', manifests: ['sha256:aaaa', 'sha256:bbbb'], tags: ['old-staging'], size: 40960000 },
+				{ repository: 'acme/worker', manifests: ['sha256:cccc'], tags: ['v0.9.0'], size: 20480000 }
+			]
+		})
 }
 
 /**
  * Resolve a mock response for an API function. Unknown functions return an
  * empty-but-ok payload so list/get callers degrade gracefully.
  */
-export function mockInvoke (fn: string, args: object = {}): object {
+export function mockInvoke(fn: string, args: object = {}): object {
 	const handler = handlers[fn]
 	if (!handler) {
 		console.warn(`[mock] no fixture for "${fn}" — returning empty ok response`)

@@ -2,7 +2,7 @@ import api from '#lib/api/index.ts'
 import type { PageLoad } from './$types'
 
 export const load: PageLoad = async ({ parent, fetch }) => {
-	const { project, locations } = await parent() as { project: string, locations: Api.Location[] }
+	const { project, locations } = (await parent()) as { project: string; locations: Api.Location[] }
 
 	// Only locations whose backend supports the WAF can host a firewall.
 	const supported = locations.filter((loc) => loc.features.waf)
@@ -19,12 +19,14 @@ export const load: PageLoad = async ({ parent, fetch }) => {
 	if (res.ok) {
 		configured = (res.result?.items ?? []).map((z) => z.location)
 	} else {
-		configured = (await Promise.all(
-			supported.map(async (loc) => {
-				const r = await api.invoke<Api.WafZone>('waf.get', { project, location: loc.id }, fetch)
-				return r.ok && r.result ? loc.id : null
-			})
-		)).filter((id) => id != null)
+		configured = (
+			await Promise.all(
+				supported.map(async (loc) => {
+					const r = await api.invoke<Api.WafZone>('waf.get', { project, location: loc.id }, fetch)
+					return r.ok && r.result ? loc.id : null
+				})
+			)
+		).filter((id) => id != null)
 	}
 
 	const available = supported.filter((loc) => !configured.includes(loc.id))

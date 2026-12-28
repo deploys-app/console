@@ -13,7 +13,7 @@
 	const manifests = $derived(data.manifests)
 	const error = $derived(data.error)
 
-	function deleteManifest (digest: string) {
+	function deleteManifest(digest: string) {
 		modal.confirm({
 			title: `Delete manifest "${format.shortDigest(digest)}"?`,
 			yes: 'Delete',
@@ -32,12 +32,12 @@
 <div class="table-container">
 	<table class="table">
 		<thead>
-		<tr>
-			<th>Digest</th>
-			<th class="is-align-right">Size</th>
-			<th>Created At</th>
-			<th class="is-collapse"></th>
-		</tr>
+			<tr>
+				<th>Digest</th>
+				<th class="is-align-right">Size</th>
+				<th>Created At</th>
+				<th class="is-collapse"></th>
+			</tr>
 		</thead>
 		<tbody>
 			{#each manifests as manifest (manifest.digest)}
@@ -46,7 +46,12 @@
 					<td class="is-align-right">{format.storage(manifest.size)}</td>
 					<td>{format.datetime(manifest.createdAt)}</td>
 					<td>
-						<GuardedButton permission="registry.push" class="icon-button" aria-label="Delete" onclick={() => deleteManifest(manifest.digest)}>
+						<GuardedButton
+							permission="registry.push"
+							class="icon-button"
+							aria-label="Delete"
+							onclick={() => deleteManifest(manifest.digest)}
+						>
 							<i class="fa-solid fa-trash-alt"></i>
 						</GuardedButton>
 					</td>

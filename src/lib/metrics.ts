@@ -17,7 +17,14 @@ export const RANGE_OPTIONS: RangeOption[] = [
 	{ value: '30d', label: '30D' }
 ]
 
-export const RANGE_SECONDS: Record<string, number> = { '1h': 3600, '6h': 21600, '12h': 43200, '1d': 86400, '7d': 604800, '30d': 2592000 }
+export const RANGE_SECONDS: Record<string, number> = {
+	'1h': 3600,
+	'6h': 21600,
+	'12h': 43200,
+	'1d': 86400,
+	'7d': 604800,
+	'30d': 2592000
+}
 
 export const RANGE_LABEL: Record<string, string> = {
 	'1h': 'last hour',
@@ -28,4 +35,11 @@ export const RANGE_LABEL: Record<string, string> = {
 	'30d': 'last 30 days'
 }
 
-export const BUCKET_SECONDS: Record<string, number> = { '1h': 60, '6h': 300, '12h': 600, '1d': 1800, '7d': 10800, '30d': 43200 }
+export const BUCKET_SECONDS: Record<string, number> = {
+	'1h': 60,
+	'6h': 300,
+	'12h': 600,
+	'1d': 1800,
+	'7d': 10800,
+	'30d': 43200
+}

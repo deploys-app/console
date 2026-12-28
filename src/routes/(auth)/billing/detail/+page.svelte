@@ -22,17 +22,17 @@
 	const payTarget = $derived(unpaidInvoices[0])
 	const latest = $derived(invoices[0])
 
-	function money (v: number, cur = currency) {
+	function money(v: number, cur = currency) {
 		return `${v.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })} ${cur}`
 	}
 
-	function period (periodStart: string, periodEnd: string) {
+	function period(periodStart: string, periodEnd: string) {
 		const s = dayjs(periodStart)
 		const e = dayjs(periodEnd).subtract(1, 'day')
 		return s.isSame(e, 'month') ? s.format('MMM YYYY') : `${s.format('YYYY-MM-DD')} → ${e.format('YYYY-MM-DD')}`
 	}
 
-	function deleteItem () {
+	function deleteItem() {
 		modal.confirm({
 			title: `Delete "${billingAccount.name}"?`,
 			yes: 'Delete',

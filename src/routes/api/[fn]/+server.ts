@@ -15,16 +15,19 @@ export const POST: RequestHandler = async ({ locals, params, request, cookies })
 
 	// fast-path to reject unauthorized requests
 	if (!token) {
-		return new Response(JSON.stringify({
-			ok: false,
-			error: {
-				message: 'api: unauthorized'
+		return new Response(
+			JSON.stringify({
+				ok: false,
+				error: {
+					message: 'api: unauthorized'
+				}
+			}),
+			{
+				headers: {
+					'content-type': 'application/json'
+				}
 			}
-		}), {
-			headers: {
-				'content-type': 'application/json'
-			}
-		})
+		)
 	}
 
 	// Test-only seam: the e2e harness sets a per-test `mock_key` cookie so the mock

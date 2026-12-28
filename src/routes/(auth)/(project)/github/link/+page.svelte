@@ -20,7 +20,7 @@
 
 	const displayError = $derived(repoError ?? data.addInstallationError)
 
-	async function loadRepos () {
+	async function loadRepos() {
 		if (loadingRepos) return
 
 		loadingRepos = true
@@ -30,7 +30,11 @@
 
 			await Promise.all(
 				data.installationIds.map(async (installationId) => {
-					const resp = await api.invoke<Api.List<Api.GithubRepoItem>>('github.listRepos', { project, installationId }, fetch)
+					const resp = await api.invoke<Api.List<Api.GithubRepoItem>>(
+						'github.listRepos',
+						{ project, installationId },
+						fetch
+					)
 					if (!resp.ok) {
 						repoError = resp.error
 						return
@@ -67,27 +71,30 @@
 	const availableRepos = $derived(repos.filter((r) => !linkedRepoIds.has(r.repositoryId)))
 	const hiddenCount = $derived(repos.length - availableRepos.length)
 
-	const repoOptions = $derived(availableRepos.map((r) => ({
-		value: r.repository,
-		label: r.repository
-	})))
+	const repoOptions = $derived(
+		availableRepos.map((r) => ({
+			value: r.repository,
+			label: r.repository
+		}))
+	)
 
 	// Service accounts created inline via the modal, merged with the loaded list
 	// so a freshly-created SA is immediately selectable without a full reload.
-	let extraServiceAccounts = $state<{ sid: string, name: string }[]>([])
+	let extraServiceAccounts = $state<{ sid: string; name: string }[]>([])
 
 	const serviceAccounts = $derived([...data.serviceAccounts, ...extraServiceAccounts])
 
-	const serviceAccountOptions = $derived(serviceAccounts.map((sa) => ({
-		value: sa.sid,
-		label: `${sa.sid} — ${sa.name}`
-	})))
+	const serviceAccountOptions = $derived(
+		serviceAccounts.map((sa) => ({
+			value: sa.sid,
+			label: `${sa.sid} — ${sa.name}`
+		}))
+	)
 
 	let createServiceAccountModal = $state<CreateServiceAccountModal | null>(null)
 
-	function onServiceAccountCreated (sa: { sid: string, name: string, email: string }) {
-		if (!extraServiceAccounts.some((s) => s.sid === sa.sid) &&
-			!data.serviceAccounts.some((s) => s.sid === sa.sid)) {
+	function onServiceAccountCreated(sa: { sid: string; name: string; email: string }) {
+		if (!extraServiceAccounts.some((s) => s.sid === sa.sid) && !data.serviceAccounts.some((s) => s.sid === sa.sid)) {
 			extraServiceAccounts = [...extraServiceAccounts, { sid: sa.sid, name: sa.name }]
 		}
 		selectedServiceAccount = sa.sid
@@ -112,24 +119,26 @@
 	)
 	const canLink = $derived(!!selectedRepo && !!selectedServiceAccount)
 
-	const installHref = $derived(
-		installUrl + (project ? `?state=${encodeURIComponent(project)}` : '')
-	)
+	const installHref = $derived(installUrl + (project ? `?state=${encodeURIComponent(project)}` : ''))
 
-	async function link () {
+	async function link() {
 		if (linking || !canLink || !selectedRepo) return
 
 		linking = true
 		try {
-			const resp = await api.invoke('github.link', {
-				project,
-				repositoryId: selectedRepo.repositoryId,
-				repository: selectedRepo.repository,
-				installationId: selectedRepo.installationId,
-				serviceAccount: selectedServiceAccount,
-				productionBranch: trigger === 'pr' ? '' : productionBranch.trim(),
-				trigger
-			}, fetch)
+			const resp = await api.invoke(
+				'github.link',
+				{
+					project,
+					repositoryId: selectedRepo.repositoryId,
+					repository: selectedRepo.repository,
+					installationId: selectedRepo.installationId,
+					serviceAccount: selectedServiceAccount,
+					productionBranch: trigger === 'pr' ? '' : productionBranch.trim(),
+					trigger
+				},
+				fetch
+			)
 			if (!resp.ok) {
 				modal.error({ error: resp.error })
 				return
@@ -150,7 +159,7 @@
 	</div>
 </div>
 
-<br>
+<br />
 
 <div class="page-head">
 	<div>
@@ -163,8 +172,8 @@
 	<div>
 		<h6><strong>Step 1 — Install the GitHub App</strong></h6>
 		<p class="text-content/50 text-sm mt-1">
-			Grant the deploys.app GitHub App access to the repositories you want to link.
-			Already installed? Use the same link to add more repositories.
+			Grant the deploys.app GitHub App access to the repositories you want to link. Already installed? Use the same link
+			to add more repositories.
 		</p>
 	</div>
 	<div>
@@ -181,7 +190,7 @@
 	</div>
 </div>
 
-<br>
+<br />
 
 <div class="panel is-level-300 grid gap-6">
 	<div>
@@ -193,10 +202,12 @@
 			{#if loadedOnce && repos.length === 0 && !displayError}
 				No repositories found. Complete step 1 to grant access — GitHub will redirect back here automatically.
 			{:else if repos.length > 0}
-				Select a repository from those visible to the installed GitHub App.
-				Just created a repository on GitHub? Hit Refresh to pick it up.
+				Select a repository from those visible to the installed GitHub App. Just created a repository on GitHub? Hit
+				Refresh to pick it up.
 				{#if hiddenCount > 0}
-					<span class="text-content/40">{hiddenCount} {hiddenCount === 1 ? 'repository is' : 'repositories are'} already linked and hidden.</span>
+					<span class="text-content/40"
+						>{hiddenCount} {hiddenCount === 1 ? 'repository is' : 'repositories are'} already linked and hidden.</span
+					>
 				{/if}
 			{/if}
 		</p>
@@ -221,7 +232,8 @@
 						options={repoOptions}
 						placeholder={loadingRepos ? 'Loading repositories…' : 'Search repositories…'}
 						editable={true}
-						disabled={loadingRepos || repoOptions.length === 0} />
+						disabled={loadingRepos || repoOptions.length === 0}
+					/>
 				</div>
 				<button
 					class={['button is-variant-secondary', { 'is-loading': loadingRepos }]}
@@ -229,7 +241,8 @@
 					onclick={loadRepos}
 					aria-label="Refresh"
 					title="Re-fetch the repository list — newly created repos appear after Refresh"
-					type="button">
+					type="button"
+				>
 					<i class="fa-solid fa-rotate"></i>
 				</button>
 			</div>
@@ -242,7 +255,8 @@
 						id="link-service-account"
 						bind:value={selectedServiceAccount}
 						options={serviceAccountOptions}
-						placeholder="Select a service account" />
+						placeholder="Select a service account"
+					/>
 				</div>
 				<button
 					class="button is-variant-secondary"
@@ -251,7 +265,8 @@
 					title={data.canCreateServiceAccount
 						? 'Create a new deploy service account without leaving this page'
 						: 'You need the serviceAccount.create permission to create one here.'}
-					type="button">
+					type="button"
+				>
 					<i class="fa-solid fa-plus mr-2"></i>
 					New
 				</button>
@@ -259,10 +274,7 @@
 		</div>
 		<div class="field">
 			<label for="link-trigger">Deploy trigger</label>
-			<Select
-				id="link-trigger"
-				bind:value={trigger}
-				options={triggerOptions} />
+			<Select id="link-trigger" bind:value={trigger} options={triggerOptions} />
 			<p class="text-content/50 text-sm mt-1">
 				{#if trigger === 'pr'}
 					Only pull requests deploy (each a preview). Pushes to any branch are rejected — no production deploys.
@@ -276,7 +288,13 @@
 		<div class="field">
 			<label for="link-production-branch">Production branch</label>
 			<div class="input">
-				<input id="link-production-branch" class="font-mono" bind:value={productionBranch} placeholder="main" disabled={trigger === 'pr'}>
+				<input
+					id="link-production-branch"
+					class="font-mono"
+					bind:value={productionBranch}
+					placeholder="main"
+					disabled={trigger === 'pr'}
+				/>
 			</div>
 			<p class="text-content/50 text-sm mt-1">
 				{#if trigger === 'pr'}
@@ -289,11 +307,7 @@
 	</div>
 
 	<div class="flex items-center gap-3">
-		<button
-			class={['button', { 'is-loading': linking }]}
-			disabled={linking || !canLink}
-			onclick={link}
-			type="button">
+		<button class={['button', { 'is-loading': linking }]} disabled={linking || !canLink} onclick={link} type="button">
 			Link
 		</button>
 		{#if serviceAccounts.length === 0}
@@ -308,4 +322,5 @@
 	bind:this={createServiceAccountModal}
 	{project}
 	canGrantRole={data.canGrantRole}
-	oncreated={onServiceAccountCreated} />
+	oncreated={onServiceAccountCreated}
+/>

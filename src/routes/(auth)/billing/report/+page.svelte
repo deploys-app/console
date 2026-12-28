@@ -11,7 +11,7 @@
 
 	const billingAccount = $derived(data.billingAccount)
 
-	const filter = $state<{ range: string, projectSids: string[] }>({
+	const filter = $state<{ range: string; projectSids: string[] }>({
 		range: page.url.searchParams.get('range') || 'this_month',
 		projectSids: []
 	})
@@ -38,14 +38,11 @@
 		const list = report?.projectList ?? []
 		const q = filterSearch.trim().toLowerCase()
 		if (!q) return list
-		return list.filter((p) =>
-			(p.name || '').toLowerCase().includes(q) ||
-			(p.sid || '').toLowerCase().includes(q)
-		)
+		return list.filter((p) => (p.name || '').toLowerCase().includes(q) || (p.sid || '').toLowerCase().includes(q))
 	})
 
 	let fetchTimer: ReturnType<typeof setTimeout> | undefined
-	function scheduleFetch () {
+	function scheduleFetch() {
 		if (fetchTimer) clearTimeout(fetchTimer)
 		fetchTimer = setTimeout(() => {
 			fetchTimer = undefined
@@ -53,19 +50,19 @@
 		}, 300)
 	}
 
-	function selectAllProjects () {
+	function selectAllProjects() {
 		filter.projectSids = (report?.projectList ?? []).map((p) => p.sid)
 		scheduleFetch()
 	}
 
-	function clearAllProjects () {
+	function clearAllProjects() {
 		filter.projectSids = []
 		scheduleFetch()
 	}
 
-	function clickOutside (handler: () => void) {
+	function clickOutside(handler: () => void) {
 		return (node: HTMLElement) => {
-			function onDown (e: MouseEvent) {
+			function onDown(e: MouseEvent) {
 				if (e.target instanceof Node && !node.contains(e.target)) handler()
 			}
 			document.addEventListener('mousedown', onDown)
@@ -73,7 +70,7 @@
 		}
 	}
 
-	function autofocus (node: HTMLElement) {
+	function autofocus(node: HTMLElement) {
 		queueMicrotask(() => node.focus())
 	}
 
@@ -85,44 +82,44 @@
 		{ value: 'year', label: '1 year' }
 	]
 
-	const totalBilling = $derived(
-		(report?.list ?? []).reduce((s, it) => s + (it.billingValue ?? 0), 0)
-	)
+	const totalBilling = $derived((report?.list ?? []).reduce((s, it) => s + (it.billingValue ?? 0), 0))
 
 	const projectNameBySid = $derived.by(() => {
 		const map: Record<string, string> = {}
-		for (const it of (report?.projectList ?? [])) {
+		for (const it of report?.projectList ?? []) {
 			map[it.sid] = it.name
 		}
 		return map
 	})
 
-	function money (v: number) {
+	function money(v: number) {
 		return v.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })
 	}
 
-	function num (v: number) {
+	function num(v: number) {
 		return v.toLocaleString(undefined, { maximumFractionDigits: 2 })
 	}
 
-	async function fetchReport () {
+	async function fetchReport() {
 		// After bootstrap, an empty selection means "show nothing".
 		// The backend returns the full dataset when projectSids is empty,
 		// so we render an empty state locally instead of round-tripping.
 		if (bootstrapped && filter.projectSids.length === 0) {
-			report = report
-				? { ...report, list: [], chart: { categories: [], series: [] } }
-				: report
+			report = report ? { ...report, list: [], chart: { categories: [], series: [] } } : report
 			return
 		}
 
 		loading = true
 		try {
-			const resp = await api.invoke<Api.BillingReport>('billing.report', {
-				id: billingAccount.id,
-				range: filter.range,
-				projectSids: filter.projectSids ?? []
-			}, fetch)
+			const resp = await api.invoke<Api.BillingReport>(
+				'billing.report',
+				{
+					id: billingAccount.id,
+					range: filter.range,
+					projectSids: filter.projectSids ?? []
+				},
+				fetch
+			)
 			if (!resp.ok) {
 				return
 			}
@@ -141,17 +138,19 @@
 	// LineChart's category x-axis: each project becomes a smoothed line, x is the
 	// category index, y the cost.
 	const chartCategories = $derived(report?.chart?.categories ?? [])
-	const chartSeries: LineSeries[] = $derived((report?.chart?.series ?? []).map((s) => ({
-		name: s.name,
-		points: (s.data ?? []).map((y, i) => ({ x: i, y: +y }))
-	})))
+	const chartSeries: LineSeries[] = $derived(
+		(report?.chart?.series ?? []).map((s) => ({
+			name: s.name,
+			points: (s.data ?? []).map((y, i) => ({ x: i, y: +y }))
+		}))
+	)
 
 	// axis label — whole THB, no decimals
-	function axisMoney (v: number) {
+	function axisMoney(v: number) {
 		return v.toLocaleString(undefined, { maximumFractionDigits: 0 })
 	}
 
-	function selectRange (v: string) {
+	function selectRange(v: string) {
 		filter.range = v
 		fetchReport()
 	}
@@ -161,16 +160,17 @@
 	})
 </script>
 
-
 <div class="grid gap-6">
 	<div class="panel is-level-300 grid gap-5">
 		<div class="grid gap-2">
 			<span class="filter-label">Date range</span>
 			<div class="range-group">
 				{#each rangeOptions as opt (opt.value)}
-					<button type="button"
+					<button
+						type="button"
 						class={['range-pill', { 'is-active': filter.range === opt.value }]}
-						onclick={() => selectRange(opt.value)}>
+						onclick={() => selectRange(opt.value)}
+					>
 						{opt.label}
 					</button>
 				{/each}
@@ -195,7 +195,10 @@
 										placeholder="Search projects…"
 										bind:value={filterSearch}
 										{@attach autofocus}
-										onkeydown={(e) => { if (e.key === 'Escape') filterOpen = false }}>
+										onkeydown={(e) => {
+											if (e.key === 'Escape') filterOpen = false
+										}}
+									/>
 								</div>
 								<div class="project-popover-bulk">
 									<button type="button" class="link" onclick={selectAllProjects}>Select all</button>
@@ -206,11 +209,7 @@
 							<div class="project-popover-list">
 								{#each filteredProjects as it (it.sid)}
 									<label class="project-row">
-										<input
-											type="checkbox"
-											value={it.sid}
-											bind:group={filter.projectSids}
-											onchange={scheduleFetch}>
+										<input type="checkbox" value={it.sid} bind:group={filter.projectSids} onchange={scheduleFetch} />
 										<div class="grid min-w-0">
 											<span class="truncate">{it.name || it.sid}</span>
 											{#if it.name && it.name !== it.sid}
@@ -271,7 +270,8 @@
 				height={300}
 				formatY={axisMoney}
 				formatValue={money}
-				valueSuffix=" THB" />
+				valueSuffix=" THB"
+			/>
 		{/if}
 	</div>
 
@@ -288,7 +288,7 @@
 					</tr>
 				</thead>
 				<tbody>
-					{#each (report?.list ?? []) as it, i (i)}
+					{#each report?.list ?? [] as it, i (i)}
 						<tr>
 							<td>
 								<div class="grid">
@@ -349,7 +349,9 @@
 		font-size: 0.875rem;
 		color: hsl(var(--hsl-content) / 0.75);
 		cursor: pointer;
-		transition: background 0.12s ease, color 0.12s ease;
+		transition:
+			background 0.12s ease,
+			color 0.12s ease;
 		white-space: nowrap;
 	}
 
@@ -384,7 +386,9 @@
 		font-size: 0.9375rem;
 		cursor: pointer;
 		text-align: left;
-		transition: border-color 0.12s ease, background 0.12s ease;
+		transition:
+			border-color 0.12s ease,
+			background 0.12s ease;
 	}
 
 	.project-trigger:hover {
@@ -495,11 +499,7 @@
 	}
 
 	.summary-card.is-primary {
-		background: linear-gradient(
-			135deg,
-			hsl(var(--hsl-primary) / 0.12) 0%,
-			hsl(var(--hsl-accent) / 0.12) 100%
-		);
+		background: linear-gradient(135deg, hsl(var(--hsl-primary) / 0.12) 0%, hsl(var(--hsl-accent) / 0.12) 100%);
 		border-color: hsl(var(--hsl-primary) / 0.18);
 	}
 

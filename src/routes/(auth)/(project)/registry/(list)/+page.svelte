@@ -16,7 +16,7 @@
 
 	let gcModal = $state<RegistryGcModal>()
 
-	function deleteRepository (name: string) {
+	function deleteRepository(name: string) {
 		modal.confirm({
 			title: `Delete "${name}"?`,
 			yes: 'Delete',
@@ -38,7 +38,11 @@
 		<p class="page-sub">Container image registry</p>
 	</div>
 	<div class="flex gap-3">
-		<GuardedButton permission="registry.push" class="button is-variant-secondary is-icon-left" onclick={() => gcModal?.open()}>
+		<GuardedButton
+			permission="registry.push"
+			class="button is-variant-secondary is-icon-left"
+			onclick={() => gcModal?.open()}
+		>
 			<i class="fa-solid fa-broom"></i>
 			Garbage collect
 		</GuardedButton>
@@ -66,8 +70,7 @@
 				{#each repositories as repo (repo.name)}
 					<tr>
 						<td>
-							<a class="link cell-name"
-							   href="/registry/detail?project={project}&repository={repo.name}">
+							<a class="link cell-name" href="/registry/detail?project={project}&repository={repo.name}">
 								{repo.name}
 							</a>
 						</td>
@@ -75,7 +78,12 @@
 						<td class="is-align-right">{format.count(repo.tags)}</td>
 						<td class="is-align-right">{format.storage(repo.size)}</td>
 						<td>
-							<GuardedButton permission="registry.push" class="icon-button" aria-label="Remove" onclick={() => deleteRepository(repo.name)}>
+							<GuardedButton
+								permission="registry.push"
+								class="icon-button"
+								aria-label="Remove"
+								onclick={() => deleteRepository(repo.name)}
+							>
 								<i class="fa-solid fa-trash-alt"></i>
 							</GuardedButton>
 						</td>

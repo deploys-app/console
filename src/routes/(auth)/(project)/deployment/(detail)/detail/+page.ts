@@ -3,11 +3,7 @@ import api from '#lib/api/index.ts'
 import type { PageLoad } from './$types'
 
 export const load: PageLoad = async ({ parent, fetch }) => {
-	const {
-		project,
-		location,
-		deployment
-	} = await parent()
+	const { project, location, deployment } = await parent()
 
 	const locationInfo = await api.invoke<Api.Location>('location.get', { project, id: location }, fetch)
 	if (!locationInfo.ok) {

@@ -19,14 +19,14 @@
 
 	const { title, unit, series, type = 'line', range = '' }: Props = $props()
 
-	function resolveColor (c?: string): string | undefined {
+	function resolveColor(c?: string): string | undefined {
 		if (!c) return undefined
 		if (c === 'red') return 'hsl(var(--hsl-negative))'
 		return c
 	}
 
 	/** Turn the range token ('6hagg', '1d', …) into a window length in ms. */
-	function rangeToMs (r: string): number | null {
+	function rangeToMs(r: string): number | null {
 		if (!r) return null
 		const base = r.replace('agg', '')
 		const num = parseInt(base)
@@ -48,7 +48,7 @@
 	const podPrefixLen = $derived.by(() => {
 		const names: string[] = []
 		for (const s of series ?? []) {
-			for (const l of (s.lines ?? [])) names.push(l.name ?? '')
+			for (const l of s.lines ?? []) names.push(l.name ?? '')
 		}
 		if (names.length < 2) return 0
 		let p = names[0]
@@ -62,7 +62,7 @@
 		return cut >= 0 ? cut + 1 : 0
 	})
 
-	function podLabel (name: string): string {
+	function podLabel(name: string): string {
 		return name.slice(podPrefixLen) || name
 	}
 
@@ -96,8 +96,8 @@
 	const lastTs = $derived.by(() => {
 		let m = 0
 		for (const s of series ?? []) {
-			for (const l of (s.lines ?? [])) {
-				for (const p of (l.points ?? [])) m = Math.max(m, p[0] * 1000)
+			for (const l of s.lines ?? []) {
+				for (const p of l.points ?? []) m = Math.max(m, p[0] * 1000)
 			}
 		}
 		return m || Date.now()
@@ -111,13 +111,7 @@
 
 <div class="panel is-level-300 metric-card">
 	<h6 class="metric-title"><strong>{title}</strong></h6>
-	<LineChart
-		series={flat}
-		xType="time"
-		{xDomain}
-		smooth={type === 'spline'}
-		formatY={fmtY}
-		legend />
+	<LineChart series={flat} xType="time" {xDomain} smooth={type === 'spline'} formatY={fmtY} legend />
 </div>
 
 <style>

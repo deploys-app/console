@@ -33,7 +33,10 @@
 			for (let r = 0; r < count; r++) {
 				let c = 0
 				while (c < count) {
-					if (!code.isDark(r, c)) { c++; continue }
+					if (!code.isDark(r, c)) {
+						c++
+						continue
+					}
 					let run = 1
 					while (c + run < count && code.isDark(r, c + run)) run++
 					d += `M${c + MARGIN} ${r + MARGIN}h${run}v1h-${run}z`
@@ -66,23 +69,10 @@
 		<!-- Colours are hard-coded black-on-white: a QR must never invert in dark
 		     mode, and the white card gives the quiet zone a solid backdrop. -->
 		<div class="ppqr-card">
-			<svg
-				viewBox="0 0 {qr.dim} {qr.dim}"
-				width={size}
-				height={size}
-				role="img"
-				aria-label="PromptPay QR code"
-			>
+			<svg viewBox="0 0 {qr.dim} {qr.dim}" width={size} height={size} role="img" aria-label="PromptPay QR code">
 				<rect x="0" y="0" width={qr.dim} height={qr.dim} fill="#fff" />
 				<path d={qr.path} fill="#000" />
-				<rect
-					x={qr.boxPos}
-					y={qr.boxPos}
-					width={qr.box}
-					height={qr.box}
-					rx={qr.radius}
-					fill="#fff"
-				/>
+				<rect x={qr.boxPos} y={qr.boxPos} width={qr.box} height={qr.box} rx={qr.radius} fill="#fff" />
 				<image
 					href="/images/logo.webp"
 					x={qr.imgPos}

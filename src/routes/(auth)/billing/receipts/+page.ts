@@ -13,7 +13,11 @@ export const load: PageLoad = async ({ url, fetch }) => {
 	}
 	if (!billingAccount.result) redirect(302, '/billing')
 
-	const invoices = await api.invoke<Api.List<Api.InvoiceListItem>>('billing.listInvoices', { billingAccountId: id }, fetch)
+	const invoices = await api.invoke<Api.List<Api.InvoiceListItem>>(
+		'billing.listInvoices',
+		{ billingAccountId: id },
+		fetch
+	)
 
 	return {
 		billingAccount: billingAccount.result,

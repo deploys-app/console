@@ -9,7 +9,7 @@
  * Build an id generator that yields collision-free ids with the given prefix
  * (e.g. 'rule-', 'limit-', 'override-'), avoiding any id already in `taken`.
  */
-export function makeGenId (prefix: string): (taken: string[]) => string {
+export function makeGenId(prefix: string): (taken: string[]) => string {
 	return (taken) => {
 		let id
 		do {
@@ -23,7 +23,7 @@ export function makeGenId (prefix: string): (taken: string[]) => string {
  * Map API items to form rows, giving each a stable unique id: reuse the item's
  * own id when present and not already taken, otherwise mint a fresh one.
  */
-export function withStableIds<A, F extends { id: string }> (
+export function withStableIds<A, F extends { id: string }>(
 	items: A[] | undefined,
 	toForm: (item: A) => F,
 	genId: (taken: string[]) => string

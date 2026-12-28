@@ -19,12 +19,14 @@ const MOCK_URL = `http://localhost:${MOCK_PORT}`
  * so the /api proxy forwards it as `x-mock-key` on every data request.
  */
 let currentKey = 'default'
-function keyQuery () { return `key=${encodeURIComponent(currentKey)}` }
+function keyQuery() {
+	return `key=${encodeURIComponent(currentKey)}`
+}
 
 /**
  * Reset the current test's mock bucket to its default responses.
  */
-export async function resetMocks () {
+export async function resetMocks() {
 	const res = await fetch(`${MOCK_URL}/__reset?${keyQuery()}`, { method: 'POST' })
 	if (!res.ok) throw new Error(`failed to reset mocks: ${res.status}`)
 }
@@ -37,7 +39,7 @@ export async function resetMocks () {
  *
  * @param {Record<string, unknown>} overrides
  */
-export async function setMocks (overrides) {
+export async function setMocks(overrides) {
 	const res = await fetch(`${MOCK_URL}/__set?${keyQuery()}`, {
 		method: 'POST',
 		headers: { 'content-type': 'application/json' },
@@ -52,7 +54,7 @@ export async function setMocks (overrides) {
  *
  * @returns {Promise<{ path: string, method: string, body: string }[]>}
  */
-export async function getRequestLog () {
+export async function getRequestLog() {
 	const res = await fetch(`${MOCK_URL}/__log?${keyQuery()}`)
 	if (!res.ok) throw new Error(`failed to read request log: ${res.status}`)
 	return res.json()
@@ -67,7 +69,7 @@ export async function getRequestLog () {
  * @param {string} triggerId  the Select's `id` (without the leading `#`)
  * @param {string} label      the visible option label to pick
  */
-export async function pickSelect (page, triggerId, label) {
+export async function pickSelect(page, triggerId, label) {
 	await page.locator(`#${triggerId}`).click()
 	await page.getByRole('option', { name: label, exact: true }).click()
 }
@@ -78,7 +80,7 @@ export async function pickSelect (page, triggerId, label) {
  *
  * @param {import('@playwright/test').BrowserContext} context
  */
-export async function signIn (context) {
+export async function signIn(context) {
 	await context.addCookies([
 		{
 			name: 'token',
@@ -104,7 +106,7 @@ export async function signIn (context) {
  * @param {import('@playwright/test').BrowserContext} context
  * @param {string} key
  */
-export async function setMockKeyCookie (context, key) {
+export async function setMockKeyCookie(context, key) {
 	await context.addCookies([
 		{
 			name: 'mock_key',
@@ -136,7 +138,7 @@ export async function setMockKeyCookie (context, key) {
  * flaked (a different modal-driven test each time). Gating every navigation on
  * hydration removes the race for all specs at once, with no per-test changes.
  */
-function withHydrationGate (page) {
+function withHydrationGate(page) {
 	const origGoto = page.goto.bind(page)
 	page.goto = async (url, opts) => {
 		const res = await origGoto(url, opts)

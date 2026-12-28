@@ -6,10 +6,14 @@ export const load: LayoutLoad = async ({ url, parent, fetch }) => {
 	const { project } = await parent()
 	const id = url.searchParams.get('repository')
 
-	const repository = await api.invoke<Api.Repository>('registry.get', {
-		project,
-		repository: id
-	}, fetch)
+	const repository = await api.invoke<Api.Repository>(
+		'registry.get',
+		{
+			project,
+			repository: id
+		},
+		fetch
+	)
 	if (!repository.ok) {
 		if (repository.error?.message === 'repository not found') {
 			redirect(302, `/registry?project=${project}`)

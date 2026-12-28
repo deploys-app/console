@@ -20,7 +20,7 @@
 	const id = $derived(data.id)
 	const serviceAccount = $derived(data.serviceAccount)
 
-	function deleteItem () {
+	function deleteItem() {
 		modal.confirm({
 			title: `Delete "${serviceAccount.name}" service account`,
 			yes: 'Delete',
@@ -37,7 +37,7 @@
 
 	let loadingCreateKey = $state(false)
 
-	async function createKey () {
+	async function createKey() {
 		if (loadingCreateKey) {
 			return
 		}
@@ -57,7 +57,7 @@
 		}
 	}
 
-	function deleteKey (secret: string) {
+	function deleteKey(secret: string) {
 		modal.confirm({
 			title: 'Confirm delete key?',
 			yes: 'Delete',
@@ -82,7 +82,7 @@
 	</div>
 </div>
 
-<br>
+<br />
 
 <div class="page-head">
 	<div>
@@ -96,13 +96,13 @@
 		<div class="field">
 			<label for="input-email">Email</label>
 			<div class="input">
-				<input id="input-email" value={serviceAccount.email} readonly>
+				<input id="input-email" value={serviceAccount.email} readonly />
 			</div>
 		</div>
 		<div class="field">
 			<label for="input-name">Name</label>
 			<div class="input">
-				<input id="input-name" value={serviceAccount.name} readonly>
+				<input id="input-name" value={serviceAccount.name} readonly />
 			</div>
 		</div>
 		<div class="field">
@@ -114,37 +114,51 @@
 		<div class="field">
 			<label for="input-created_at">Created At</label>
 			<div class="input">
-				<input id="input-created_at" value={format.datetime(serviceAccount.createdAt)} readonly>
+				<input id="input-created_at" value={format.datetime(serviceAccount.createdAt)} readonly />
 			</div>
 		</div>
 		<div class="field">
 			<label for="input-created_by">Created By</label>
 			<div class="input">
-				<input id="input-created_by" value={serviceAccount.createdBy} readonly>
+				<input id="input-created_by" value={serviceAccount.createdBy} readonly />
 			</div>
 		</div>
 
-		<hr>
+		<hr />
 
 		<h6><strong>Keys</strong></h6>
 		<div class="grid gap-4 w-full">
-			{#each (serviceAccount.keys ?? []) as key, i (i)}
+			{#each serviceAccount.keys ?? [] as key, i (i)}
 				<div class="flex items-center gap-2">
 					<div class="input -has-icon-right flex-1">
-						<input value={key.secret} readonly>
+						<input value={key.secret} readonly />
 						<span class="icon -is-right copy" data-clipboard-text={key.secret} aria-label="Copy">
 							<i class="fa-light fa-copy"></i>
 						</span>
 					</div>
-					<GuardedButton permission="serviceaccount.key.delete" class="icon" onclick={() => deleteKey(key.secret)} type="button" aria-label="Delete">
+					<GuardedButton
+						permission="serviceaccount.key.delete"
+						class="icon"
+						onclick={() => deleteKey(key.secret)}
+						type="button"
+						aria-label="Delete"
+					>
 						<i class="fa-solid fa-trash-alt"></i>
 					</GuardedButton>
 				</div>
 			{/each}
 
 			<div class="grid gap-4 w-full">
-				<span class="inline-flex mx-auto" title={can('serviceaccount.key.create') ? null : denyTooltip('serviceaccount.key.create')}>
-					<button class={['button', { loading: loadingCreateKey }]} onclick={createKey} disabled={!can('serviceaccount.key.create') || loadingCreateKey} type="button">
+				<span
+					class="inline-flex mx-auto"
+					title={can('serviceaccount.key.create') ? null : denyTooltip('serviceaccount.key.create')}
+				>
+					<button
+						class={['button', { loading: loadingCreateKey }]}
+						onclick={createKey}
+						disabled={!can('serviceaccount.key.create') || loadingCreateKey}
+						type="button"
+					>
 						<i class="fa-solid fa-plus mr-3"></i>
 						Create key
 					</button>
@@ -153,7 +167,12 @@
 		</div>
 
 		<DangerZone description="Permanently delete this service account and revoke all of its keys.">
-			<GuardedButton permission="serviceaccount.delete" class="button is-variant-negative" type="button" onclick={deleteItem}>
+			<GuardedButton
+				permission="serviceaccount.delete"
+				class="button is-variant-negative"
+				type="button"
+				onclick={deleteItem}
+			>
 				Delete
 			</GuardedButton>
 		</DangerZone>

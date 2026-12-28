@@ -19,36 +19,39 @@
 
 	const opOptions = ALERT_OPS
 
-	const form = $state(untrack(() => ({
-		name: alert?.name ?? '',
-		kind: (alert?.target.kind === 'custom' ? 'custom' : 'deployment') as 'deployment' | 'custom',
-		location: alert?.target.location ?? '',
-		deployment: alert?.target.deployment ?? '',
-		source: alert?.target.source ?? '',
-		series: alert?.target.series ?? '',
-		metric: alert?.condition.metric ?? 'cpu',
-		op: alert?.condition.op ?? '>=',
-		threshold: alert?.condition.threshold ?? 90,
-		forMinutes: alert?.condition.forMinutes ?? 10,
-		renotify: (alert?.renotifyMinutes ?? 0) > 0,
-		renotifyMinutes: alert?.renotifyMinutes && alert.renotifyMinutes > 0 ? alert.renotifyMinutes : 60,
-		disabled: alert?.disabled ?? false
-	})))
-
-	const metricOptions = $derived(
-		(form.kind === 'custom' ? ALERT_CUSTOM_METRICS : ALERT_METRICS)
-			.map((m) => ({ value: m.value, label: m.label }))
+	const form = $state(
+		untrack(() => ({
+			name: alert?.name ?? '',
+			kind: (alert?.target.kind === 'custom' ? 'custom' : 'deployment') as 'deployment' | 'custom',
+			location: alert?.target.location ?? '',
+			deployment: alert?.target.deployment ?? '',
+			source: alert?.target.source ?? '',
+			series: alert?.target.series ?? '',
+			metric: alert?.condition.metric ?? 'cpu',
+			op: alert?.condition.op ?? '>=',
+			threshold: alert?.condition.threshold ?? 90,
+			forMinutes: alert?.condition.forMinutes ?? 10,
+			renotify: (alert?.renotifyMinutes ?? 0) > 0,
+			renotifyMinutes: alert?.renotifyMinutes && alert.renotifyMinutes > 0 ? alert.renotifyMinutes : 60,
+			disabled: alert?.disabled ?? false
+		}))
 	)
 
-	const metricUnit = $derived((() => {
-		if (form.metric === 'cpu' || form.metric === 'memory') return '%'
-		if (form.metric === 'egress') return 'bytes/min'
-		if (form.metric === 'value') return 'value'
-		if (form.metric === 'rate') return 'per min'
-		return 'req/min'
-	})())
+	const metricOptions = $derived(
+		(form.kind === 'custom' ? ALERT_CUSTOM_METRICS : ALERT_METRICS).map((m) => ({ value: m.value, label: m.label }))
+	)
 
-	let deployments = $state<{ name: string, paused: boolean }[]>([])
+	const metricUnit = $derived(
+		(() => {
+			if (form.metric === 'cpu' || form.metric === 'memory') return '%'
+			if (form.metric === 'egress') return 'bytes/min'
+			if (form.metric === 'value') return 'value'
+			if (form.metric === 'rate') return 'per min'
+			return 'req/min'
+		})()
+	)
+
+	let deployments = $state<{ name: string; paused: boolean }[]>([])
 	// Stay false until deployment.list settles so an edit of a still-valid
 	// target doesn't flash "Not found" while the picker is empty.
 	let deploymentsLoaded = $state(false)
@@ -64,7 +67,15 @@
 	// (if unhealthy) state, not an error.
 	const deploymentOptions = $derived([
 		...(form.deployment && deploymentsLoaded && !deployments.some((d) => d.name === form.deployment)
-			? [{ value: form.deployment, label: form.deployment, dot: 'negative' as const, badge: 'Not found', badgeTone: 'negative' as const }]
+			? [
+					{
+						value: form.deployment,
+						label: form.deployment,
+						dot: 'negative' as const,
+						badge: 'Not found',
+						badgeTone: 'negative' as const
+					}
+				]
 			: []),
 		...deployments.map((d) => ({
 			value: d.name,
@@ -80,7 +91,15 @@
 
 	const sourceOptions = $derived([
 		...(form.source && !metricSources.some((s) => s.name === form.source)
-			? [{ value: form.source, label: form.source, dot: 'negative' as const, badge: 'Not found', badgeTone: 'negative' as const }]
+			? [
+					{
+						value: form.source,
+						label: form.source,
+						dot: 'negative' as const,
+						badge: 'Not found',
+						badgeTone: 'negative' as const
+					}
+				]
 			: []),
 		...metricSources.map((s) => ({
 			value: s.name,
@@ -90,7 +109,15 @@
 
 	const seriesOptions = $derived([
 		...(form.series && seriesLoaded && !seriesItems.some((s) => s.series === form.series)
-			? [{ value: form.series, label: form.series, dot: 'negative' as const, badge: 'Not found', badgeTone: 'negative' as const }]
+			? [
+					{
+						value: form.series,
+						label: form.series,
+						dot: 'negative' as const,
+						badge: 'Not found',
+						badgeTone: 'negative' as const
+					}
+				]
 			: []),
 		...seriesItems.map((s) => ({
 			value: s.series,
@@ -98,7 +125,7 @@
 		}))
 	])
 
-	async function fetchDeployments () {
+	async function fetchDeployments() {
 		deployments = []
 		deploymentsLoaded = false
 
@@ -116,22 +143,26 @@
 		deploymentsLoaded = true
 	}
 
-	function onLocationChange () {
+	function onLocationChange() {
 		form.deployment = ''
 		fetchDeployments()
 	}
 
-	async function fetchSeries () {
+	async function fetchSeries() {
 		seriesItems = []
 		seriesLoaded = false
 		if (!form.source) {
 			seriesLoaded = true
 			return
 		}
-		const resp = await api.invoke<Api.MetricSourceSeriesResult>('metricSource.series', {
-			project,
-			name: form.source
-		}, fetch)
+		const resp = await api.invoke<Api.MetricSourceSeriesResult>(
+			'metricSource.series',
+			{
+				project,
+				name: form.source
+			},
+			fetch
+		)
 		if (!resp.ok) {
 			modal.error({ error: resp.error })
 			seriesLoaded = true
@@ -141,12 +172,12 @@
 		seriesLoaded = true
 	}
 
-	function onSourceChange () {
+	function onSourceChange() {
 		form.series = ''
 		fetchSeries()
 	}
 
-	function setKind (kind: 'deployment' | 'custom') {
+	function setKind(kind: 'deployment' | 'custom') {
 		if (form.kind === kind) return
 		form.kind = kind
 		if (kind === 'custom') {
@@ -170,14 +201,14 @@
 	// Keep the number when the unit stays the same (cpu ↔ memory); otherwise
 	// replace it with a unit-appropriate default so switching cpu→egress
 	// doesn't silently create a 90 bytes/min rule.
-	function defaultThreshold (metric: string): number {
+	function defaultThreshold(metric: string): number {
 		if (metric === 'cpu' || metric === 'memory') return 90
 		if (metric === 'egress') return 10 * 1024 * 1024
 		if (metric === 'value' || metric === 'rate') return 10
 		return 100
 	}
 
-	function metricUnitKind (metric: string): 'percent' | 'bytes' | 'count' | 'value' | 'rate' {
+	function metricUnitKind(metric: string): 'percent' | 'bytes' | 'count' | 'value' | 'rate' {
 		if (metric === 'cpu' || metric === 'memory') return 'percent'
 		if (metric === 'egress') return 'bytes'
 		if (metric === 'value') return 'value'
@@ -186,7 +217,7 @@
 	}
 
 	let prevMetric: string = form.metric
-	function onMetricChange (metric: string | number) {
+	function onMetricChange(metric: string | number) {
 		const next = String(metric)
 		if (metricUnitKind(next) !== metricUnitKind(prevMetric)) {
 			form.threshold = defaultThreshold(next)
@@ -201,16 +232,17 @@
 
 	let saving = $state(false)
 
-	async function save (e: SubmitEvent) {
+	async function save(e: SubmitEvent) {
 		e.preventDefault()
 		if (saving) return
 
 		saving = true
 		try {
 			const fn = isEdit ? 'alert.update' : 'alert.create'
-			const target = form.kind === 'custom'
-				? { kind: 'custom' as const, source: form.source, series: form.series }
-				: { location: form.location, deployment: form.deployment }
+			const target =
+				form.kind === 'custom'
+					? { kind: 'custom' as const, source: form.source, series: form.series }
+					: { location: form.location, deployment: form.deployment }
 			const args = {
 				project,
 				name: form.name,
@@ -236,7 +268,7 @@
 		}
 	}
 
-	function cancel () {
+	function cancel() {
 		goto(`/alert?project=${project}`)
 	}
 </script>
@@ -247,7 +279,9 @@
 	</div>
 	{#if isEdit && alert}
 		<div class="breadcrumb-item">
-			<a href={`/alert/detail?project=${project}&name=${encodeURIComponent(alert.name)}`} class="link"><h6>{alert.name}</h6></a>
+			<a href={`/alert/detail?project=${project}&name=${encodeURIComponent(alert.name)}`} class="link"
+				><h6>{alert.name}</h6></a
+			>
 		</div>
 		<div class="breadcrumb-item"><h6>Edit</h6></div>
 	{:else}
@@ -255,7 +289,7 @@
 	{/if}
 </div>
 
-<br>
+<br />
 
 <div class="page-head">
 	<div>
@@ -269,25 +303,33 @@
 		<div class="field">
 			<label for="input-name">Name</label>
 			<div class="input">
-				<input id="input-name" placeholder="web-cpu-high" bind:value={form.name} required readonly={isEdit}>
+				<input id="input-name" placeholder="web-cpu-high" bind:value={form.name} required readonly={isEdit} />
 			</div>
 		</div>
 
-		<br>
-		<hr>
-		<br>
+		<br />
+		<hr />
+		<br />
 
 		<h6><strong>Target</strong></h6>
 
 		<div class="tabs is-variant-underline" role="tablist" aria-label="Target kind">
-			<button type="button" class={['tab-button', { 'is-active': form.kind === 'deployment' }]}
-				role="tab" aria-selected={form.kind === 'deployment'}
-				onclick={() => setKind('deployment')}>
+			<button
+				type="button"
+				class={['tab-button', { 'is-active': form.kind === 'deployment' }]}
+				role="tab"
+				aria-selected={form.kind === 'deployment'}
+				onclick={() => setKind('deployment')}
+			>
 				Deployment
 			</button>
-			<button type="button" class={['tab-button', { 'is-active': form.kind === 'custom' }]}
-				role="tab" aria-selected={form.kind === 'custom'}
-				onclick={() => setKind('custom')}>
+			<button
+				type="button"
+				class={['tab-button', { 'is-active': form.kind === 'custom' }]}
+				role="tab"
+				aria-selected={form.kind === 'custom'}
+				onclick={() => setKind('custom')}
+			>
 				Custom
 			</button>
 		</div>
@@ -302,7 +344,8 @@
 						onchange={onSourceChange}
 						required
 						placeholder="Select source"
-						options={sourceOptions} />
+						options={sourceOptions}
+					/>
 				</div>
 				{#if form.source}
 					<div class="field">
@@ -312,7 +355,8 @@
 							bind:value={form.series}
 							required
 							placeholder="Select series"
-							options={seriesOptions} />
+							options={seriesOptions}
+						/>
 					</div>
 				{/if}
 			</div>
@@ -326,7 +370,8 @@
 						onchange={onLocationChange}
 						required
 						placeholder="Select Location"
-						options={locations.map((it) => ({ value: it.id, label: it.id }))} />
+						options={locations.map((it) => ({ value: it.id, label: it.id }))}
+					/>
 				</div>
 				{#if form.location}
 					<div class="field">
@@ -336,15 +381,16 @@
 							bind:value={form.deployment}
 							required
 							placeholder="Select Deployment"
-							options={deploymentOptions} />
+							options={deploymentOptions}
+						/>
 					</div>
 				{/if}
 			</div>
 		{/if}
 
-		<br>
-		<hr>
-		<br>
+		<br />
+		<hr />
+		<br />
 
 		<h6><strong>Condition</strong></h6>
 
@@ -368,28 +414,30 @@
 						max={form.metric === 'cpu' || form.metric === 'memory' ? 1000 : undefined}
 						step="any"
 						bind:value={form.threshold}
-						required>
+						required
+					/>
 				</div>
 			</div>
 			<div class="field">
 				<label for="input-for-minutes">For (minutes)</label>
 				<div class="input">
-					<input id="input-for-minutes" type="number" min="1" max="60" bind:value={form.forMinutes} required>
+					<input id="input-for-minutes" type="number" min="1" max="60" bind:value={form.forMinutes} required />
 				</div>
 			</div>
 		</div>
 		<p class="text-content/50 text-sm">
-			Fires when <strong>{alertMetricLabel(form.metric)}</strong> stays {form.op} the threshold for the full window — a single missed minute of data doesn't reset the clock.
+			Fires when <strong>{alertMetricLabel(form.metric)}</strong> stays {form.op} the threshold for the full window — a single
+			missed minute of data doesn't reset the clock.
 		</p>
 
-		<br>
-		<hr>
-		<br>
+		<br />
+		<hr />
+		<br />
 
 		<h6><strong>Notification</strong></h6>
 
 		<label class="checkbox">
-			<input type="checkbox" bind:checked={form.renotify}>
+			<input type="checkbox" bind:checked={form.renotify} />
 			Notify again while still firing
 		</label>
 
@@ -397,7 +445,14 @@
 			<div class="field sm:w-64">
 				<label for="input-renotify-minutes">Every (minutes)</label>
 				<div class="input">
-					<input id="input-renotify-minutes" type="number" min="10" max="1440" bind:value={form.renotifyMinutes} required>
+					<input
+						id="input-renotify-minutes"
+						type="number"
+						min="10"
+						max="1440"
+						bind:value={form.renotifyMinutes}
+						required
+					/>
 				</div>
 			</div>
 		{/if}
@@ -406,7 +461,7 @@
 			<i class="fa-solid fa-circle-info"></i>
 			Delivery uses your project's <a class="link" href={`/notification?project=${project}`}>notification channels</a>.
 			{#if !hasChannels}
-				<br>
+				<br />
 				<span class="text-warning">
 					<i class="fa-solid fa-triangle-exclamation"></i>
 					No notification channels exist yet — this rule will evaluate but reach nobody until you add one.
@@ -414,16 +469,16 @@
 			{/if}
 		</p>
 
-		<br>
-		<hr>
-		<br>
+		<br />
+		<hr />
+		<br />
 
 		<label class="checkbox">
-			<input type="checkbox" bind:checked={form.disabled}>
+			<input type="checkbox" bind:checked={form.disabled} />
 			Disabled (do not evaluate until re-enabled)
 		</label>
 
-		<hr>
+		<hr />
 
 		<div class="flex gap-3">
 			<GuardedButton permission={isEdit ? 'alert.update' : 'alert.create'} type="submit" loading={saving}>

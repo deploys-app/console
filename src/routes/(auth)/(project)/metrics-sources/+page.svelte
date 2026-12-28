@@ -23,7 +23,8 @@
 	createLabel="Create source"
 	columns={['Name', 'Location / Deployment', 'Port', 'Path', 'Status']}
 	actions
-	key={(it) => it.name}>
+	key={(it) => it.name}
+>
 	{#snippet row(it)}
 		{const status = $derived(metricSourceStatus(it))}
 		<td>
@@ -46,7 +47,8 @@
 				<a
 					href={can('metricSource.set') ? `/metrics-sources/create?project=${project}&name=${it.name}` : null}
 					aria-label="Edit"
-					aria-disabled={can('metricSource.set') ? null : 'true'}>
+					aria-disabled={can('metricSource.set') ? null : 'true'}
+				>
 					<div class="icon-button">
 						<i class="fa-solid fa-pen"></i>
 					</div>

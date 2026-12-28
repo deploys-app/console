@@ -10,22 +10,58 @@
 	const account = $derived(page.data.billingAccount as Api.BillingAccount | undefined)
 	const pathname = $derived(page.url.pathname)
 
-	type Tab = { label: string, icon: string, path: string, match: string[], show: boolean }
+	type Tab = { label: string; icon: string; path: string; match: string[]; show: boolean }
 
 	const tabs = $derived.by<Tab[]>(() => {
 		if (!account) return []
 		const id = account.id
 		return [
-			{ label: 'Overview', icon: 'fa-gauge-high', path: `/billing/detail?id=${id}`, match: ['/billing/detail'], show: true },
-			{ label: 'Projects', icon: 'fa-diagram-project', path: `/billing/projects?id=${id}`, match: ['/billing/projects'], show: true },
-			{ label: 'Invoices', icon: 'fa-file-invoice-dollar', path: `/billing/invoices?id=${id}`, match: ['/billing/invoices', '/billing/invoice'], show: true },
-			{ label: 'Receipts', icon: 'fa-receipt', path: `/billing/receipts?id=${id}`, match: ['/billing/receipts'], show: true },
-			{ label: 'Usage', icon: 'fa-chart-line', path: `/billing/report?id=${id}`, match: ['/billing/report'], show: true },
-			{ label: 'Members', icon: 'fa-user-group', path: `/billing/members?id=${id}`, match: ['/billing/members'], show: canManageBilling(account.role) }
+			{
+				label: 'Overview',
+				icon: 'fa-gauge-high',
+				path: `/billing/detail?id=${id}`,
+				match: ['/billing/detail'],
+				show: true
+			},
+			{
+				label: 'Projects',
+				icon: 'fa-diagram-project',
+				path: `/billing/projects?id=${id}`,
+				match: ['/billing/projects'],
+				show: true
+			},
+			{
+				label: 'Invoices',
+				icon: 'fa-file-invoice-dollar',
+				path: `/billing/invoices?id=${id}`,
+				match: ['/billing/invoices', '/billing/invoice'],
+				show: true
+			},
+			{
+				label: 'Receipts',
+				icon: 'fa-receipt',
+				path: `/billing/receipts?id=${id}`,
+				match: ['/billing/receipts'],
+				show: true
+			},
+			{
+				label: 'Usage',
+				icon: 'fa-chart-line',
+				path: `/billing/report?id=${id}`,
+				match: ['/billing/report'],
+				show: true
+			},
+			{
+				label: 'Members',
+				icon: 'fa-user-group',
+				path: `/billing/members?id=${id}`,
+				match: ['/billing/members'],
+				show: canManageBilling(account.role)
+			}
 		].filter((t) => t.show)
 	})
 
-	function isActive (tab: Tab): boolean {
+	function isActive(tab: Tab): boolean {
 		return tab.match.includes(pathname)
 	}
 </script>
@@ -169,7 +205,9 @@
 		white-space: nowrap;
 		border-bottom: 2px solid transparent;
 		margin-bottom: -1px;
-		transition: color 0.15s ease, border-color 0.15s ease;
+		transition:
+			color 0.15s ease,
+			border-color 0.15s ease;
 	}
 
 	.portal-tab i {

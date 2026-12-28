@@ -16,8 +16,12 @@ const buildCommand = 'bun ./build'
 // overrides with an absolute number or a percentage like '50%'.
 const pwWorkers = process.env.PW_WORKERS
 const workers = pwWorkers
-	? (pwWorkers.endsWith('%') ? pwWorkers : Number(pwWorkers))
-	: (process.env.CI ? '50%' : undefined)
+	? pwWorkers.endsWith('%')
+		? pwWorkers
+		: Number(pwWorkers)
+	: process.env.CI
+		? '50%'
+		: undefined
 
 export default defineConfig({
 	testDir: './tests',

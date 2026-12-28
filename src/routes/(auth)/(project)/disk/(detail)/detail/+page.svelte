@@ -14,7 +14,7 @@
 	const name = $derived(data.name)
 	const disk = $derived(data.disk)
 
-	function deleteItem () {
+	function deleteItem() {
 		modal.confirm({
 			title: `Delete "${name}"?`,
 			yes: 'Delete',
@@ -34,39 +34,41 @@
 	<div class="field">
 		<label for="input-name">Name</label>
 		<div class="input">
-			<input id="input-name" value={disk.name} readonly disabled>
+			<input id="input-name" value={disk.name} readonly disabled />
 		</div>
 	</div>
 	<div class="field">
 		<label for="input-location">Location</label>
 		<div class="input">
-			<input id="input-location" value={disk.location} readonly disabled>
+			<input id="input-location" value={disk.location} readonly disabled />
 		</div>
 	</div>
 	<div class="field">
 		<label for="input-size">Size (GiB)</label>
 		<div class="input">
-			<input id="input-size" value={disk.size} readonly disabled>
+			<input id="input-size" value={disk.size} readonly disabled />
 		</div>
 	</div>
 	<div class="field">
 		<label for="input-created_at">Created at</label>
 		<div class="input">
-			<input id="input-created_at" value={format.datetime(disk.createdAt)} readonly disabled>
+			<input id="input-created_at" value={format.datetime(disk.createdAt)} readonly disabled />
 		</div>
 	</div>
 	<div class="field">
 		<label for="input-created_by">Created by</label>
 		<div class="input">
-			<input id="input-created_by" value={disk.createdBy} readonly disabled>
+			<input id="input-created_by" value={disk.createdBy} readonly disabled />
 		</div>
 	</div>
 </div>
 
-<hr>
+<hr />
 
 <div class="flex gap-4">
-	<GuardedButton permission="disk.update" href={`/disk/create?project=${project}&location=${location}&name=${name}`}>Update</GuardedButton>
+	<GuardedButton permission="disk.update" href={`/disk/create?project=${project}&location=${location}&name=${name}`}
+		>Update</GuardedButton
+	>
 </div>
 
 <DangerZone description="Permanently delete this disk. All data stored on it will be lost.">

@@ -38,9 +38,7 @@
 	// limits — both are rejected by waf.test's validation (the mode would be
 	// ambiguous), so the panel disables itself instead of sending an
 	// always-invalid request.
-	const testable = $derived(expressionMode
-		? !!expression?.trim()
-		: (rules?.length ?? 0) + (limits?.length ?? 0) > 0)
+	const testable = $derived(expressionMode ? !!expression?.trim() : (rules?.length ?? 0) + (limits?.length ?? 0) > 0)
 
 	let open = $state(false)
 	const sample = $state(seedSample())
@@ -54,15 +52,15 @@
 	const draftKey = $derived(JSON.stringify(expressionMode ? expression : [rules, limits]))
 	let ranKey = $state('')
 
-	function addRow (rows: KvRow[]) {
+	function addRow(rows: KvRow[]) {
 		rows.push({ k: '', v: '' })
 	}
 
-	function removeRow (rows: KvRow[], i: number) {
+	function removeRow(rows: KvRow[], i: number) {
 		rows.splice(i, 1)
 	}
 
-	async function run () {
+	async function run() {
 		if (running || !testable) return
 		running = true
 		runErrors = []
@@ -71,9 +69,7 @@
 			const payload = {
 				project,
 				location,
-				...(expressionMode
-					? { expression }
-					: { rules: rules ?? [], limits: limits ?? [] }),
+				...(expressionMode ? { expression } : { rules: rules ?? [], limits: limits ?? [] }),
 				request: toWafTestRequest(sample)
 			}
 			const resp = await api.invoke<Api.WafTestResult>('waf.test', payload, fetch)
@@ -83,9 +79,7 @@
 				// A validate error carries per-item messages (which sample field
 				// or draft item was rejected) — show those, not the generic
 				// envelope message.
-				runErrors = resp.error?.validate?.length
-					? resp.error.validate
-					: [resp.error?.message ?? 'test failed']
+				runErrors = resp.error?.validate?.length ? resp.error.validate : [resp.error?.message ?? 'test failed']
 				return
 			}
 			result = resp.result ?? null
@@ -101,14 +95,18 @@
 		{#each rows as row, i (i)}
 			<div class="flex items-center gap-2">
 				<div class="input flex-1">
-					<input class="font-mono" bind:value={row.k} placeholder="name" aria-label={`${title} name`}>
+					<input class="font-mono" bind:value={row.k} placeholder="name" aria-label={`${title} name`} />
 				</div>
 				<span class="text-content/40">:</span>
 				<div class="input flex-1">
-					<input class="font-mono" bind:value={row.v} placeholder="value" aria-label={`${title} value`}>
+					<input class="font-mono" bind:value={row.v} placeholder="value" aria-label={`${title} value`} />
 				</div>
-				<button type="button" class="icon-button" aria-label={`Remove ${title.toLowerCase()} row`}
-					onclick={() => removeRow(rows, i)}>
+				<button
+					type="button"
+					class="icon-button"
+					aria-label={`Remove ${title.toLowerCase()} row`}
+					onclick={() => removeRow(rows, i)}
+				>
 					<i class="fa-solid fa-trash-alt"></i>
 				</button>
 			</div>
@@ -156,19 +154,19 @@
 					<div class="field">
 						<label for="waf-test-path">Path</label>
 						<div class="input">
-							<input id="waf-test-path" class="font-mono" bind:value={sample.path} placeholder="/">
+							<input id="waf-test-path" class="font-mono" bind:value={sample.path} placeholder="/" />
 						</div>
 					</div>
 					<div class="field">
 						<label for="waf-test-host">Host</label>
 						<div class="input">
-							<input id="waf-test-host" class="font-mono" bind:value={sample.host} placeholder="app.example.com">
+							<input id="waf-test-host" class="font-mono" bind:value={sample.host} placeholder="app.example.com" />
 						</div>
 					</div>
 					<div class="field">
 						<label for="waf-test-query">Query string</label>
 						<div class="input">
-							<input id="waf-test-query" class="font-mono" bind:value={sample.query} placeholder="key=value">
+							<input id="waf-test-query" class="font-mono" bind:value={sample.query} placeholder="key=value" />
 						</div>
 					</div>
 					<div class="field">
@@ -178,7 +176,7 @@
 					<div class="field">
 						<label for="waf-test-ip">Client IP</label>
 						<div class="input">
-							<input id="waf-test-ip" class="font-mono" bind:value={sample.ip} placeholder="203.0.113.7">
+							<input id="waf-test-ip" class="font-mono" bind:value={sample.ip} placeholder="203.0.113.7" />
 						</div>
 					</div>
 					<div class="field">
@@ -188,7 +186,7 @@
 					<div class="field">
 						<label for="waf-test-asn">ASN</label>
 						<div class="input">
-							<input id="waf-test-asn" type="number" min="0" bind:value={sample.asn} placeholder="13335">
+							<input id="waf-test-asn" type="number" min="0" bind:value={sample.asn} placeholder="13335" />
 						</div>
 					</div>
 				</div>

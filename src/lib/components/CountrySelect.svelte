@@ -40,11 +40,4 @@
 	}))
 </script>
 
-<OptionSelect
-	{options}
-	{multi}
-	bind:value
-	bind:tags
-	{id}
-	{placeholder}
-	emptyText="No matching country" />
+<OptionSelect {options} {multi} bind:value bind:tags {id} {placeholder} emptyText="No matching country" />

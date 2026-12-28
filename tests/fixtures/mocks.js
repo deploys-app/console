@@ -35,7 +35,7 @@ export const defaultLocation = {
 	createdAt: now
 }
 
-export function defaultMocks () {
+export function defaultMocks() {
 	return {
 		'/me.get': {
 			ok: true,
@@ -283,8 +283,7 @@ export const sampleAlloyDbProxySidecar = {
 // A Static (bucket-native static web) deployment: no container image/port — it
 // references a content-addressed release via `site` (site://…@<release-sha>) and
 // `siteManifestDigest`.
-export const sampleStaticReleaseSha =
-	'a1b2c3d4e5f60718293a4b5c6d7e8f90112233445566778899aabbccddeeff00'
+export const sampleStaticReleaseSha = 'a1b2c3d4e5f60718293a4b5c6d7e8f90112233445566778899aabbccddeeff00'
 
 export const sampleStaticDeployment = {
 	...sampleDeployment,
@@ -631,4 +630,3 @@ export const sampleAuditLogItemAgent = {
 	detail: 'deployed revision 2',
 	createdAt: now
 }
-

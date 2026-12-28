@@ -15,13 +15,11 @@
 	let submitting = $state(false)
 	let result = $state<Api.RegistryGcResult | null>(null)
 
-	const nothingToCollect = $derived(
-		result !== null && result.removedManifests === 0 && result.removedTags === 0
-	)
+	const nothingToCollect = $derived(result !== null && result.removedManifests === 0 && result.removedTags === 0)
 
 	// open runs a dry-run first so the modal previews exactly what would be
 	// removed; the actual delete only happens when the user confirms.
-	export async function open (): Promise<void> {
+	export async function open(): Promise<void> {
 		isActive = true
 		loading = true
 		result = null
@@ -36,12 +34,12 @@
 		result = resp.result ?? null
 	}
 
-	function close () {
+	function close() {
 		if (submitting) return
 		isActive = false
 	}
 
-	async function collect () {
+	async function collect() {
 		submitting = true
 		const resp = await api.invoke<Api.RegistryGcResult>('registry.gc', { project, dryRun: false }, fetch)
 		submitting = false
@@ -63,8 +61,8 @@
 		<div class="modal-close" onclick={close} onkeypress={close} tabindex="0" role="button">✕</div>
 		<h4><strong>Garbage collect registry</strong></h4>
 		<p class="page-sub mt-1">
-			Removes manifests no deployment references — across the current revision and
-			all history. Recently pushed images are kept.
+			Removes manifests no deployment references — across the current revision and all history. Recently pushed images
+			are kept.
 		</p>
 
 		{#if loading}
@@ -107,7 +105,11 @@
 			<div class="actions mt-6">
 				<button class="button is-variant-tertiary" onclick={close} disabled={submitting}>Cancel</button>
 				{#if !nothingToCollect}
-					<button class={['button is-variant-negative', { 'is-loading': submitting }]} onclick={collect} disabled={submitting}>
+					<button
+						class={['button is-variant-negative', { 'is-loading': submitting }]}
+						onclick={collect}
+						disabled={submitting}
+					>
 						Garbage collect
 					</button>
 				{/if}

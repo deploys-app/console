@@ -44,7 +44,7 @@
 	const needsPath = $derived(scope !== 'everything')
 	const canPurge = $derived(!!domain && (!needsPath || path.trim() !== ''))
 
-	export async function open (): Promise<void> {
+	export async function open(): Promise<void> {
 		isActive = true
 		submitting = false
 		scope = 'everything'
@@ -65,20 +65,20 @@
 		domain = purgeable[0]?.domain ?? ''
 	}
 
-	function close () {
+	function close() {
 		if (submitting) return
 		isActive = false
 	}
 
-	function selectScope (s: Scope) {
+	function selectScope(s: Scope) {
 		scope = s
 		if (s === 'everything') path = ''
 	}
 
-	async function purge () {
+	async function purge() {
 		if (!canPurge || submitting) return
 
-		const args: { project: string, domain: string, file?: string, prefix?: string } = { project, domain }
+		const args: { project: string; domain: string; file?: string; prefix?: string } = { project, domain }
 		const trimmed = path.trim()
 		if (scope === 'prefix') args.prefix = trimmed
 		if (scope === 'file') args.file = trimmed
@@ -91,11 +91,12 @@
 				return
 			}
 			isActive = false
-			const what = scope === 'everything'
-				? 'all cached content'
-				: scope === 'prefix'
-					? `path prefix "${trimmed}"`
-					: `exact path "${trimmed}"`
+			const what =
+				scope === 'everything'
+					? 'all cached content'
+					: scope === 'prefix'
+						? `path prefix "${trimmed}"`
+						: `exact path "${trimmed}"`
 			modal.success({ content: `Purged ${what} on "${domain}".` })
 		} finally {
 			submitting = false
@@ -109,8 +110,8 @@
 		<div class="modal-close" onclick={close} onkeypress={close} tabindex="0" role="button">✕</div>
 		<h4><strong>Purge cache</strong></h4>
 		<p class="page-sub mt-1">
-			Drop edge-cached content so the next request refetches from origin. Purges
-			are immediate and global across all locations.
+			Drop edge-cached content so the next request refetches from origin. Purges are immediate and global across all
+			locations.
 		</p>
 
 		{#if loading}
@@ -119,8 +120,7 @@
 			<div class="state is-error">Couldn't load domains. Close and try again.</div>
 		{:else if purgeable.length === 0}
 			<div class="state">
-				No purgeable domains. Add a custom domain to this project first —
-				wildcard domains can't be purged.
+				No purgeable domains. Add a custom domain to this project first — wildcard domains can't be purged.
 				<a class="link" href={`/domain?project=${project}`}>Manage domains</a>
 			</div>
 		{:else}
@@ -132,12 +132,24 @@
 			<div class="field mt-4">
 				<span class="label">Scope</span>
 				<div class="seg" role="group" aria-label="Purge scope">
-					<button type="button" class={['seg-btn', { 'is-active': scope === 'everything' }]}
-						aria-pressed={scope === 'everything'} onclick={() => selectScope('everything')}>Everything</button>
-					<button type="button" class={['seg-btn', { 'is-active': scope === 'prefix' }]}
-						aria-pressed={scope === 'prefix'} onclick={() => selectScope('prefix')}>Path prefix</button>
-					<button type="button" class={['seg-btn', { 'is-active': scope === 'file' }]}
-						aria-pressed={scope === 'file'} onclick={() => selectScope('file')}>Exact path</button>
+					<button
+						type="button"
+						class={['seg-btn', { 'is-active': scope === 'everything' }]}
+						aria-pressed={scope === 'everything'}
+						onclick={() => selectScope('everything')}>Everything</button
+					>
+					<button
+						type="button"
+						class={['seg-btn', { 'is-active': scope === 'prefix' }]}
+						aria-pressed={scope === 'prefix'}
+						onclick={() => selectScope('prefix')}>Path prefix</button
+					>
+					<button
+						type="button"
+						class={['seg-btn', { 'is-active': scope === 'file' }]}
+						aria-pressed={scope === 'file'}
+						onclick={() => selectScope('file')}>Exact path</button
+					>
 				</div>
 			</div>
 
@@ -145,9 +157,14 @@
 				<div class="field mt-4">
 					<label for="purge-path">{scope === 'prefix' ? 'Path prefix' : 'Exact path'}</label>
 					<div class="input">
-						<input id="purge-path" bind:value={path}
+						<input
+							id="purge-path"
+							bind:value={path}
 							placeholder={scope === 'prefix' ? '/static/' : '/static/app.js'}
-							onkeydown={(e) => { if (e.key === 'Enter' && canPurge) purge() }}>
+							onkeydown={(e) => {
+								if (e.key === 'Enter' && canPurge) purge()
+							}}
+						/>
 					</div>
 					<p class="hint">
 						{scope === 'prefix'
@@ -159,8 +176,11 @@
 
 			<div class="actions mt-6">
 				<button class="button is-variant-tertiary" onclick={close} disabled={submitting}>Cancel</button>
-				<button class={['button is-variant-negative', { 'is-loading': submitting }]}
-					onclick={purge} disabled={!canPurge || submitting}>Purge</button>
+				<button
+					class={['button is-variant-negative', { 'is-loading': submitting }]}
+					onclick={purge}
+					disabled={!canPurge || submitting}>Purge</button
+				>
 			</div>
 		{/if}
 	</div>
@@ -209,7 +229,9 @@
 		font-size: 0.75rem;
 		font-weight: 600;
 		color: hsl(var(--hsl-content) / 0.6);
-		transition: color var(--timing-fastest) ease, background var(--timing-fastest) ease;
+		transition:
+			color var(--timing-fastest) ease,
+			background var(--timing-fastest) ease;
 	}
 
 	.seg-btn:hover {

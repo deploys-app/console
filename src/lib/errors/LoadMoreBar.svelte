@@ -23,7 +23,8 @@
 				type="button"
 				class={['button is-variant-secondary is-size-small', { 'is-loading': loadingMore }]}
 				disabled={loadingMore}
-				onclick={onLoadMore}>
+				onclick={onLoadMore}
+			>
 				{loadMoreError ? 'Try again' : 'Load more'}
 			</button>
 		{/if}

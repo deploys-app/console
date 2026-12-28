@@ -14,9 +14,9 @@ type ListData<K extends string, T> = { [P in K]: T[] } & { error?: Api.Error }
  * `project` comes from the parent (project) layout's data. Pages that need
  * extra fetches, args, or returned fields keep their own bespoke loader.
  */
-export function listLoad<T, K extends string> (fn: string, key: K) {
+export function listLoad<T, K extends string>(fn: string, key: K) {
 	return async ({ parent, fetch }: LoadEvent): Promise<ListData<K, T>> => {
-		const { project } = await parent() as { project: string }
+		const { project } = (await parent()) as { project: string }
 		const res = await api.invoke<Api.List<T>>(fn, { project }, fetch)
 		return { [key]: res.result?.items ?? [], error: res.error } as ListData<K, T>
 	}

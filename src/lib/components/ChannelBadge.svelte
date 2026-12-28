@@ -7,14 +7,25 @@
 
 	const badge = $derived.by(() => {
 		switch (channel) {
-		case 'api': return { cls: 'is-api', label: 'API' }
-		case 'console': return { cls: 'is-console', label: 'Console' }
-		case 'cli': return { cls: 'is-cli', label: 'CLI' }
-		case 'mcp': return { cls: 'is-mcp', label: 'MCP' }
-		default: return null // legacy rows recorded before the channel column
+			case 'api':
+				return { cls: 'is-api', label: 'API' }
+			case 'console':
+				return { cls: 'is-console', label: 'Console' }
+			case 'cli':
+				return { cls: 'is-cli', label: 'CLI' }
+			case 'mcp':
+				return { cls: 'is-mcp', label: 'MCP' }
+			default:
+				return null // legacy rows recorded before the channel column
 		}
 	})
 </script>
+
+{#if badge}
+	<span class="channel-badge {badge.cls}">{badge.label}</span>
+{:else}
+	<span class="channel-muted">—</span>
+{/if}
 
 <style>
 	.channel-badge {
@@ -51,9 +62,3 @@
 		color: hsl(var(--hsl-content) / 0.4);
 	}
 </style>
-
-{#if badge}
-	<span class="channel-badge {badge.cls}">{badge.label}</span>
-{:else}
-	<span class="channel-muted">—</span>
-{/if}

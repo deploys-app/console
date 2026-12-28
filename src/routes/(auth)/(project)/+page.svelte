@@ -6,9 +6,7 @@
 
 	const { data }: { data: PageData } = $props()
 
-
 	const unitGiB = 1024 * 1024 * 1024
-
 
 	onMount(() => {
 		const interval = setInterval(() => {
@@ -19,18 +17,18 @@
 		}
 	})
 
-	function formatNumber (v: number): string {
+	function formatNumber(v: number): string {
 		if (v == null || Number.isNaN(v)) return '?'
 		return v.toLocaleString(undefined, { maximumFractionDigits: 2 })
 	}
-	function formatCompact (v: number): string {
+	function formatCompact(v: number): string {
 		if (v == null || Number.isNaN(v)) return '?'
 		return v.toLocaleString(undefined, {
 			notation: 'compact',
 			maximumFractionDigits: 2
 		})
 	}
-	function formatStorage (bytes: number, unitSuffix: string) {
+	function formatStorage(bytes: number, unitSuffix: string) {
 		const gib = bytes / unitGiB
 		if (gib >= 1024) {
 			const tib = gib / 1024
@@ -42,16 +40,16 @@
 		const full = formatNumber(gib)
 		return { value: formatCompact(gib), full, unit, tooltip: `${full} ${unit}` }
 	}
-	function billingElapsedSeconds (): number {
+	function billingElapsedSeconds(): number {
 		const now = new Date()
 		const start = new Date(now.getFullYear(), now.getMonth(), 1)
 		return Math.max((now.getTime() - start.getTime()) / 1000, 1)
 	}
-	function formatAvgCount (seconds: number, unit: string, rawUnit: string) {
+	function formatAvgCount(seconds: number, unit: string, rawUnit: string) {
 		const avg = seconds / billingElapsedSeconds()
 		return { value: formatCompact(avg), full: formatNumber(avg), unit, tooltip: `${formatNumber(seconds)} ${rawUnit}` }
 	}
-	function rawStorageTooltip (bytes: number): string {
+	function rawStorageTooltip(bytes: number): string {
 		const r = formatStorage(bytes, 's')
 		return `${r.full} ${r.unit}`
 	}
@@ -59,10 +57,10 @@
 	// its average level divides by elapsed days — not seconds like the
 	// continuously-integrated memory/disk metrics. Floor at 1 day so the first of
 	// the month (one snapshot) reads as that snapshot, not an inflated number.
-	function billingElapsedDays (): number {
+	function billingElapsedDays(): number {
 		return Math.max(billingElapsedSeconds() / 86400, 1)
 	}
-	function rawStorageDayTooltip (bytes: number): string {
+	function rawStorageDayTooltip(bytes: number): string {
 		const r = formatStorage(bytes, 'd')
 		return `${r.full} ${r.unit}`
 	}
@@ -168,7 +166,10 @@
 		class={['invoice-notice', { 'is-alert': invoiceNotice.tone === 'alert' }]}
 		role={invoiceNotice.tone === 'alert' ? 'alert' : 'status'}
 	>
-		<i class="fa-solid {invoiceNotice.tone === 'alert' ? 'fa-circle-exclamation' : 'fa-triangle-exclamation'}" aria-hidden="true"></i>
+		<i
+			class="fa-solid {invoiceNotice.tone === 'alert' ? 'fa-circle-exclamation' : 'fa-triangle-exclamation'}"
+			aria-hidden="true"
+		></i>
 		<div class="invoice-notice-body">
 			<strong>{invoiceNotice.title}</strong>
 			<p>{invoiceNotice.body}</p>
@@ -193,38 +194,38 @@
 				<i class="fa-solid fa-project-diagram"></i>
 				<strong class="ml-4">Project Info</strong>
 			</h6>
-			<hr>
+			<hr />
 			<div class="field">
 				<label for="input-project_name">Project Name</label>
 				<div class="input">
-					<input id="input-project_name" readonly value={projectInfo.name}>
+					<input id="input-project_name" readonly value={projectInfo.name} />
 				</div>
 			</div>
 			<div class="field">
 				<label for="input-project_id">Project ID</label>
 				<div class="input">
-					<input id="input-project_id" readonly value={projectInfo.project}>
+					<input id="input-project_id" readonly value={projectInfo.project} />
 				</div>
 			</div>
 			<div class="field">
 				<label for="input-project_number">Project Number</label>
 				<div class="input">
-					<input id="input-project_number" readonly value={projectInfo.id}>
+					<input id="input-project_number" readonly value={projectInfo.id} />
 				</div>
 			</div>
 			<div class="field">
 				<label for="input-project_billing">Billing Account ID</label>
 				<div class="input">
-					<input id="input-project_billing" readonly value={projectInfo.billingAccount}>
+					<input id="input-project_billing" readonly value={projectInfo.billingAccount} />
 				</div>
 			</div>
 
-<!--			<hr>-->
+			<!--			<hr>-->
 
-<!--			<a class="link flex items-center" href="">-->
-<!--				<i class="fa-solid fa-arrow-right text-xl"></i>-->
-<!--				<span class="ml-4">Project Settings</span>-->
-<!--			</a>-->
+			<!--			<a class="link flex items-center" href="">-->
+			<!--				<i class="fa-solid fa-arrow-right text-xl"></i>-->
+			<!--				<span class="ml-4">Project Settings</span>-->
+			<!--			</a>-->
 		</div>
 
 		<div class="panel is-level-300 gap-6 dashboard-panel flex-1 min-h-0">
@@ -238,7 +239,7 @@
 					<i class="fa-solid fa-arrow-right ml-1"></i>
 				</a>
 			</div>
-			<hr>
+			<hr />
 			{#if auditLog.error?.forbidden}
 				<div class="text-center p-4 text-content/70">
 					<i class="fa-solid fa-lock mr-2"></i>
@@ -249,21 +250,20 @@
 					{auditLog.error.message || auditLog.error}
 				</div>
 			{:else if !auditLog.items.length}
-				<div class="text-center p-4 text-content/70">
-					No recent activity
-				</div>
+				<div class="text-center p-4 text-content/70">No recent activity</div>
 			{:else}
 				<ul class="activity-feed">
 					{#each auditLog.items as it (it.id)}
 						<li class="activity-item">
-							<span class={['activity-dot', { 'is-fail': it.outcome === 'failure' }]}
-								title={it.outcome}></span>
+							<span class={['activity-dot', { 'is-fail': it.outcome === 'failure' }]} title={it.outcome}></span>
 							<div class="activity-body">
 								<div class="activity-line">
 									<span class="action">{it.action}</span>
 									{#if it.resource.type}
 										<span class="resource">
-											<strong>{it.resource.type}</strong>{#if it.resource.name}<span class="resource-name">/{it.resource.name}</span>{/if}
+											<strong>{it.resource.type}</strong>{#if it.resource.name}<span class="resource-name"
+													>/{it.resource.name}</span
+												>{/if}
 										</span>
 									{/if}
 								</div>
@@ -271,7 +271,9 @@
 									<span class="actor">{it.actor.email}</span>
 									{#if it.actor.label}
 										<span class="foot-sep">·</span>
-										<span class="agent" title="agent session (scoped token)"><i class="fa-solid fa-robot"></i>{it.actor.label}</span>
+										<span class="agent" title="agent session (scoped token)"
+											><i class="fa-solid fa-robot"></i>{it.actor.label}</span
+										>
 									{/if}
 									<span class="foot-sep">·</span>
 									<time class="activity-time">{format.datetime(it.createdAt)}</time>
@@ -295,7 +297,7 @@
 				<i class="fa-solid fa-arrow-right ml-1"></i>
 			</a>
 		</div>
-		<hr>
+		<hr />
 
 		<div class="billing-total">
 			<div class="billing-total-label">Estimated Cost (This Month)</div>
@@ -315,7 +317,9 @@
 						<tr class="billing-row" title={item.tooltip}>
 							<td class="billing-cell-icon"><i class="fa-solid {item.icon}"></i></td>
 							<td class="billing-cell-label">{item.label}</td>
-							<td class="billing-cell-value"><span class="billing-amount">{item.value}</span><span class="billing-unit">{item.unit}</span></td>
+							<td class="billing-cell-value"
+								><span class="billing-amount">{item.value}</span><span class="billing-unit">{item.unit}</span></td
+							>
 						</tr>
 					{/each}
 				{/each}
@@ -387,11 +391,7 @@
 		gap: 0.75rem;
 		padding: 1rem 1.25rem;
 		border-radius: 0.625rem;
-		background: linear-gradient(
-			135deg,
-			hsl(var(--hsl-primary) / 0.12) 0%,
-			hsl(var(--hsl-accent) / 0.12) 100%
-		);
+		background: linear-gradient(135deg, hsl(var(--hsl-primary) / 0.12) 0%, hsl(var(--hsl-accent) / 0.12) 100%);
 		border: 1px solid hsl(var(--hsl-primary) / 0.18);
 		margin-bottom: 1rem;
 	}
@@ -592,5 +592,8 @@
 		color: hsl(var(--hsl-primary));
 		white-space: nowrap;
 	}
-	.agent i { font-size: 0.6rem; opacity: 0.8; }
+	.agent i {
+		font-size: 0.6rem;
+		opacity: 0.8;
+	}
 </style>

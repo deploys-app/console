@@ -56,20 +56,22 @@
 	// signal for a healthy running deployment. Only surface the status pill
 	// in the meta row when it tells you something the icon can't (paused,
 	// deleting, pending, error). Keeps the common running case clean.
-	const showStatusPill = $derived(
-		deployment.action !== 'deploy' || deployment.status !== 'success'
-	)
+	const showStatusPill = $derived(deployment.action !== 'deploy' || deployment.status !== 'success')
 
-	function pause () {
+	function pause() {
 		modal.confirm({
 			title: `Pause ${deployment.name} in ${deployment.location}?`,
 			yes: 'Pause',
 			callback: async () => {
-				const resp = await api.invoke('deployment.pause', {
-					project: deployment.project,
-					location: deployment.location,
-					name: deployment.name
-				}, fetch)
+				const resp = await api.invoke(
+					'deployment.pause',
+					{
+						project: deployment.project,
+						location: deployment.location,
+						name: deployment.name
+					},
+					fetch
+				)
 				if (!resp.ok) {
 					modal.error({ error: resp.error })
 					return
@@ -79,16 +81,20 @@
 		})
 	}
 
-	function restart () {
+	function restart() {
 		modal.confirm({
 			title: `Restart ${deployment.name} in ${deployment.location}? This recreates the pods.`,
 			yes: 'Restart',
 			callback: async () => {
-				const resp = await api.invoke('deployment.restart', {
-					project: deployment.project,
-					location: deployment.location,
-					name: deployment.name
-				}, fetch)
+				const resp = await api.invoke(
+					'deployment.restart',
+					{
+						project: deployment.project,
+						location: deployment.location,
+						name: deployment.name
+					},
+					fetch
+				)
 				if (!resp.ok) {
 					modal.error({ error: resp.error })
 					return
@@ -98,16 +104,20 @@
 		})
 	}
 
-	function resume () {
+	function resume() {
 		modal.confirm({
 			title: `Resume ${deployment.name} in ${deployment.location}?`,
 			yes: 'Resume',
 			callback: async () => {
-				const resp = await api.invoke('deployment.resume', {
-					project: deployment.project,
-					location: deployment.location,
-					name: deployment.name
-				}, fetch)
+				const resp = await api.invoke(
+					'deployment.resume',
+					{
+						project: deployment.project,
+						location: deployment.location,
+						name: deployment.name
+					},
+					fetch
+				)
 				if (!resp.ok) {
 					modal.error({ error: resp.error })
 					return
@@ -137,11 +147,128 @@
 		if (canPause) actions.push({ id: 'deployment.pause', label: 'Pause', icon: 'fa-pause', run: pause })
 		if (canResume) actions.push({ id: 'deployment.resume', label: 'Resume', icon: 'fa-play', run: resume })
 		if (canRestart) {
-			actions.push({ id: 'deployment.restart', label: 'Restart', icon: 'fa-rotate-right', keywords: 'reboot', run: restart })
+			actions.push({
+				id: 'deployment.restart',
+				label: 'Restart',
+				icon: 'fa-rotate-right',
+				keywords: 'reboot',
+				run: restart
+			})
 		}
 		return registerPageActions(actions)
 	})
 </script>
+
+<div class="masthead">
+	<div class="masthead__top">
+		<div class="masthead__identity">
+			<span class="masthead__icon">
+				<DeploymentStatusIcon
+					action={deployment.action}
+					status={deployment.status}
+					url={deployment.statusUrl}
+					type={deployment.type}
+				/>
+			</span>
+			<div class="masthead__title-wrap">
+				<h4 class="masthead__title">{deployment.name}</h4>
+				<span class="masthead__image">{deployment.image}</span>
+			</div>
+		</div>
+		<div class="masthead__actions">
+			{#if canRestart}
+				<span class="inline-flex" title={can('deployment.deploy') ? null : denyTooltip('deployment.deploy')}>
+					<button
+						class="mast-btn"
+						type="button"
+						disabled={!can('deployment.deploy')}
+						aria-disabled={!can('deployment.deploy')}
+						onclick={restart}
+					>
+						<i class="fa-solid fa-rotate-right"></i> Restart
+					</button>
+				</span>
+			{/if}
+			{#if canPause}
+				<span class="inline-flex" title={can('deployment.deploy') ? null : denyTooltip('deployment.deploy')}>
+					<button
+						class="mast-btn"
+						type="button"
+						disabled={!can('deployment.deploy')}
+						aria-disabled={!can('deployment.deploy')}
+						onclick={pause}
+					>
+						<i class="fa-solid fa-pause"></i> Pause
+					</button>
+				</span>
+			{/if}
+			{#if canResume}
+				<span class="inline-flex" title={can('deployment.deploy') ? null : denyTooltip('deployment.deploy')}>
+					<button
+						class="mast-btn"
+						type="button"
+						disabled={!can('deployment.deploy')}
+						aria-disabled={!can('deployment.deploy')}
+						onclick={resume}
+					>
+						<i class="fa-solid fa-play"></i> Resume
+					</button>
+				</span>
+			{/if}
+			{#if !isStatic}
+				{#if can('deployment.deploy')}
+					<a
+						class="mast-btn is-primary"
+						href={`/deployment/deploy?project=${project}&location=${deployment.location}&name=${deployment.name}`}
+					>
+						<i class="fa-solid fa-rocket"></i> Deploy New Revision
+					</a>
+				{:else}
+					<span class="inline-flex" title={denyTooltip('deployment.deploy')}>
+						<button class="mast-btn is-primary" type="button" disabled aria-disabled="true">
+							<i class="fa-solid fa-rocket"></i> Deploy New Revision
+						</button>
+					</span>
+				{/if}
+			{/if}
+		</div>
+	</div>
+
+	<div class="masthead__meta">
+		{#if showStatusPill}
+			<span class="status-pill" data-tone={statusTone}>
+				<span class="meta__dot" data-tone={statusTone}></span>
+				{statusLabel}
+			</span>
+			<span class="meta__divider"></span>
+		{/if}
+		<span class="meta">
+			<span class="meta__label">Type</span>
+			<span class="meta__value">
+				{format.deploymentType(deployment.type)}{deployment.internal ? ' · Internal' : ''}
+			</span>
+		</span>
+		<span class="meta__divider"></span>
+		<span class="meta">
+			<span class="meta__label">Location</span>
+			<span class="meta__value is-mono">{deployment.location}</span>
+		</span>
+		<span class="meta__divider"></span>
+		<span class="meta">
+			<span class="meta__label">Revision</span>
+			<span class="meta__value">#{deployment.revision}</span>
+		</span>
+	</div>
+
+	<DeploymentPodErrors
+		compact
+		url={deployment.errorsUrl}
+		status={deployment.status}
+		action={deployment.action}
+		type={deployment.type}
+		internalAddress={deployment.internalAddress}
+	/>
+</div>
 
 <style>
 	.masthead {
@@ -149,9 +276,7 @@
 		flex-direction: column;
 		gap: 0.85rem;
 		padding: 1rem 1.25rem;
-		background: linear-gradient(180deg,
-			hsl(var(--hsl-base-200)) 0%,
-			hsl(var(--hsl-base-100)) 100%);
+		background: linear-gradient(180deg, hsl(var(--hsl-base-200)) 0%, hsl(var(--hsl-base-100)) 100%);
 		border: 1px solid hsl(var(--hsl-content) / 0.08);
 		border-radius: 10px;
 		box-shadow:
@@ -234,7 +359,10 @@
 		font-weight: 500;
 		cursor: pointer;
 		text-decoration: none;
-		transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+		transition:
+			background 0.15s ease,
+			color 0.15s ease,
+			border-color 0.15s ease;
 	}
 	.mast-btn:hover:not(:disabled) {
 		background: hsl(var(--hsl-content) / 0.05);
@@ -325,12 +453,21 @@
 		background: hsl(var(--hsl-positive));
 		animation: live-pulse 1.8s ease-out infinite;
 	}
-	.meta__dot[data-tone='warn'] { background: hsl(var(--hsl-warning)); }
-	.meta__dot[data-tone='negative'] { background: hsl(var(--hsl-negative)); }
+	.meta__dot[data-tone='warn'] {
+		background: hsl(var(--hsl-warning));
+	}
+	.meta__dot[data-tone='negative'] {
+		background: hsl(var(--hsl-negative));
+	}
 
 	@keyframes live-pulse {
-		0%, 100% { box-shadow: 0 0 0 0 hsl(var(--hsl-positive) / 0.55); }
-		60%      { box-shadow: 0 0 0 6px hsl(var(--hsl-positive) / 0); }
+		0%,
+		100% {
+			box-shadow: 0 0 0 0 hsl(var(--hsl-positive) / 0.55);
+		}
+		60% {
+			box-shadow: 0 0 0 6px hsl(var(--hsl-positive) / 0);
+		}
 	}
 
 	.meta__divider {
@@ -340,99 +477,21 @@
 	}
 
 	@media (max-width: 768px) {
-		.masthead { padding: 0.85rem 1rem; }
-		.masthead__title { font-size: 1.3rem; }
-		.masthead__top { flex-direction: column; align-items: stretch; }
-		.masthead__actions { width: 100%; }
-		.meta__value { white-space: normal; }
+		.masthead {
+			padding: 0.85rem 1rem;
+		}
+		.masthead__title {
+			font-size: 1.3rem;
+		}
+		.masthead__top {
+			flex-direction: column;
+			align-items: stretch;
+		}
+		.masthead__actions {
+			width: 100%;
+		}
+		.meta__value {
+			white-space: normal;
+		}
 	}
 </style>
-
-<div class="masthead">
-	<div class="masthead__top">
-		<div class="masthead__identity">
-			<span class="masthead__icon">
-				<DeploymentStatusIcon
-					action={deployment.action}
-					status={deployment.status}
-					url={deployment.statusUrl}
-					type={deployment.type} />
-			</span>
-			<div class="masthead__title-wrap">
-				<h4 class="masthead__title">{deployment.name}</h4>
-				<span class="masthead__image">{deployment.image}</span>
-			</div>
-		</div>
-		<div class="masthead__actions">
-			{#if canRestart}
-				<span class="inline-flex" title={can('deployment.deploy') ? null : denyTooltip('deployment.deploy')}>
-					<button class="mast-btn" type="button" disabled={!can('deployment.deploy')} aria-disabled={!can('deployment.deploy')} onclick={restart}>
-						<i class="fa-solid fa-rotate-right"></i> Restart
-					</button>
-				</span>
-			{/if}
-			{#if canPause}
-				<span class="inline-flex" title={can('deployment.deploy') ? null : denyTooltip('deployment.deploy')}>
-					<button class="mast-btn" type="button" disabled={!can('deployment.deploy')} aria-disabled={!can('deployment.deploy')} onclick={pause}>
-						<i class="fa-solid fa-pause"></i> Pause
-					</button>
-				</span>
-			{/if}
-			{#if canResume}
-				<span class="inline-flex" title={can('deployment.deploy') ? null : denyTooltip('deployment.deploy')}>
-					<button class="mast-btn" type="button" disabled={!can('deployment.deploy')} aria-disabled={!can('deployment.deploy')} onclick={resume}>
-						<i class="fa-solid fa-play"></i> Resume
-					</button>
-				</span>
-			{/if}
-			{#if !isStatic}
-				{#if can('deployment.deploy')}
-					<a class="mast-btn is-primary"
-						href={`/deployment/deploy?project=${project}&location=${deployment.location}&name=${deployment.name}`}>
-						<i class="fa-solid fa-rocket"></i> Deploy New Revision
-					</a>
-				{:else}
-					<span class="inline-flex" title={denyTooltip('deployment.deploy')}>
-						<button class="mast-btn is-primary" type="button" disabled aria-disabled="true">
-							<i class="fa-solid fa-rocket"></i> Deploy New Revision
-						</button>
-					</span>
-				{/if}
-			{/if}
-		</div>
-	</div>
-
-	<div class="masthead__meta">
-		{#if showStatusPill}
-			<span class="status-pill" data-tone={statusTone}>
-				<span class="meta__dot" data-tone={statusTone}></span>
-				{statusLabel}
-			</span>
-			<span class="meta__divider"></span>
-		{/if}
-		<span class="meta">
-			<span class="meta__label">Type</span>
-			<span class="meta__value">
-				{format.deploymentType(deployment.type)}{deployment.internal ? ' · Internal' : ''}
-			</span>
-		</span>
-		<span class="meta__divider"></span>
-		<span class="meta">
-			<span class="meta__label">Location</span>
-			<span class="meta__value is-mono">{deployment.location}</span>
-		</span>
-		<span class="meta__divider"></span>
-		<span class="meta">
-			<span class="meta__label">Revision</span>
-			<span class="meta__value">#{deployment.revision}</span>
-		</span>
-	</div>
-
-	<DeploymentPodErrors
-		compact
-		url={deployment.errorsUrl}
-		status={deployment.status}
-		action={deployment.action}
-		type={deployment.type}
-		internalAddress={deployment.internalAddress} />
-</div>

@@ -16,23 +16,25 @@
 	// Track the in-flight download per invoice so each row's button spins alone.
 	let downloadingId = $state<string | null>(null)
 
-	function period (periodStart: string, periodEnd: string) {
+	function period(periodStart: string, periodEnd: string) {
 		const s = dayjs(periodStart)
 		const e = dayjs(periodEnd).subtract(1, 'day')
 		return s.isSame(e, 'month') ? s.format('MMM YYYY') : `${s.format('YYYY-MM-DD')} → ${e.format('YYYY-MM-DD')}`
 	}
 
-	function money (v: number, currency: string) {
+	function money(v: number, currency: string) {
 		return `${v.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })} ${currency}`
 	}
 
-	async function downloadReceipt (invoiceId: string) {
+	async function downloadReceipt(invoiceId: string) {
 		if (downloadingId) return
 		downloadingId = invoiceId
 		try {
 			const resp = await api.invoke<Api.InvoiceDownloadResult>('billing.downloadReceipt', { invoiceId }, fetch)
 			if (!resp.ok || !resp.result) {
-				modal.error({ error: resp.error?.message ? resp.error : 'Could not download the receipt PDF. Please try again.' })
+				modal.error({
+					error: resp.error?.message ? resp.error : 'Could not download the receipt PDF. Please try again.'
+				})
 				return
 			}
 			window.location.href = resp.result.downloadUrl
@@ -67,7 +69,10 @@
 						<td class="is-hide-mobile">{format.datetime(it.paidAt) || '—'}</td>
 						<td class="is-align-right">
 							<button
-								class={['button is-variant-secondary is-size-small is-icon-left', { 'is-loading': downloadingId === it.id }]}
+								class={[
+									'button is-variant-secondary is-size-small is-icon-left',
+									{ 'is-loading': downloadingId === it.id }
+								]}
 								disabled={downloadingId === it.id}
 								onclick={() => downloadReceipt(it.id)}
 							>
@@ -85,7 +90,5 @@
 </div>
 
 {#if receipts.length === 0 && !error}
-	<p class="mt-4 text-content/60 text-sm">
-		Receipts appear here once an invoice is paid.
-	</p>
+	<p class="mt-4 text-content/60 text-sm">Receipts appear here once an invoice is paid.</p>
 {/if}

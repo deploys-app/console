@@ -1,9 +1,7 @@
 import type { PageLoad } from './$types'
 
 export const load: PageLoad = async ({ parent, url }) => {
-	const {
-		deployment
-	} = await parent()
+	const { deployment } = await parent()
 
 	return {
 		deployment,

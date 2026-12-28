@@ -43,7 +43,7 @@
 
 	let savingDescription = $state(false)
 
-	async function reloadZone () {
+	async function reloadZone() {
 		const resp = await api.invoke<Api.CacheZone>('cache.get', { project, location }, fetch)
 		if (!resp.ok) {
 			if (resp.error?.notFound) {
@@ -62,13 +62,17 @@
 	// Persist the whole zone (priority follows row order). cache.set replaces the
 	// entire zone, so every override must always travel together. On error,
 	// surface it and reload from the server so the UI matches reality.
-	async function persistZone (nextOverrides: OverrideForm[]) {
-		const resp = await api.invoke('cache.set', {
-			project,
-			location,
-			description,
-			overrides: toApiOverrides(nextOverrides)
-		}, fetch)
+	async function persistZone(nextOverrides: OverrideForm[]) {
+		const resp = await api.invoke(
+			'cache.set',
+			{
+				project,
+				location,
+				description,
+				overrides: toApiOverrides(nextOverrides)
+			},
+			fetch
+		)
 		if (!resp.ok) {
 			modal.error({ error: resp.error })
 			await reloadZone()
@@ -77,7 +81,7 @@
 		return true
 	}
 
-	async function moveOverride (i: number, dir: -1 | 1) {
+	async function moveOverride(i: number, dir: -1 | 1) {
 		const j = i + dir
 		if (j < 0 || j >= overrides.length) return
 		const next = [...overrides]
@@ -86,7 +90,7 @@
 		await persistZone(next)
 	}
 
-	function removeOverride (i: number) {
+	function removeOverride(i: number) {
 		const override = overrides[i]
 		if (!override) return
 		modal.confirm({
@@ -100,15 +104,17 @@
 		})
 	}
 
-	function editOverride (override: OverrideForm) {
-		goto(`/cache/edit?project=${project}&location=${encodeURIComponent(location)}&override=${encodeURIComponent(override.id)}`)
+	function editOverride(override: OverrideForm) {
+		goto(
+			`/cache/edit?project=${project}&location=${encodeURIComponent(location)}&override=${encodeURIComponent(override.id)}`
+		)
 	}
 
-	function addOverride () {
+	function addOverride() {
 		goto(`/cache/edit?project=${project}&location=${encodeURIComponent(location)}`)
 	}
 
-	async function saveDescription () {
+	async function saveDescription() {
 		if (savingDescription) return
 		savingDescription = true
 		try {
@@ -118,7 +124,7 @@
 		}
 	}
 
-	function deleteZone () {
+	function deleteZone() {
 		modal.confirm({
 			title: `Disable cache in ${location}? All overrides will be removed.`,
 			yes: 'Disable',
@@ -139,14 +145,16 @@
 		<a href={`/cache?project=${project}`} class="link"><h6>Cache</h6></a>
 	</div>
 	<div class="breadcrumb-item">
-		<a href={`/cache/metrics?project=${project}&location=${encodeURIComponent(location)}`} class="link"><h6 class="font-mono">{location}</h6></a>
+		<a href={`/cache/metrics?project=${project}&location=${encodeURIComponent(location)}`} class="link"
+			><h6 class="font-mono">{location}</h6></a
+		>
 	</div>
 	<div class="breadcrumb-item">
 		<h6>Manage</h6>
 	</div>
 </div>
 
-<br>
+<br />
 
 <div class="page-head">
 	<div>
@@ -155,8 +163,10 @@
 			Overrides that force edge caching in <span class="font-mono">{location}</span>
 		</p>
 	</div>
-	<a class="button is-variant-secondary is-icon-left"
-		href={`/cache/metrics?project=${project}&location=${encodeURIComponent(location)}`}>
+	<a
+		class="button is-variant-secondary is-icon-left"
+		href={`/cache/metrics?project=${project}&location=${encodeURIComponent(location)}`}
+	>
 		<i class="fa-solid fa-chart-simple"></i>
 		View metrics
 	</a>
@@ -167,26 +177,30 @@
 		<div class="field">
 			<label for="input-location">Location</label>
 			<div class="input">
-				<input id="input-location" class="font-mono" value={location} readonly>
+				<input id="input-location" class="font-mono" value={location} readonly />
 			</div>
 		</div>
 
 		<div class="field">
 			<label for="input-description">Description</label>
 			<div class="input">
-				<input id="input-description" bind:value={description} placeholder="Optional description">
+				<input id="input-description" bind:value={description} placeholder="Optional description" />
 			</div>
 			<div class="flex justify-self-start mt-2">
-				<GuardedButton permission="cache.set" class="button is-variant-secondary is-size-small"
-					loading={savingDescription} onclick={saveDescription}>
+				<GuardedButton
+					permission="cache.set"
+					class="button is-variant-secondary is-size-small"
+					loading={savingDescription}
+					onclick={saveDescription}
+				>
 					Save
 				</GuardedButton>
 			</div>
 		</div>
 
-		<br>
-		<hr>
-		<br>
+		<br />
+		<hr />
+		<br />
 
 		<div class="flex items-center justify-between">
 			<div>
@@ -240,20 +254,38 @@
 							</td>
 							<td>
 								<div class="flex gap-1 justify-end">
-									<GuardedButton permission="cache.set" class="icon-button" aria-label="Edit override"
-										onclick={() => editOverride(override)}>
+									<GuardedButton
+										permission="cache.set"
+										class="icon-button"
+										aria-label="Edit override"
+										onclick={() => editOverride(override)}
+									>
 										<i class="fa-solid fa-pencil"></i>
 									</GuardedButton>
-									<GuardedButton permission="cache.set" class="icon-button" aria-label="Move override up"
-										disabled={i === 0} onclick={() => moveOverride(i, -1)}>
+									<GuardedButton
+										permission="cache.set"
+										class="icon-button"
+										aria-label="Move override up"
+										disabled={i === 0}
+										onclick={() => moveOverride(i, -1)}
+									>
 										<i class="fa-solid fa-chevron-up"></i>
 									</GuardedButton>
-									<GuardedButton permission="cache.set" class="icon-button" aria-label="Move override down"
-										disabled={i === overrides.length - 1} onclick={() => moveOverride(i, 1)}>
+									<GuardedButton
+										permission="cache.set"
+										class="icon-button"
+										aria-label="Move override down"
+										disabled={i === overrides.length - 1}
+										onclick={() => moveOverride(i, 1)}
+									>
 										<i class="fa-solid fa-chevron-down"></i>
 									</GuardedButton>
-									<GuardedButton permission="cache.set" class="icon-button" aria-label="Remove override"
-										onclick={() => removeOverride(i)}>
+									<GuardedButton
+										permission="cache.set"
+										class="icon-button"
+										aria-label="Remove override"
+										onclick={() => removeOverride(i)}
+									>
 										<i class="fa-solid fa-trash-alt"></i>
 									</GuardedButton>
 								</div>
@@ -271,8 +303,11 @@
 				<tfoot>
 					<tr>
 						<td colspan="5">
-							<GuardedButton permission="cache.set" class="button is-variant-secondary flex m-auto"
-								onclick={addOverride}>
+							<GuardedButton
+								permission="cache.set"
+								class="button is-variant-secondary flex m-auto"
+								onclick={addOverride}
+							>
 								<i class="fa-solid fa-plus mr-3"></i>
 								<span>Add override</span>
 							</GuardedButton>
@@ -283,7 +318,9 @@
 		</div>
 
 		<DangerZone description="Disable cache in this location and permanently remove all of its overrides.">
-			<GuardedButton permission="cache.delete" class="button is-variant-negative" onclick={deleteZone}>Disable cache</GuardedButton>
+			<GuardedButton permission="cache.delete" class="button is-variant-negative" onclick={deleteZone}
+				>Disable cache</GuardedButton
+			>
 		</DangerZone>
 	</div>
 </div>

@@ -48,24 +48,24 @@
 		}
 	})
 
-	function onClose () {
+	function onClose() {
 		settle(confirmed)
 	}
 
-	function doConfirm () {
+	function doConfirm() {
 		if (!confirmEnabled) return
 		confirmed = true
 		dialogEl?.close()
 	}
 
-	function cancel () {
+	function cancel() {
 		dialogEl?.close()
 	}
 
 	// Native dialogs don't light-dismiss; match the previous behaviour by treating
 	// a click on the backdrop (target is the dialog itself, since its box is the
 	// panel) as a cancel.
-	function onClick (e: MouseEvent) {
+	function onClick(e: MouseEvent) {
 		if (e.target === dialogEl) dialogEl?.close()
 	}
 </script>
@@ -117,12 +117,29 @@
 					{/if}
 					{#if modalState.input.multiline}
 						<div class="textarea">
-							<textarea id="app-modal-input" rows="3" placeholder={modalState.input.placeholder ?? ''} bind:value={modalState.value} data-autofocus></textarea>
+							<textarea
+								id="app-modal-input"
+								rows="3"
+								placeholder={modalState.input.placeholder ?? ''}
+								bind:value={modalState.value}
+								data-autofocus></textarea>
 						</div>
 					{:else}
 						<div class="input">
-							<input id="app-modal-input" type="text" placeholder={modalState.input.placeholder ?? ''} bind:value={modalState.value} autocomplete="off" data-autofocus
-								onkeydown={(e) => { if (e.key === 'Enter') { e.preventDefault(); doConfirm() } }}>
+							<input
+								id="app-modal-input"
+								type="text"
+								placeholder={modalState.input.placeholder ?? ''}
+								bind:value={modalState.value}
+								autocomplete="off"
+								data-autofocus
+								onkeydown={(e) => {
+									if (e.key === 'Enter') {
+										e.preventDefault()
+										doConfirm()
+									}
+								}}
+							/>
 						</div>
 					{/if}
 				</div>
@@ -130,11 +147,23 @@
 
 			<div class="modal-actions">
 				{#if modalState.cancel}
-					<button type="button" class="button is-variant-tertiary" data-autofocus={dangerConfirm ? '' : undefined} onclick={cancel}>
+					<button
+						type="button"
+						class="button is-variant-tertiary"
+						data-autofocus={dangerConfirm ? '' : undefined}
+						onclick={cancel}
+					>
 						{modalState.cancelText}
 					</button>
 				{/if}
-				<button type="button" id="app-modal-confirm" class="button {modalState.confirmVariant}" disabled={!confirmEnabled} data-autofocus={dangerConfirm ? undefined : ''} onclick={doConfirm}>
+				<button
+					type="button"
+					id="app-modal-confirm"
+					class="button {modalState.confirmVariant}"
+					disabled={!confirmEnabled}
+					data-autofocus={dangerConfirm ? undefined : ''}
+					onclick={doConfirm}
+				>
 					{modalState.confirmText}
 				</button>
 			</div>
@@ -210,9 +239,15 @@
 		margin-bottom: 0.75rem;
 	}
 
-	.modal-icon.is-warning { color: hsl(var(--hsl-warning)); }
-	.modal-icon.is-error { color: hsl(var(--hsl-negative)); }
-	.modal-icon.is-success { color: hsl(var(--hsl-positive)); }
+	.modal-icon.is-warning {
+		color: hsl(var(--hsl-warning));
+	}
+	.modal-icon.is-error {
+		color: hsl(var(--hsl-negative));
+	}
+	.modal-icon.is-success {
+		color: hsl(var(--hsl-positive));
+	}
 
 	.modal-heading {
 		font-size: 1.25rem;

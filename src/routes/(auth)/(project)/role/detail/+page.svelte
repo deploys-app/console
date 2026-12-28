@@ -22,16 +22,18 @@
 	const { can } = getPermissionContext()
 	$effect(() => {
 		if (!canUpdate || !can('role.create')) return
-		return registerPageActions([{
-			id: 'role-detail:edit',
-			label: 'Edit',
-			icon: 'fa-pen',
-			keywords: 'edit modify update role permissions',
-			href: `/role/create?project=${project}&role=${encodeURIComponent(role.role)}`
-		}])
+		return registerPageActions([
+			{
+				id: 'role-detail:edit',
+				label: 'Edit',
+				icon: 'fa-pen',
+				keywords: 'edit modify update role permissions',
+				href: `/role/create?project=${project}&role=${encodeURIComponent(role.role)}`
+			}
+		])
 	})
 
-	function deleteItem () {
+	function deleteItem() {
 		modal.confirm({
 			title: `Delete ${role.role} and its users?`,
 			yes: 'Delete',
@@ -56,7 +58,7 @@
 	</div>
 </div>
 
-<br>
+<br />
 
 <div class="page-head">
 	<div class="min-w-0">
@@ -64,9 +66,11 @@
 		<p class="page-sub">{role.name}</p>
 	</div>
 	{#if canUpdate}
-		<GuardedButton permission="role.create"
+		<GuardedButton
+			permission="role.create"
 			class="button is-variant-secondary is-icon-left"
-			href={`/role/create?project=${project}&role=${encodeURIComponent(role.role)}`}>
+			href={`/role/create?project=${project}&role=${encodeURIComponent(role.role)}`}
+		>
 			<i class="fa-solid fa-pen"></i>
 			Edit
 		</GuardedButton>
@@ -78,35 +82,36 @@
 		<div class="field">
 			<label for="input-role">Role ID</label>
 			<div class="input">
-				<input id="input-role" class="font-mono" value={role.role} readonly disabled>
+				<input id="input-role" class="font-mono" value={role.role} readonly disabled />
 			</div>
 		</div>
 		<div class="field">
 			<label for="input-name">Name</label>
 			<div class="input">
-				<input id="input-name" value={role.name} readonly disabled>
+				<input id="input-name" value={role.name} readonly disabled />
 			</div>
 		</div>
 		<div class="field">
 			<label for="input-created_at">Created at</label>
 			<div class="input">
-				<input id="input-created_at" value={format.datetime(role.createdAt)} readonly disabled>
+				<input id="input-created_at" value={format.datetime(role.createdAt)} readonly disabled />
 			</div>
 		</div>
 		<div class="field">
 			<label for="input-created_by">Created by</label>
 			<div class="input">
-				<input id="input-created_by" value={role.createdBy} readonly disabled>
+				<input id="input-created_by" value={role.createdBy} readonly disabled />
 			</div>
 		</div>
 
-		<hr>
+		<hr />
 
 		<div>
 			<h6><strong>Permissions</strong></h6>
 			<p class="text-content/50 text-sm mt-1">
 				What this role is allowed to do —
-				{role.permissions.length} {role.permissions.length === 1 ? 'permission' : 'permissions'}.
+				{role.permissions.length}
+				{role.permissions.length === 1 ? 'permission' : 'permissions'}.
 			</p>
 		</div>
 
@@ -127,7 +132,7 @@
 			</table>
 		</div>
 
-		<hr>
+		<hr />
 
 		<div>
 			<h6><strong>Members</strong></h6>
@@ -173,7 +178,9 @@
 
 		{#if canUpdate}
 			<DangerZone description="Permanently delete this role. Members assigned only this role will lose their access.">
-				<GuardedButton permission="role.delete" class="button is-variant-negative" type="button" onclick={deleteItem}>Delete</GuardedButton>
+				<GuardedButton permission="role.delete" class="button is-variant-negative" type="button" onclick={deleteItem}
+					>Delete</GuardedButton
+				>
 			</DangerZone>
 		{/if}
 	</div>

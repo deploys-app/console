@@ -50,7 +50,12 @@ test.describe('registry', () => {
 			'registry.get': { ok: true, result: { ...sampleRepository, name: 'web' } },
 			'registry.getTags': {
 				ok: true,
-				result: { name: 'web', items: [{ tag: 'latest', digest: 'sha256:1111111111111111', size: 184320000, createdAt: sampleRepository.createdAt }] }
+				result: {
+					name: 'web',
+					items: [
+						{ tag: 'latest', digest: 'sha256:1111111111111111', size: 184320000, createdAt: sampleRepository.createdAt }
+					]
+				}
 			}
 		})
 		await page.goto('/registry/detail/tags?project=test-project&repository=web')
@@ -65,7 +70,10 @@ test.describe('registry', () => {
 			'registry.get': { ok: true, result: { ...sampleRepository, name: 'web' } },
 			'registry.getManifests': {
 				ok: true,
-				result: { name: 'web', items: [{ digest: 'sha256:2222222222222222', size: 156237824, createdAt: sampleRepository.createdAt }] }
+				result: {
+					name: 'web',
+					items: [{ digest: 'sha256:2222222222222222', size: 156237824, createdAt: sampleRepository.createdAt }]
+				}
 			}
 		})
 		await page.goto('/registry/detail/manifests?project=test-project&repository=web')

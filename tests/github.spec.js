@@ -79,7 +79,7 @@ const twoProjects = [
 	{ id: 'p2', project: 'project-b', name: 'Project B' }
 ]
 
-function mocks (overrides = {}) {
+function mocks(overrides = {}) {
 	return setMocks({
 		'github.list': { ok: true, result: { items: [link] } },
 		'github.getApp': { ok: true, result: appInfo },
@@ -178,7 +178,7 @@ test.describe('github repositories page', () => {
 		expect(href).toBe('/github/link?project=test-project')
 	})
 
-	test('renders each card\'s trigger and production branch', async ({ page }) => {
+	test("renders each card's trigger and production branch", async ({ page }) => {
 		await mocks({ 'github.list': { ok: true, result: { items: [link, linkAnyBranch, linkPR, linkBranchOnly] } } })
 
 		await page.goto('/github?project=test-project')
@@ -224,10 +224,12 @@ test.describe('github repositories page', () => {
 
 		await modal.getByRole('button', { name: 'Save', exact: true }).click()
 
-		await expect.poll(async () => {
-			const log = await getRequestLog()
-			return log.some((r) => r.path === '/github.update')
-		}).toBe(true)
+		await expect
+			.poll(async () => {
+				const log = await getRequestLog()
+				return log.some((r) => r.path === '/github.update')
+			})
+			.toBe(true)
 
 		const req = JSON.parse((await getRequestLog()).find((r) => r.path === '/github.update')?.body ?? '{}')
 		expect(req.repositoryId).toBe(link.repositoryId)
@@ -258,10 +260,12 @@ test.describe('github repositories page', () => {
 
 		await modal.getByRole('button', { name: 'Save', exact: true }).click()
 
-		await expect.poll(async () => {
-			const log = await getRequestLog()
-			return log.some((r) => r.path === '/github.update')
-		}).toBe(true)
+		await expect
+			.poll(async () => {
+				const log = await getRequestLog()
+				return log.some((r) => r.path === '/github.update')
+			})
+			.toBe(true)
 
 		const req = JSON.parse((await getRequestLog()).find((r) => r.path === '/github.update')?.body ?? '{}')
 		expect(req.trigger).toBe('pr')
@@ -289,10 +293,12 @@ test.describe('github repositories page', () => {
 		await main.getByRole('button', { name: /Unlink/ }).click()
 		await page.getByRole('button', { name: 'Unlink', exact: true }).click()
 
-		await expect.poll(async () => {
-			const log = await getRequestLog()
-			return log.some((r) => r.path === '/github.unlink')
-		}).toBe(true)
+		await expect
+			.poll(async () => {
+				const log = await getRequestLog()
+				return log.some((r) => r.path === '/github.unlink')
+			})
+			.toBe(true)
 
 		const req = JSON.parse((await getRequestLog()).find((r) => r.path === '/github.unlink')?.body ?? '{}')
 		expect(req.repositoryId).toBe(link.repositoryId)
@@ -389,7 +395,9 @@ test.describe('github workflow page', () => {
 		await expect(yaml).not.toContainText('pull_request:')
 	})
 
-	test('Static build type emits a mode: static workflow with framework/outputDir and no dockerfile/port', async ({ page }) => {
+	test('Static build type emits a mode: static workflow with framework/outputDir and no dockerfile/port', async ({
+		page
+	}) => {
 		await mocks()
 
 		await page.goto('/github/workflow?project=test-project')
@@ -447,7 +455,7 @@ test.describe('github workflow page', () => {
 		await expect(main.locator('.workflow-yaml')).toHaveCount(0)
 	})
 
-	test('pre-fills the generator from the link\'s saved workflow config', async ({ page }) => {
+	test("pre-fills the generator from the link's saved workflow config", async ({ page }) => {
 		const linkWithConfig = {
 			...link,
 			workflowConfig: {
@@ -486,7 +494,9 @@ test.describe('github workflow page', () => {
 		// The Create/Edit links open github.com in a new tab — block that so the
 		// test never hits the network, and close the popup it spawns.
 		await context.route('https://github.com/**', (r) => r.abort())
-		page.on('popup', (p) => { p.close().catch(() => {}) })
+		page.on('popup', (p) => {
+			p.close().catch(() => {})
+		})
 
 		await page.goto('/github/workflow?project=test-project')
 		const main = page.locator('.content-wrapper')
@@ -495,10 +505,12 @@ test.describe('github workflow page', () => {
 		await main.getByRole('link', { name: 'Create on GitHub' }).click()
 
 		// Clicking persists the current generator inputs via github.setWorkflowConfig.
-		await expect.poll(async () => {
-			const log = await getRequestLog()
-			return log.some((r) => r.path === '/github.setWorkflowConfig')
-		}).toBe(true)
+		await expect
+			.poll(async () => {
+				const log = await getRequestLog()
+				return log.some((r) => r.path === '/github.setWorkflowConfig')
+			})
+			.toBe(true)
 
 		const req = (await getRequestLog()).find((r) => r.path === '/github.setWorkflowConfig')
 		const body = JSON.parse(req?.body ?? '{}')
@@ -551,10 +563,12 @@ test.describe('github link page', () => {
 		// Click link
 		await main.getByRole('button', { name: 'Link', exact: true }).click()
 
-		await expect.poll(async () => {
-			const log = await getRequestLog()
-			return log.some((r) => r.path === '/github.link')
-		}).toBe(true)
+		await expect
+			.poll(async () => {
+				const log = await getRequestLog()
+				return log.some((r) => r.path === '/github.link')
+			})
+			.toBe(true)
 
 		const log = await getRequestLog()
 		const linkReq = JSON.parse(log.find((r) => r.path === '/github.link')?.body ?? '{}')
@@ -565,7 +579,9 @@ test.describe('github link page', () => {
 		expect(linkReq.productionBranch).toBe('release')
 	})
 
-	test('selecting the PR trigger disables the branch input and links with trigger=pr and an empty branch', async ({ page }) => {
+	test('selecting the PR trigger disables the branch input and links with trigger=pr and an empty branch', async ({
+		page
+	}) => {
 		await mocks({ 'github.link': { ok: true, result: {} } })
 
 		await page.goto('/github/link?project=test-project')
@@ -590,10 +606,12 @@ test.describe('github link page', () => {
 
 		await main.getByRole('button', { name: 'Link', exact: true }).click()
 
-		await expect.poll(async () => {
-			const log = await getRequestLog()
-			return log.some((r) => r.path === '/github.link')
-		}).toBe(true)
+		await expect
+			.poll(async () => {
+				const log = await getRequestLog()
+				return log.some((r) => r.path === '/github.link')
+			})
+			.toBe(true)
 
 		const log = await getRequestLog()
 		const linkReq = JSON.parse(log.find((r) => r.path === '/github.link')?.body ?? '{}')
@@ -610,10 +628,12 @@ test.describe('github link page', () => {
 
 		await page.goto('/github/link?project=test-project&installation_id=99')
 
-		await expect.poll(async () => {
-			const log = await getRequestLog()
-			return log.some((r) => r.path === '/github.listRepos')
-		}).toBe(true)
+		await expect
+			.poll(async () => {
+				const log = await getRequestLog()
+				return log.some((r) => r.path === '/github.listRepos')
+			})
+			.toBe(true)
 
 		const log = await getRequestLog()
 		const listReposReqs = log.filter((r) => r.path === '/github.listRepos')
@@ -629,10 +649,12 @@ test.describe('github link page', () => {
 
 		await page.goto('/github/link?project=test-project&installation_id=88')
 
-		await expect.poll(async () => {
-			const log = await getRequestLog()
-			return log.some((r) => r.path === '/github.listRepos')
-		}).toBe(true)
+		await expect
+			.poll(async () => {
+				const log = await getRequestLog()
+				return log.some((r) => r.path === '/github.listRepos')
+			})
+			.toBe(true)
 
 		const log = await getRequestLog()
 
@@ -667,9 +689,7 @@ test.describe('github link page', () => {
 
 		// Confirm listRepos was called for the saved installation id
 		const log = await getRequestLog()
-		const listReposBodies = log
-			.filter((r) => r.path === '/github.listRepos')
-			.map((r) => JSON.parse(r.body ?? '{}'))
+		const listReposBodies = log.filter((r) => r.path === '/github.listRepos').map((r) => JSON.parse(r.body ?? '{}'))
 		expect(listReposBodies.some((b) => b.installationId === 77)).toBe(true)
 
 		// addInstallation must NOT have been called (no URL param)
@@ -694,7 +714,9 @@ test.describe('github link page', () => {
 		await expect(webOption).toHaveCount(0)
 	})
 
-	test('after selecting a repo the input shows the repo name and dropdown still lists options on reopen', async ({ page }) => {
+	test('after selecting a repo the input shows the repo name and dropdown still lists options on reopen', async ({
+		page
+	}) => {
 		// Keep the default mocks (link has installationId 77 → listRepos is called)
 		await mocks()
 
@@ -745,7 +767,9 @@ test.describe('github link page', () => {
 		expect(listReposCalls.length).toBeGreaterThanOrEqual(2)
 	})
 
-	test('New opens the modal and Create & select issues serviceAccount.create then role.bind, selecting the new SA', async ({ page }) => {
+	test('New opens the modal and Create & select issues serviceAccount.create then role.bind, selecting the new SA', async ({
+		page
+	}) => {
 		await mocks({
 			'serviceAccount.create': { ok: true, result: {} },
 			'role.get': { ok: false, error: { message: 'api: role not found' } },
@@ -766,10 +790,12 @@ test.describe('github link page', () => {
 		await expect(modal.locator('#create-sa-sid')).toHaveValue('github-deploy')
 		await modal.getByRole('button', { name: 'Create & select' }).click()
 
-		await expect.poll(async () => {
-			const log = await getRequestLog()
-			return log.some((r) => r.path === '/role.bind')
-		}).toBe(true)
+		await expect
+			.poll(async () => {
+				const log = await getRequestLog()
+				return log.some((r) => r.path === '/role.bind')
+			})
+			.toBe(true)
 
 		const log = await getRequestLog()
 		const createIndex = log.findIndex((r) => r.path === '/serviceAccount.create')
@@ -806,10 +832,12 @@ test.describe('github link page', () => {
 		await modal.locator('#create-sa-grant').uncheck()
 		await modal.getByRole('button', { name: 'Create & select' }).click()
 
-		await expect.poll(async () => {
-			const log = await getRequestLog()
-			return log.some((r) => r.path === '/serviceAccount.create')
-		}).toBe(true)
+		await expect
+			.poll(async () => {
+				const log = await getRequestLog()
+				return log.some((r) => r.path === '/serviceAccount.create')
+			})
+			.toBe(true)
 
 		// Give any stray follow-up calls a chance to land before asserting absence.
 		await expect(modal).toHaveCount(0)
@@ -823,7 +851,9 @@ test.describe('github link page', () => {
 		expect(log.filter((r) => r.path === '/role.get').length).toBeLessThanOrEqual(1)
 	})
 
-	test('when role perms are denied the grant checkbox is disabled/unchecked with a note, and Create & select skips role.bind', async ({ page }) => {
+	test('when role perms are denied the grant checkbox is disabled/unchecked with a note, and Create & select skips role.bind', async ({
+		page
+	}) => {
 		await mocks({
 			// Deny role.bind and role.create via the effective grant set; keep
 			// serviceAccount.create so the "New" button is still enabled. The
@@ -844,14 +874,18 @@ test.describe('github link page', () => {
 		const grant = modal.locator('#create-sa-grant')
 		await expect(grant).toBeDisabled()
 		await expect(grant).not.toBeChecked()
-		await expect(modal.getByText(/You don't have permission to grant roles in this project \(needs role\.bind\)/)).toBeVisible()
+		await expect(
+			modal.getByText(/You don't have permission to grant roles in this project \(needs role\.bind\)/)
+		).toBeVisible()
 
 		await modal.getByRole('button', { name: 'Create & select' }).click()
 
-		await expect.poll(async () => {
-			const log = await getRequestLog()
-			return log.some((r) => r.path === '/serviceAccount.create')
-		}).toBe(true)
+		await expect
+			.poll(async () => {
+				const log = await getRequestLog()
+				return log.some((r) => r.path === '/serviceAccount.create')
+			})
+			.toBe(true)
 
 		// Modal closes once the SA is created; let any stray follow-ups land.
 		await expect(modal).toHaveCount(0)

@@ -27,31 +27,43 @@
 	// action wildcards, and a couple of exact pairs.
 	const EVENT_SUGGESTIONS = [
 		'*',
-		'deployment.*', 'route.*', 'domain.*', 'role.*', 'scheduler.*', 'alert.*',
-		'*.create', '*.update', '*.delete',
-		'deployment.deploy', 'role.grant', 'alert.trigger', 'alert.resolve'
+		'deployment.*',
+		'route.*',
+		'domain.*',
+		'role.*',
+		'scheduler.*',
+		'alert.*',
+		'*.create',
+		'*.update',
+		'*.delete',
+		'deployment.deploy',
+		'role.grant',
+		'alert.trigger',
+		'alert.resolve'
 	]
 	const OUTCOME_SUGGESTIONS = ['success', 'failure']
 
-	const form = $state(untrack(() => ({
-		name: channel?.name ?? '',
-		type: (channel?.config?.type ?? 'webhook') as string,
-		// A Discord URL embeds a secret token and is returned redacted, so — like
-		// the secret — it is write-only: never prefilled on edit, and leaving it
-		// blank keeps the stored URL.
-		url: channel?.config?.type === 'discord' ? '' : (channel?.config?.url ?? ''),
-		// Secret is write-only: never prefilled. On edit, leaving it blank keeps the
-		// stored one.
-		secret: '',
-		insecureSkipVerify: channel?.config?.insecureSkipVerify ?? false,
-		pullTtlSeconds: (channel?.config?.pullTtlSeconds ?? null) as number | null,
-		events: channel?.subscription?.events ?? [],
-		outcomes: channel?.subscription?.outcomes ?? [],
-		disabled: channel?.disabled ?? false
-	})))
+	const form = $state(
+		untrack(() => ({
+			name: channel?.name ?? '',
+			type: (channel?.config?.type ?? 'webhook') as string,
+			// A Discord URL embeds a secret token and is returned redacted, so — like
+			// the secret — it is write-only: never prefilled on edit, and leaving it
+			// blank keeps the stored URL.
+			url: channel?.config?.type === 'discord' ? '' : (channel?.config?.url ?? ''),
+			// Secret is write-only: never prefilled. On edit, leaving it blank keeps the
+			// stored one.
+			secret: '',
+			insecureSkipVerify: channel?.config?.insecureSkipVerify ?? false,
+			pullTtlSeconds: (channel?.config?.pullTtlSeconds ?? null) as number | null,
+			events: channel?.subscription?.events ?? [],
+			outcomes: channel?.subscription?.outcomes ?? [],
+			disabled: channel?.disabled ?? false
+		}))
+	)
 
 	type AxisKey = 'events' | 'outcomes'
-	function addAxisValue (key: AxisKey, value: string) {
+	function addAxisValue(key: AxisKey, value: string) {
 		if (!form[key].includes(value)) form[key] = [...form[key], value]
 	}
 
@@ -69,7 +81,7 @@
 
 	let saving = $state(false)
 
-	async function save (e: SubmitEvent) {
+	async function save(e: SubmitEvent) {
 		e.preventDefault()
 		if (saving) return
 
@@ -115,7 +127,7 @@
 		}
 	}
 
-	function cancel () {
+	function cancel() {
 		goto(`/notification?project=${project}`)
 	}
 </script>
@@ -126,7 +138,9 @@
 	</div>
 	{#if isEdit && channel}
 		<div class="breadcrumb-item">
-			<a href={`/notification/detail?project=${project}&name=${encodeURIComponent(channel.name)}`} class="link"><h6>{channel.name}</h6></a>
+			<a href={`/notification/detail?project=${project}&name=${encodeURIComponent(channel.name)}`} class="link"
+				><h6>{channel.name}</h6></a
+			>
 		</div>
 		<div class="breadcrumb-item"><h6>Edit</h6></div>
 	{:else}
@@ -134,7 +148,7 @@
 	{/if}
 </div>
 
-<br>
+<br />
 
 <div class="page-head">
 	<div>
@@ -148,13 +162,13 @@
 		<div class="field">
 			<label for="input-name">Name</label>
 			<div class="input">
-				<input id="input-name" placeholder="ops-webhook" bind:value={form.name} required readonly={isEdit}>
+				<input id="input-name" placeholder="ops-webhook" bind:value={form.name} required readonly={isEdit} />
 			</div>
 		</div>
 
-		<br>
-		<hr>
-		<br>
+		<br />
+		<hr />
+		<br />
 
 		<h6><strong>Channel</strong></h6>
 
@@ -167,26 +181,38 @@
 				<div class="field">
 					<label for="input-pull-ttl">Auto-delete when idle (seconds)</label>
 					<div class="input">
-						<input id="input-pull-ttl" type="number" min="60" max="86400" placeholder="900 (default 15 min)"
-							bind:value={form.pullTtlSeconds}>
+						<input
+							id="input-pull-ttl"
+							type="number"
+							min="60"
+							max="86400"
+							placeholder="900 (default 15 min)"
+							bind:value={form.pullTtlSeconds}
+						/>
 					</div>
 					<p class="text-content/50 text-sm mt-1">
-						A pull channel has no URL — an agent reads events on its own schedule via the API or CLI
-						(<code>deploys notification pull</code>). It auto-deletes after this idle window. Blank = server default (15&nbsp;min); range 60–86400&nbsp;s.
+						A pull channel has no URL — an agent reads events on its own schedule via the API or CLI (<code
+							>deploys notification pull</code
+						>). It auto-deletes after this idle window. Blank = server default (15&nbsp;min); range 60–86400&nbsp;s.
 					</p>
 				</div>
 			{:else}
 				<div class="field">
 					<label for="input-url">URL</label>
 					<div class="input">
-						<input id="input-url" type="url"
+						<input
+							id="input-url"
+							type="url"
 							placeholder={urlWriteOnly && !urlRequired ? 'Unchanged' : 'https://example.com/webhook'}
-							bind:value={form.url} required={urlRequired}>
+							bind:value={form.url}
+							required={urlRequired}
+						/>
 					</div>
 					{#if form.type === 'discord'}
 						<p class="text-content/50 text-sm mt-1">
 							{#if urlWriteOnly && !urlRequired}
-								The Discord channel's incoming webhook URL is stored with its secret token hidden — leave blank to keep the current URL, or paste a new one to replace it.
+								The Discord channel's incoming webhook URL is stored with its secret token hidden — leave blank to keep
+								the current URL, or paste a new one to replace it.
 							{:else}
 								The Discord channel's incoming webhook URL.
 							{/if}
@@ -200,18 +226,25 @@
 			<div class="field">
 				<label for="input-secret">Signing secret</label>
 				<div class="input">
-					<input id="input-secret" type="password" bind:value={form.secret}
-						placeholder={isEdit && !secretRequired ? 'Unchanged' : ''} autocomplete="off" required={secretRequired}>
+					<input
+						id="input-secret"
+						type="password"
+						bind:value={form.secret}
+						placeholder={isEdit && !secretRequired ? 'Unchanged' : ''}
+						autocomplete="off"
+						required={secretRequired}
+					/>
 				</div>
 				<p class="text-content/50 text-sm mt-1">
-					Deliveries are signed <code>X-Deploys-Signature: sha256=&lt;hmac&gt;</code> with this secret so your endpoint can verify them.
+					Deliveries are signed <code>X-Deploys-Signature: sha256=&lt;hmac&gt;</code> with this secret so your endpoint can
+					verify them.
 				</p>
 			</div>
 		{/if}
 
-		<br>
-		<hr>
-		<br>
+		<br />
+		<hr />
+		<br />
 
 		<div>
 			<h6><strong>Subscription</strong></h6>
@@ -224,11 +257,16 @@
 
 		<div class="field">
 			<label for="input-events">Events</label>
-			<TagInput id="input-events" bind:tags={form.events} placeholder="Click a suggestion below, or type a resource.action pattern…" />
+			<TagInput
+				id="input-events"
+				bind:tags={form.events}
+				placeholder="Click a suggestion below, or type a resource.action pattern…"
+			/>
 			<div class="suggestions">
 				{#each EVENT_SUGGESTIONS.filter((s) => !form.events.includes(s)) as s (s)}
 					<button type="button" class="suggestion" onclick={() => addAxisValue('events', s)}>
-						<i class="fa-solid fa-plus"></i> {s}
+						<i class="fa-solid fa-plus"></i>
+						{s}
 					</button>
 				{/each}
 			</div>
@@ -242,34 +280,42 @@
 			<label for="input-outcomes">Outcomes</label>
 			<div class="suggestions">
 				{#each OUTCOME_SUGGESTIONS as s (s)}
-					<button type="button" class={['suggestion', { 'is-selected': form.outcomes.includes(s) }]}
-						onclick={() => form.outcomes.includes(s)
-							? form.outcomes = form.outcomes.filter((o) => o !== s)
-							: addAxisValue('outcomes', s)}>
-						{#if form.outcomes.includes(s)}<i class="fa-solid fa-check"></i>{/if} {s}
+					<button
+						type="button"
+						class={['suggestion', { 'is-selected': form.outcomes.includes(s) }]}
+						onclick={() =>
+							form.outcomes.includes(s)
+								? (form.outcomes = form.outcomes.filter((o) => o !== s))
+								: addAxisValue('outcomes', s)}
+					>
+						{#if form.outcomes.includes(s)}<i class="fa-solid fa-check"></i>{/if}
+						{s}
 					</button>
 				{/each}
 			</div>
-			<p class="text-content/50 text-sm mt-1">Whether the change succeeded or failed. Pick neither to receive both; <code>failure</code> only is handy for an alerting channel.</p>
+			<p class="text-content/50 text-sm mt-1">
+				Whether the change succeeded or failed. Pick neither to receive both; <code>failure</code> only is handy for an alerting
+				channel.
+			</p>
 		</div>
 
-		<br>
-		<hr>
-		<br>
+		<br />
+		<hr />
+		<br />
 
 		{#if form.type === 'webhook'}
 			<label class="checkbox">
-				<input type="checkbox" bind:checked={form.insecureSkipVerify}>
+				<input type="checkbox" bind:checked={form.insecureSkipVerify} />
 				Skip TLS verification for HTTPS targets (self-signed certificates)
 			</label>
 		{/if}
 
 		<label class="checkbox">
-			<input type="checkbox" bind:checked={form.disabled}>
+			<input type="checkbox" bind:checked={form.disabled} />
 			Disabled (do not deliver until re-enabled)
 		</label>
 
-		<hr>
+		<hr />
 
 		<div class="flex gap-3">
 			<GuardedButton permission={isEdit ? 'notification.update' : 'notification.create'} type="submit" loading={saving}>
@@ -300,7 +346,10 @@
 		font-size: 0.75rem;
 		line-height: 1;
 		cursor: pointer;
-		transition: background-color 0.12s, border-color 0.12s, color 0.12s;
+		transition:
+			background-color 0.12s,
+			border-color 0.12s,
+			color 0.12s;
 	}
 
 	.suggestion:hover {

@@ -34,8 +34,4 @@ const storeProject: Handle = ({ event, resolve }) => {
 	return resolve(event)
 }
 
-export const handle = sequence(
-	theme,
-	handleCookie,
-	storeProject
-)
+export const handle = sequence(theme, handleCookie, storeProject)

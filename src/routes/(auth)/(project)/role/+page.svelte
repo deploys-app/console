@@ -10,7 +10,7 @@
 	const roles = $derived(data.roles)
 	const error = $derived(data.error)
 
-	function roleCanUpdate (sid: string) {
+	function roleCanUpdate(sid: string) {
 		return sid !== 'owner'
 	}
 </script>
@@ -24,7 +24,8 @@
 	createHref="/role/create?project={project}"
 	columns={['Role', 'Name', 'Created At']}
 	actions
-	key={(it) => it.role}>
+	key={(it) => it.role}
+>
 	{#snippet row(it)}
 		<td>
 			<a href="/role/detail?project={project}&role={it.role}" class="link cell-name">
@@ -37,7 +38,12 @@
 		</td>
 		<td>
 			{#if roleCanUpdate(it.role)}
-				<GuardedButton permission="role.create" class="contents" href="/role/create?project={project}&role={it.role}" aria-label="Edit">
+				<GuardedButton
+					permission="role.create"
+					class="contents"
+					href="/role/create?project={project}&role={it.role}"
+					aria-label="Edit"
+				>
 					<div class="icon-button">
 						<i class="fa-solid fa-pen"></i>
 					</div>

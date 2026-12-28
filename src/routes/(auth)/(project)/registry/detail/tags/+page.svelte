@@ -20,7 +20,7 @@
 		return setupCopy('.copy')
 	})
 
-	function untagTag (tag: string) {
+	function untagTag(tag: string) {
 		modal.confirm({
 			title: `Untag "${tag}"?`,
 			yes: 'Untag',
@@ -39,13 +39,13 @@
 <div class="table-container">
 	<table class="table">
 		<thead>
-		<tr>
-			<th>Tag</th>
-			<th>Digest</th>
-			<th class="is-align-right">Size</th>
-			<th>Created At</th>
-			<th class="is-collapse"></th>
-		</tr>
+			<tr>
+				<th>Tag</th>
+				<th>Digest</th>
+				<th class="is-align-right">Size</th>
+				<th>Created At</th>
+				<th class="is-collapse"></th>
+			</tr>
 		</thead>
 		<tbody>
 			{#each tags as tag (tag.tag)}
@@ -65,7 +65,12 @@
 					<td class="is-align-right">{format.storage(tag.size)}</td>
 					<td>{format.datetime(tag.createdAt)}</td>
 					<td>
-						<GuardedButton permission="registry.push" class="icon-button" aria-label="Untag" onclick={() => untagTag(tag.tag)}>
+						<GuardedButton
+							permission="registry.push"
+							class="icon-button"
+							aria-label="Untag"
+							onclick={() => untagTag(tag.tag)}
+						>
 							<i class="fa-solid fa-trash-alt"></i>
 						</GuardedButton>
 					</td>

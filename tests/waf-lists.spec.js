@@ -2,7 +2,7 @@ import { test, expect, setMocks, getRequestLog, pickSelect } from './helpers.js'
 import { sampleWafList } from './fixtures/mocks.js'
 
 /** Build a WAF zone fixture (same shape the waf spec uses). */
-function wafZone (overrides = {}) {
+function wafZone(overrides = {}) {
 	return {
 		project: 'test-project',
 		location: 'gke',
@@ -40,8 +40,10 @@ test.describe('waf ip lists page', () => {
 		await expect(main.getByText('Office egress ranges')).toBeVisible()
 		await expect(main.getByText('monitoring')).toBeVisible()
 		// office-ips has 3 entries; the referencing zone links to its manage page.
-		await expect(main.getByRole('link', { name: 'gke', exact: true }))
-			.toHaveAttribute('href', /\/waf\/manage\?project=test-project&location=gke/)
+		await expect(main.getByRole('link', { name: 'gke', exact: true })).toHaveAttribute(
+			'href',
+			/\/waf\/manage\?project=test-project&location=gke/
+		)
 	})
 
 	test('shows the empty state when there are no lists', async ({ page }) => {
@@ -65,10 +67,12 @@ test.describe('waf ip lists page', () => {
 
 		await page.getByRole('button', { name: 'Save' }).click()
 
-		await expect.poll(async () => {
-			const log = await getRequestLog()
-			return log.some((r) => r.path === '/wafList.set')
-		}).toBe(true)
+		await expect
+			.poll(async () => {
+				const log = await getRequestLog()
+				return log.some((r) => r.path === '/wafList.set')
+			})
+			.toBe(true)
 
 		const setReq = (await getRequestLog()).find((r) => r.path === '/wafList.set')
 		const body = JSON.parse(setReq?.body ?? '{}')
@@ -115,16 +119,17 @@ test.describe('waf ip lists page', () => {
 		await expect(name).toBeVisible()
 		await expect(name).toHaveValue('office-ips')
 		await expect(name).toHaveAttribute('readonly', '')
-		await expect(page.locator('#waf-list-modal-entries'))
-			.toHaveValue('198.51.100.7\n203.0.113.0/24\n2001:db8::/48')
+		await expect(page.locator('#waf-list-modal-entries')).toHaveValue('198.51.100.7\n203.0.113.0/24\n2001:db8::/48')
 
 		await page.locator('#waf-list-modal-entries').fill('198.51.100.7')
 		await page.getByRole('button', { name: 'Save' }).click()
 
-		await expect.poll(async () => {
-			const log = await getRequestLog()
-			return log.some((r) => r.path === '/wafList.set')
-		}).toBe(true)
+		await expect
+			.poll(async () => {
+				const log = await getRequestLog()
+				return log.some((r) => r.path === '/wafList.set')
+			})
+			.toBe(true)
 
 		const setReq = (await getRequestLog()).find((r) => r.path === '/wafList.set')
 		const body = JSON.parse(setReq?.body ?? '{}')
@@ -145,17 +150,20 @@ test.describe('waf ip lists page', () => {
 		await page.getByRole('button', { name: 'Delete IP list' }).click()
 		await page.locator('#app-modal-confirm').click()
 
-		await expect.poll(async () => {
-			const log = await getRequestLog()
-			return log.some((r) => r.path === '/wafList.delete')
-		}).toBe(true)
+		await expect
+			.poll(async () => {
+				const log = await getRequestLog()
+				return log.some((r) => r.path === '/wafList.delete')
+			})
+			.toBe(true)
 
 		const delReq = (await getRequestLog()).find((r) => r.path === '/wafList.delete')
 		expect(JSON.parse(delReq?.body ?? '{}').name).toBe('office-ips')
 	})
 
 	test('an in-use delete surfaces the server referent list verbatim', async ({ page }) => {
-		const inUse = 'waf list "office-ips" is in use by the waf zone at gke (rules: "office allowlist"; limits: "api limit")'
+		const inUse =
+			'waf list "office-ips" is in use by the waf zone at gke (rules: "office allowlist"; limits: "api limit")'
 		await setMocks({
 			'wafList.list': {
 				ok: true,
@@ -221,10 +229,12 @@ test.describe('waf condition builder ip list picker', () => {
 		await expect(save).toBeEnabled()
 		await save.click()
 
-		await expect.poll(async () => {
-			const log = await getRequestLog()
-			return log.some((r) => r.path === '/waf.set')
-		}).toBe(true)
+		await expect
+			.poll(async () => {
+				const log = await getRequestLog()
+				return log.some((r) => r.path === '/waf.set')
+			})
+			.toBe(true)
 
 		const setReq = (await getRequestLog()).find((r) => r.path === '/waf.set')
 		const body = JSON.parse(setReq?.body ?? '{}')
@@ -237,15 +247,17 @@ test.describe('waf condition builder ip list picker', () => {
 			'waf.get': {
 				ok: true,
 				result: wafZone({
-					rules: [{
-						id: 'rule-list1',
-						description: 'office allowlist',
-						expression: '!ipInList(request.remote_ip, "office-ips")',
-						action: 'block',
-						status: 403,
-						message: 'Forbidden',
-						priority: 0
-					}]
+					rules: [
+						{
+							id: 'rule-list1',
+							description: 'office allowlist',
+							expression: '!ipInList(request.remote_ip, "office-ips")',
+							action: 'block',
+							status: 403,
+							message: 'Forbidden',
+							priority: 0
+						}
+					]
 				})
 			},
 			'wafList.list': {
@@ -297,22 +309,26 @@ test.describe('waf manage ip list chips', () => {
 			'waf.get': {
 				ok: true,
 				result: wafZone({
-					rules: [{
-						id: 'rule-list1',
-						description: 'office allowlist',
-						expression: 'ipInList(request.remote_ip, "office-ips")',
-						action: 'allow',
-						priority: 0
-					}],
-					limits: [{
-						id: 'limit-1',
-						description: 'api limit',
-						key: ['ip'],
-						rate: 600,
-						window: '1m',
-						mode: 'enforce',
-						filter: '!ipInList(request.remote_ip, "monitoring")'
-					}]
+					rules: [
+						{
+							id: 'rule-list1',
+							description: 'office allowlist',
+							expression: 'ipInList(request.remote_ip, "office-ips")',
+							action: 'allow',
+							priority: 0
+						}
+					],
+					limits: [
+						{
+							id: 'limit-1',
+							description: 'api limit',
+							key: ['ip'],
+							rate: 600,
+							window: '1m',
+							mode: 'enforce',
+							filter: '!ipInList(request.remote_ip, "monitoring")'
+						}
+					]
 				})
 			}
 		})

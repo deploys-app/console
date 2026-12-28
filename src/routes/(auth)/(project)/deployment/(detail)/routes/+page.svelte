@@ -41,7 +41,7 @@
 
 	const selectedDomain = $derived(domains.find((d) => d.domain === form.domain))
 
-	function resetForm () {
+	function resetForm() {
 		form.domain = ''
 		form.subdomain = ''
 		form.path = '/'
@@ -52,13 +52,13 @@
 		editingPath = ''
 	}
 
-	function openCreate () {
+	function openCreate() {
 		resetForm()
 		formMode = 'create'
 		formOpen = true
 	}
 
-	function openEdit (r: Api.Route) {
+	function openEdit(r: Api.Route) {
 		resetForm()
 		formMode = 'edit'
 		// Wildcard routes serialize as `sub.parent`; the picker can't split this
@@ -84,20 +84,23 @@
 		formOpen = true
 	}
 
-	function closeForm () {
+	function closeForm() {
 		if (saving) return
 		formOpen = false
 	}
 
-	function onBackdrop (e: MouseEvent) {
+	function onBackdrop(e: MouseEvent) {
 		if (e.target === e.currentTarget) closeForm()
 	}
 
-	function splitLines (s: string): string[] {
-		return s.split('\n').map((x) => x.trim()).filter((x) => x !== '')
+	function splitLines(s: string): string[] {
+		return s
+			.split('\n')
+			.map((x) => x.trim())
+			.filter((x) => x !== '')
 	}
 
-	async function save (e: SubmitEvent) {
+	async function save(e: SubmitEvent) {
 		e.preventDefault()
 		if (saving) return
 
@@ -115,30 +118,33 @@
 		}
 
 		const config = {
-			basicAuth: form.auth === 'basic'
-				? { user: form.basicAuth.user, password: form.basicAuth.password }
-				: null,
-			forwardAuth: form.auth === 'forward'
-				? {
-					target: form.forwardAuth.target,
-					authRequestHeaders: splitLines(form.forwardAuth.requestHeaders),
-					authResponseHeaders: splitLines(form.forwardAuth.responseHeaders)
-				}
-				: null
+			basicAuth: form.auth === 'basic' ? { user: form.basicAuth.user, password: form.basicAuth.password } : null,
+			forwardAuth:
+				form.auth === 'forward'
+					? {
+							target: form.forwardAuth.target,
+							authRequestHeaders: splitLines(form.forwardAuth.requestHeaders),
+							authResponseHeaders: splitLines(form.forwardAuth.responseHeaders)
+						}
+					: null
 		}
 
 		saving = true
 		try {
 			// route.createV2 upserts on (location, domain, path) — same call serves
 			// create and edit.
-			const resp = await api.invoke('route.createV2', {
-				project,
-				location: deployment.location,
-				domain,
-				path,
-				target: `deployment://${deployment.name}`,
-				config
-			}, fetch)
+			const resp = await api.invoke(
+				'route.createV2',
+				{
+					project,
+					location: deployment.location,
+					domain,
+					path,
+					target: `deployment://${deployment.name}`,
+					config
+				},
+				fetch
+			)
 			if (!resp.ok) {
 				modal.error({ error: resp.error })
 				return
@@ -150,17 +156,21 @@
 		}
 	}
 
-	function deleteRoute (r: Api.Route) {
+	function deleteRoute(r: Api.Route) {
 		modal.confirm({
 			title: `Delete route ${r.domain}${r.path} in ${r.location}?`,
 			yes: 'Delete',
 			callback: async () => {
-				const resp = await api.invoke('route.delete', {
-					project,
-					location: r.location,
-					domain: r.domain,
-					path: r.path
-				}, fetch)
+				const resp = await api.invoke(
+					'route.delete',
+					{
+						project,
+						location: r.location,
+						domain: r.domain,
+						path: r.path
+					},
+					fetch
+				)
 				if (!resp.ok) {
 					modal.error({ error: resp.error })
 					return
@@ -211,22 +221,34 @@
 						</td>
 						<td>
 							<div class="flex gap-1 justify-end">
-								<a class="icon-button" aria-label="Open route in new tab"
-								   href={`https://${it.domain}${it.path}`}
-								   target="_blank" rel="noreferrer">
+								<a
+									class="icon-button"
+									aria-label="Open route in new tab"
+									href={`https://${it.domain}${it.path}`}
+									target="_blank"
+									rel="noreferrer"
+								>
 									<i class="fa-solid fa-arrow-up-right-from-square"></i>
 								</a>
 								<span class="inline-flex" title={can('route.create') ? null : denyTooltip('route.create')}>
-									<button class="icon-button" type="button" aria-label="Edit"
+									<button
+										class="icon-button"
+										type="button"
+										aria-label="Edit"
 										disabled={!can('route.create')}
-										onclick={() => openEdit(it)}>
+										onclick={() => openEdit(it)}
+									>
 										<i class="fa-solid fa-pencil"></i>
 									</button>
 								</span>
 								<span class="inline-flex" title={can('route.delete') ? null : denyTooltip('route.delete')}>
-									<button class="icon-button" type="button" aria-label="Delete"
+									<button
+										class="icon-button"
+										type="button"
+										aria-label="Delete"
 										disabled={!can('route.delete')}
-										onclick={() => deleteRoute(it)}>
+										onclick={() => deleteRoute(it)}
+									>
 										<i class="fa-solid fa-trash-alt"></i>
 									</button>
 								</span>
@@ -261,15 +283,22 @@
 						required
 						placeholder={domains.length ? 'Select Domain' : 'No verified domains in this location'}
 						disabled={domains.length === 0}
-						options={domains.map((it) => ({ value: it.domain, label: (it.wildcard ? '*.' : '') + it.domain }))} />
+						options={domains.map((it) => ({ value: it.domain, label: (it.wildcard ? '*.' : '') + it.domain }))}
+					/>
 				</div>
 
 				{#if selectedDomain?.wildcard}
 					<div class="field">
 						<label for="rt-subdomain">Subdomain</label>
 						<div class="input -has-icon-right">
-							<input id="rt-subdomain" bind:value={form.subdomain}>
-							<input class="icon -is-right px-2 w-auto" value={`.${form.domain}`} size={form.domain.length} readonly disabled>
+							<input id="rt-subdomain" bind:value={form.subdomain} />
+							<input
+								class="icon -is-right px-2 w-auto"
+								value={`.${form.domain}`}
+								size={form.domain.length}
+								readonly
+								disabled
+							/>
 						</div>
 					</div>
 				{/if}
@@ -277,20 +306,20 @@
 				<div class="field">
 					<label for="rt-path">Path</label>
 					<div class="input">
-						<input id="rt-path" bind:value={form.path}>
+						<input id="rt-path" bind:value={form.path} />
 					</div>
 				</div>
 			{:else}
 				<div class="field">
 					<label for="rt-domain-ro">Domain</label>
 					<div class="input">
-						<input id="rt-domain-ro" class="font-mono" value={editingDomain} readonly>
+						<input id="rt-domain-ro" class="font-mono" value={editingDomain} readonly />
 					</div>
 				</div>
 				<div class="field">
 					<label for="rt-path-ro">Path</label>
 					<div class="input">
-						<input id="rt-path-ro" class="font-mono" value={editingPath} readonly>
+						<input id="rt-path-ro" class="font-mono" value={editingPath} readonly />
 					</div>
 				</div>
 			{/if}
@@ -305,33 +334,41 @@
 						{ value: 'none', label: 'None' },
 						{ value: 'basic', label: 'Basic Auth' },
 						{ value: 'forward', label: 'Forward Auth' }
-					]} />
+					]}
+				/>
 			</div>
 
 			{#if form.auth === 'basic'}
 				<div class="field">
 					<label for="rt-basic-user">User</label>
 					<div class="input">
-						<input id="rt-basic-user" bind:value={form.basicAuth.user} required>
+						<input id="rt-basic-user" bind:value={form.basicAuth.user} required />
 					</div>
 				</div>
 				<div class="field">
 					<label for="rt-basic-password">Password</label>
 					<div class="input">
-						<input id="rt-basic-password" type="password" bind:value={form.basicAuth.password} required>
+						<input id="rt-basic-password" type="password" bind:value={form.basicAuth.password} required />
 					</div>
 				</div>
 			{:else if form.auth === 'forward'}
 				<div class="field">
 					<label for="rt-fwd-target">Target</label>
 					<div class="input">
-						<input id="rt-fwd-target" bind:value={form.forwardAuth.target} placeholder="https://auth.example.com/verify" required>
+						<input
+							id="rt-fwd-target"
+							bind:value={form.forwardAuth.target}
+							placeholder="https://auth.example.com/verify"
+							required
+						/>
 					</div>
 				</div>
 				<div class="field">
 					<label for="rt-fwd-req">Request headers</label>
 					<div class="textarea">
-						<textarea id="rt-fwd-req" rows="3"
+						<textarea
+							id="rt-fwd-req"
+							rows="3"
 							bind:value={form.forwardAuth.requestHeaders}
 							placeholder="One header name per line"></textarea>
 					</div>
@@ -339,7 +376,9 @@
 				<div class="field">
 					<label for="rt-fwd-res">Response headers</label>
 					<div class="textarea">
-						<textarea id="rt-fwd-res" rows="3"
+						<textarea
+							id="rt-fwd-res"
+							rows="3"
 							bind:value={form.forwardAuth.responseHeaders}
 							placeholder="One header name per line"></textarea>
 					</div>

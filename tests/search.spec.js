@@ -1,5 +1,13 @@
 import { test, expect, setMocks, getRequestLog } from './helpers.js'
-import { defaultLocation, defaultProject, sampleDeployment, sampleStaticDeployment, sampleDomain, sampleDisk, sampleSchedulerJob } from './fixtures/mocks.js'
+import {
+	defaultLocation,
+	defaultProject,
+	sampleDeployment,
+	sampleStaticDeployment,
+	sampleDomain,
+	sampleDisk,
+	sampleSchedulerJob
+} from './fixtures/mocks.js'
 
 test.describe('global search palette', () => {
 	test('"/" opens the palette on a project page and shows the nav sections', async ({ page }) => {
@@ -82,8 +90,10 @@ test.describe('global search palette', () => {
 		// Inject a focused text field so the global "/" handler sees a typing target.
 		await page.evaluate(() => {
 			const i = document.createElement('input')
-			i.id = '__probe'; i.type = 'text'
-			document.body.appendChild(i); i.focus()
+			i.id = '__probe'
+			i.type = 'text'
+			document.body.appendChild(i)
+			i.focus()
 		})
 		await page.keyboard.press('/')
 		await expect(page.locator('.modal.is-active')).toHaveCount(0)
@@ -95,7 +105,10 @@ test.describe('global search palette', () => {
 		await expect(page.locator('.content-wrapper').getByRole('heading', { name: 'Projects' })).toBeVisible()
 
 		// Page must have hydrated before we press "/", so click the trigger first.
-		await page.locator('.content-wrapper').getByRole('button', { name: /Search projects/ }).click()
+		await page
+			.locator('.content-wrapper')
+			.getByRole('button', { name: /Search projects/ })
+			.click()
 		await expect(page.locator('.modal.is-active')).toBeVisible()
 		await page.keyboard.press('Escape')
 		await expect(page.locator('.modal.is-active')).toHaveCount(0)
@@ -180,7 +193,7 @@ test.describe('global search palette', () => {
 test.describe('global search palette — page actions', () => {
 	// Navigate to a deployment detail page (Header mounts, registering its actions)
 	// and open the palette. Returns the open dialog locator.
-	async function openPaletteOnDeployment (page, deployment = sampleDeployment) {
+	async function openPaletteOnDeployment(page, deployment = sampleDeployment) {
 		await setMocks({
 			'deployment.get': { ok: true, result: deployment },
 			'location.get': { ok: true, result: defaultLocation }
@@ -221,7 +234,9 @@ test.describe('global search palette — page actions', () => {
 		await expect(dialog.getByRole('link', { name: 'Deploy New Revision' })).toBeVisible()
 	})
 
-	test('selecting Pause closes the palette and opens the confirm dialog, which fires deployment.pause', async ({ page }) => {
+	test('selecting Pause closes the palette and opens the confirm dialog, which fires deployment.pause', async ({
+		page
+	}) => {
 		const dialog = await openPaletteOnDeployment(page)
 
 		await dialog.locator('.result').filter({ hasText: 'Pause' }).click()
@@ -234,10 +249,12 @@ test.describe('global search palette — page actions', () => {
 		await confirm.getByRole('button', { name: 'Pause' }).click()
 
 		// The confirm callback invokes deployment.pause through the /api proxy.
-		await expect.poll(async () => {
-			const log = await getRequestLog()
-			return log.some((r) => r.path.includes('deployment.pause'))
-		}).toBe(true)
+		await expect
+			.poll(async () => {
+				const log = await getRequestLog()
+				return log.some((r) => r.path.includes('deployment.pause'))
+			})
+			.toBe(true)
 	})
 
 	test('page actions are filterable', async ({ page }) => {
@@ -332,7 +349,9 @@ test.describe('global search palette — page actions', () => {
 		await expect(dialog.getByText('This page', { exact: false })).toHaveCount(0)
 	})
 
-	test('domain detail surfaces the purge actions and confirming Purge everything fires domain.purgeCache', async ({ page }) => {
+	test('domain detail surfaces the purge actions and confirming Purge everything fires domain.purgeCache', async ({
+		page
+	}) => {
 		await setMocks({
 			'domain.get': { ok: true, result: sampleDomain }
 		})
@@ -357,10 +376,12 @@ test.describe('global search palette — page actions', () => {
 		await expect(confirm.getByText(/Purge cache on domain/)).toBeVisible()
 
 		await confirm.getByRole('button', { name: 'Purge' }).click()
-		await expect.poll(async () => {
-			const log = await getRequestLog()
-			return log.some((r) => r.path.includes('domain.purgeCache'))
-		}).toBe(true)
+		await expect
+			.poll(async () => {
+				const log = await getRequestLog()
+				return log.some((r) => r.path.includes('domain.purgeCache'))
+			})
+			.toBe(true)
 	})
 
 	test('scheduler detail Run now opens a confirm that fires scheduler.trigger', async ({ page }) => {
@@ -387,13 +408,17 @@ test.describe('global search palette — page actions', () => {
 		await expect(confirm.getByText('Run nightly now?')).toBeVisible()
 
 		await confirm.getByRole('button', { name: 'Run now' }).click()
-		await expect.poll(async () => {
-			const log = await getRequestLog()
-			return log.some((r) => r.path.includes('scheduler.trigger'))
-		}).toBe(true)
+		await expect
+			.poll(async () => {
+				const log = await getRequestLog()
+				return log.some((r) => r.path.includes('scheduler.trigger'))
+			})
+			.toBe(true)
 	})
 
-	test('a layout-registered action persists across the section tabs (multi-registration lifecycle)', async ({ page }) => {
+	test('a layout-registered action persists across the section tabs (multi-registration lifecycle)', async ({
+		page
+	}) => {
 		await setMocks({
 			'disk.get': { ok: true, result: sampleDisk },
 			'location.get': { ok: true, result: defaultLocation }

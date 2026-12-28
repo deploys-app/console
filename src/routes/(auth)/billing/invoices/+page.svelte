@@ -12,7 +12,7 @@
 	const invoices = $derived(data.invoices)
 	const error = $derived(data.error)
 
-	function period (periodStart: string, periodEnd: string) {
+	function period(periodStart: string, periodEnd: string) {
 		const s = dayjs(periodStart)
 		const e = dayjs(periodEnd).subtract(1, 'day')
 		if (s.isSame(e, 'month')) {
@@ -21,7 +21,7 @@
 		return `${s.format('YYYY-MM-DD')} → ${e.format('YYYY-MM-DD')}`
 	}
 
-	function money (v: number, currency: string) {
+	function money(v: number, currency: string) {
 		return `${v.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })} ${currency}`
 	}
 </script>

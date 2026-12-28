@@ -44,19 +44,19 @@
 		return () => clip?.destroy()
 	})
 
-	function formatSize (bytes: number): string {
+	function formatSize(bytes: number): string {
 		if (bytes < 1024) return `${bytes} B`
 		if (bytes < 1024 ** 2) return `${(bytes / 1024).toFixed(1)} KB`
 		if (bytes < 1024 ** 3) return `${(bytes / 1024 ** 2).toFixed(1)} MB`
 		return `${(bytes / 1024 ** 3).toFixed(2)} GB`
 	}
 
-	function onFileChange () {
+	function onFileChange() {
 		selectedFile = elFile?.files?.[0] ?? null
 		error = ''
 	}
 
-	function onDrop (e: DragEvent) {
+	function onDrop(e: DragEvent) {
 		e.preventDefault()
 		dragOver = false
 		const file = e.dataTransfer?.files?.[0]
@@ -68,23 +68,23 @@
 		error = ''
 	}
 
-	function onDragOver (e: DragEvent) {
+	function onDragOver(e: DragEvent) {
 		e.preventDefault()
 		dragOver = true
 	}
 
-	function onDragLeave () {
+	function onDragLeave() {
 		dragOver = false
 	}
 
-	function clearFile () {
+	function clearFile() {
 		if (!elFile) return
 		elFile.value = ''
 		selectedFile = null
 		error = ''
 	}
 
-	async function upload (e: Event) {
+	async function upload(e: Event) {
 		e.preventDefault()
 		if (uploading || !selectedFile) return
 
@@ -110,6 +110,135 @@
 		}
 	}
 </script>
+
+<div class="page-head">
+	<div>
+		<h4><strong>Dropbox</strong></h4>
+		<p class="page-sub">Upload and share files</p>
+	</div>
+	<a class="button is-variant-secondary is-icon-left" href={`/dropbox/usage?project=${project}`}>
+		<i class="fa-solid fa-chart-line"></i>
+		Usage
+	</a>
+</div>
+
+<div class="panel is-level-300 grid gap-4">
+	<div>
+		<p class="mb-0.5">Upload a file and get a shareable download URL.</p>
+		<small class="text-content/60">
+			Files are scoped to this project. Drag a file into the drop zone or click to browse.
+		</small>
+	</div>
+
+	<form class="grid gap-3 w-full" onsubmit={upload}>
+		<label
+			class={['drop-zone', { 'is-drag-over': dragOver }]}
+			ondragover={onDragOver}
+			ondragleave={onDragLeave}
+			ondrop={onDrop}
+		>
+			<span class="drop-icon">
+				<i class="fa-solid fa-cloud-arrow-up"></i>
+			</span>
+			<div>
+				<strong>Drop a file here</strong> or click to browse
+			</div>
+			<input class="hidden-input" type="file" name="file" bind:this={elFile} onchange={onFileChange} />
+		</label>
+
+		{#if selectedFile}
+			<div class="selected-file">
+				<span class="file-icon">
+					<i class="fa-solid fa-file"></i>
+				</span>
+				<div class="file-meta">
+					<div class="file-name">{selectedFile.name}</div>
+					<div class="file-size">{formatSize(selectedFile.size)}</div>
+				</div>
+				<button class="file-clear" type="button" onclick={clearFile} disabled={uploading} aria-label="Remove file">
+					<i class="fa-solid fa-xmark"></i>
+				</button>
+			</div>
+		{/if}
+
+		{#if error}
+			<div class="error-banner">
+				<i class="fa-solid fa-circle-exclamation"></i>
+				<span>{error}</span>
+			</div>
+		{/if}
+
+		<div class="flex gap-4 justify-between items-end flex-wrap">
+			<div class="field mb-0 w-36">
+				<label class="label" for="dropbox-ttl">Expires after</label>
+				<Select id="dropbox-ttl" bind:value={ttl} options={ttlOptions} disabled={uploading} />
+			</div>
+			<button class={['button', { 'is-loading': uploading }]} type="submit" disabled={!selectedFile || uploading}>
+				<i class="fa-solid fa-upload mr-1"></i>
+				Upload
+			</button>
+		</div>
+	</form>
+
+	<hr />
+	<div>
+		<div class="flex justify-between items-center mb-3">
+			<strong>Files</strong>
+			<small class="text-content/60">expires automatically</small>
+		</div>
+
+		{#if loadError}
+			<div class="error-banner">
+				<i class="fa-solid fa-circle-exclamation"></i>
+				<span>{loadError.message || 'Failed to load files. Please try again.'}</span>
+			</div>
+		{:else if items.length === 0}
+			<small class="text-content/60">No files yet. Upload one above to get a shareable download URL.</small>
+		{:else}
+			<div class="uploads">
+				{#each items as it, i (i)}
+					<div class="upload-item">
+						<span class="upload-icon">
+							<i class="fa-solid fa-file"></i>
+						</span>
+						<div class="upload-info">
+							<div class="upload-name">{it.filename || '(no name)'}</div>
+							<div class="upload-url" title={it.downloadUrl}>{it.downloadUrl}</div>
+							<div class="upload-sub">
+								{formatSize(it.size)} · uploaded {format.datetime(it.createdAt)} · expires {format.datetime(
+									it.expiresAt
+								)}
+							</div>
+						</div>
+						<div class="upload-actions">
+							<button
+								class={['icon-button copy-url', { 'is-copied': justCopied === it.downloadUrl }]}
+								type="button"
+								data-clipboard-text={it.downloadUrl}
+								aria-label="Copy URL"
+							>
+								{#if justCopied === it.downloadUrl}
+									<i class="fa-solid fa-check"></i>
+								{:else}
+									<i class="fa-light fa-copy"></i>
+								{/if}
+							</button>
+							<a
+								class="icon-button"
+								href={it.downloadUrl}
+								target="_blank"
+								rel="noopener noreferrer"
+								aria-label="Open URL"
+							>
+								<i class="fa-solid fa-arrow-up-right-from-square"></i>
+							</a>
+						</div>
+					</div>
+				{/each}
+			</div>
+		{/if}
+	</div>
+</div>
 
 <style>
 	.drop-zone {
@@ -281,135 +410,3 @@
 		border-color: hsl(var(--hsl-positive) / 0.5);
 	}
 </style>
-
-<div class="page-head">
-	<div>
-		<h4><strong>Dropbox</strong></h4>
-		<p class="page-sub">Upload and share files</p>
-	</div>
-	<a class="button is-variant-secondary is-icon-left" href={`/dropbox/usage?project=${project}`}>
-		<i class="fa-solid fa-chart-line"></i>
-		Usage
-	</a>
-</div>
-
-<div class="panel is-level-300 grid gap-4">
-	<div>
-		<p class="mb-0.5">Upload a file and get a shareable download URL.</p>
-		<small class="text-content/60">
-			Files are scoped to this project. Drag a file into the drop zone or click to browse.
-		</small>
-	</div>
-
-	<form class="grid gap-3 w-full" onsubmit={upload}>
-		<label
-			class={['drop-zone', { 'is-drag-over': dragOver }]}
-			ondragover={onDragOver}
-			ondragleave={onDragLeave}
-			ondrop={onDrop}>
-			<span class="drop-icon">
-				<i class="fa-solid fa-cloud-arrow-up"></i>
-			</span>
-			<div>
-				<strong>Drop a file here</strong> or click to browse
-			</div>
-			<input
-				class="hidden-input"
-				type="file"
-				name="file"
-				bind:this={elFile}
-				onchange={onFileChange}>
-		</label>
-
-		{#if selectedFile}
-			<div class="selected-file">
-				<span class="file-icon">
-					<i class="fa-solid fa-file"></i>
-				</span>
-				<div class="file-meta">
-					<div class="file-name">{selectedFile.name}</div>
-					<div class="file-size">{formatSize(selectedFile.size)}</div>
-				</div>
-				<button class="file-clear" type="button" onclick={clearFile} disabled={uploading} aria-label="Remove file">
-					<i class="fa-solid fa-xmark"></i>
-				</button>
-			</div>
-		{/if}
-
-		{#if error}
-			<div class="error-banner">
-				<i class="fa-solid fa-circle-exclamation"></i>
-				<span>{error}</span>
-			</div>
-		{/if}
-
-		<div class="flex gap-4 justify-between items-end flex-wrap">
-			<div class="field mb-0 w-36">
-				<label class="label" for="dropbox-ttl">Expires after</label>
-				<Select id="dropbox-ttl" bind:value={ttl} options={ttlOptions} disabled={uploading} />
-			</div>
-			<button
-				class={['button', { 'is-loading': uploading }]}
-				type="submit"
-				disabled={!selectedFile || uploading}>
-				<i class="fa-solid fa-upload mr-1"></i>
-				Upload
-			</button>
-		</div>
-	</form>
-
-	<hr>
-	<div>
-		<div class="flex justify-between items-center mb-3">
-			<strong>Files</strong>
-			<small class="text-content/60">expires automatically</small>
-		</div>
-
-		{#if loadError}
-			<div class="error-banner">
-				<i class="fa-solid fa-circle-exclamation"></i>
-				<span>{loadError.message || 'Failed to load files. Please try again.'}</span>
-			</div>
-		{:else if items.length === 0}
-			<small class="text-content/60">No files yet. Upload one above to get a shareable download URL.</small>
-		{:else}
-			<div class="uploads">
-				{#each items as it, i (i)}
-					<div class="upload-item">
-						<span class="upload-icon">
-							<i class="fa-solid fa-file"></i>
-						</span>
-						<div class="upload-info">
-							<div class="upload-name">{it.filename || '(no name)'}</div>
-							<div class="upload-url" title={it.downloadUrl}>{it.downloadUrl}</div>
-							<div class="upload-sub">
-								{formatSize(it.size)} · uploaded {format.datetime(it.createdAt)} · expires {format.datetime(it.expiresAt)}
-							</div>
-						</div>
-						<div class="upload-actions">
-							<button
-								class={['icon-button copy-url', { 'is-copied': justCopied === it.downloadUrl }]}
-								type="button"
-								data-clipboard-text={it.downloadUrl}
-								aria-label="Copy URL">
-								{#if justCopied === it.downloadUrl}
-									<i class="fa-solid fa-check"></i>
-								{:else}
-									<i class="fa-light fa-copy"></i>
-								{/if}
-							</button>
-							<a
-								class="icon-button"
-								href={it.downloadUrl}
-								target="_blank"
-								rel="noopener noreferrer"
-								aria-label="Open URL">
-								<i class="fa-solid fa-arrow-up-right-from-square"></i>
-							</a>
-						</div>
-					</div>
-				{/each}
-			</div>
-		{/if}
-	</div>
-</div>

@@ -5,7 +5,7 @@ import { defaultLocation, sampleDomain } from './fixtures/mocks.js'
 const cacheLocation = { ...defaultLocation, id: 'gke', features: { cache: true } }
 
 /** Build a cache zone fixture. */
-function cacheZone (overrides = {}) {
+function cacheZone(overrides = {}) {
 	return {
 		project: 'test-project',
 		location: 'gke',
@@ -20,7 +20,7 @@ function cacheZone (overrides = {}) {
 }
 
 /** Build a cache override fixture. */
-function cacheOverride (overrides = {}) {
+function cacheOverride(overrides = {}) {
 	return {
 		id: 'override-aaaaaa',
 		description: '',
@@ -62,8 +62,10 @@ test.describe('cache list', () => {
 		await expect(main.getByText('Active')).toBeVisible()
 		await expect(main.getByText('Deploying')).toBeVisible()
 		// Manage shortcut points at the per-location manage page.
-		await expect(main.getByRole('link', { name: 'Manage' }).first())
-			.toHaveAttribute('href', /\/cache\/manage\?project=test-project&location=gke/)
+		await expect(main.getByRole('link', { name: 'Manage' }).first()).toHaveAttribute(
+			'href',
+			/\/cache\/manage\?project=test-project&location=gke/
+		)
 	})
 
 	test('shows the empty state when there are no zones', async ({ page }) => {
@@ -95,8 +97,8 @@ test.describe('cache list', () => {
 
 		await page.goto('/cache?project=project-a')
 
-		const calls = async (fn, project) => (await getRequestLog())
-			.filter((r) => r.path === fn && JSON.parse(r.body ?? '{}').project === project).length
+		const calls = async (fn, project) =>
+			(await getRequestLog()).filter((r) => r.path === fn && JSON.parse(r.body ?? '{}').project === project).length
 
 		// Initial load fetches both client-side series for project-a.
 		await expect.poll(() => calls('/cache.resultMetrics', 'project-a')).toBeGreaterThan(0)
@@ -152,10 +154,12 @@ test.describe('cache create', () => {
 		await page.getByRole('button', { name: 'Save' }).click()
 
 		// The page persists the new zone via cache.set with an empty override list.
-		await expect.poll(async () => {
-			const log = await getRequestLog()
-			return log.some((r) => r.path === '/cache.set')
-		}).toBe(true)
+		await expect
+			.poll(async () => {
+				const log = await getRequestLog()
+				return log.some((r) => r.path === '/cache.set')
+			})
+			.toBe(true)
 
 		const setReq = (await getRequestLog()).find((r) => r.path === '/cache.set')
 		const body = JSON.parse(setReq?.body ?? '{}')
@@ -185,8 +189,21 @@ test.describe('cache manage', () => {
 					location: 'gke',
 					description: 'prod edge',
 					overrides: [
-						cacheOverride({ id: 'override-static', description: 'cache assets', action: 'cache', ttl: '1h', policy: 'balanced', priority: 0 }),
-						cacheOverride({ id: 'override-admin', description: 'skip admin', action: 'bypass', filter: "request.path.startsWith('/admin')", priority: 1 })
+						cacheOverride({
+							id: 'override-static',
+							description: 'cache assets',
+							action: 'cache',
+							ttl: '1h',
+							policy: 'balanced',
+							priority: 0
+						}),
+						cacheOverride({
+							id: 'override-admin',
+							description: 'skip admin',
+							action: 'bypass',
+							filter: "request.path.startsWith('/admin')",
+							priority: 1
+						})
 					]
 				})
 			}
@@ -218,10 +235,12 @@ test.describe('cache manage', () => {
 		// Confirm in the dialog.
 		await page.locator('#app-modal-confirm').click()
 
-		await expect.poll(async () => {
-			const log = await getRequestLog()
-			return log.some((r) => r.path === '/cache.delete')
-		}).toBe(true)
+		await expect
+			.poll(async () => {
+				const log = await getRequestLog()
+				return log.some((r) => r.path === '/cache.delete')
+			})
+			.toBe(true)
 
 		const delReq = (await getRequestLog()).find((r) => r.path === '/cache.delete')
 		expect(JSON.parse(delReq?.body ?? '{}').location).toBe('gke')
@@ -253,10 +272,12 @@ test.describe('cache override editor', () => {
 
 		// The whole zone is written via cache.set; the new override carries the
 		// generated CEL filter and a cache action with a ttl.
-		await expect.poll(async () => {
-			const log = await getRequestLog()
-			return log.some((r) => r.path === '/cache.set')
-		}).toBe(true)
+		await expect
+			.poll(async () => {
+				const log = await getRequestLog()
+				return log.some((r) => r.path === '/cache.set')
+			})
+			.toBe(true)
 
 		const setReq = (await getRequestLog()).find((r) => r.path === '/cache.set')
 		const body = JSON.parse(setReq?.body ?? '{}')
@@ -273,7 +294,14 @@ test.describe('cache override editor', () => {
 				ok: true,
 				result: cacheZone({
 					location: 'gke',
-					overrides: [cacheOverride({ id: 'override-bp', action: 'bypass', filter: "request.path.startsWith('/admin')", priority: 0 })]
+					overrides: [
+						cacheOverride({
+							id: 'override-bp',
+							action: 'bypass',
+							filter: "request.path.startsWith('/admin')",
+							priority: 0
+						})
+					]
 				})
 			}
 		})
@@ -284,10 +312,12 @@ test.describe('cache override editor', () => {
 		await expect(save).toBeEnabled()
 		await save.click()
 
-		await expect.poll(async () => {
-			const log = await getRequestLog()
-			return log.some((r) => r.path === '/cache.set')
-		}).toBe(true)
+		await expect
+			.poll(async () => {
+				const log = await getRequestLog()
+				return log.some((r) => r.path === '/cache.set')
+			})
+			.toBe(true)
 
 		const setReq = (await getRequestLog()).find((r) => r.path === '/cache.set')
 		const body = JSON.parse(setReq?.body ?? '{}')
@@ -324,10 +354,12 @@ test.describe('cache purge', () => {
 		await expect(modal.getByRole('heading', { name: 'Purge cache' })).toBeVisible()
 		await modal.getByRole('button', { name: 'Purge', exact: true }).click()
 
-		await expect.poll(async () => {
-			const log = await getRequestLog()
-			return log.some((r) => r.path === '/domain.purgeCache')
-		}).toBe(true)
+		await expect
+			.poll(async () => {
+				const log = await getRequestLog()
+				return log.some((r) => r.path === '/domain.purgeCache')
+			})
+			.toBe(true)
 
 		const req = (await getRequestLog()).find((r) => r.path === '/domain.purgeCache')
 		const body = JSON.parse(req?.body ?? '{}')
@@ -352,10 +384,12 @@ test.describe('cache purge', () => {
 		await modal.locator('#purge-path').fill('/static/')
 		await modal.getByRole('button', { name: 'Purge', exact: true }).click()
 
-		await expect.poll(async () => {
-			const log = await getRequestLog()
-			return log.some((r) => r.path === '/domain.purgeCache')
-		}).toBe(true)
+		await expect
+			.poll(async () => {
+				const log = await getRequestLog()
+				return log.some((r) => r.path === '/domain.purgeCache')
+			})
+			.toBe(true)
 
 		const req = (await getRequestLog()).find((r) => r.path === '/domain.purgeCache')
 		const body = JSON.parse(req?.body ?? '{}')

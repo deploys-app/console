@@ -51,7 +51,7 @@
 	const testRules = $derived(toApiRules(rules))
 	const testLimits = $derived(toApiLimits(limits))
 
-	async function reloadZone () {
+	async function reloadZone() {
 		const resp = await api.invoke<Api.WafZone>('waf.get', { project, location }, fetch)
 		if (!resp.ok) {
 			if (resp.error?.notFound) {
@@ -71,14 +71,18 @@
 	// Persist the whole zone (priority follows row order). waf.set replaces the
 	// entire zone, so rules and limits must always travel together. On error,
 	// surface it and reload from the server so the UI matches reality.
-	async function persistZone (nextRules: RuleForm[], nextLimits: LimitForm[] = limits) {
-		const resp = await api.invoke('waf.set', {
-			project,
-			location,
-			description,
-			rules: toApiRules(nextRules),
-			limits: toApiLimits(nextLimits)
-		}, fetch)
+	async function persistZone(nextRules: RuleForm[], nextLimits: LimitForm[] = limits) {
+		const resp = await api.invoke(
+			'waf.set',
+			{
+				project,
+				location,
+				description,
+				rules: toApiRules(nextRules),
+				limits: toApiLimits(nextLimits)
+			},
+			fetch
+		)
 		if (!resp.ok) {
 			modal.error({ error: resp.error })
 			await reloadZone()
@@ -87,7 +91,7 @@
 		return true
 	}
 
-	async function moveRule (i: number, dir: -1 | 1) {
+	async function moveRule(i: number, dir: -1 | 1) {
 		const j = i + dir
 		if (j < 0 || j >= rules.length) return
 		const next = [...rules]
@@ -96,7 +100,7 @@
 		await persistZone(next)
 	}
 
-	function removeRule (i: number) {
+	function removeRule(i: number) {
 		const rule = rules[i]
 		if (!rule) return
 		modal.confirm({
@@ -110,15 +114,15 @@
 		})
 	}
 
-	function editRule (rule: RuleForm) {
+	function editRule(rule: RuleForm) {
 		goto(`/waf/edit?project=${project}&location=${encodeURIComponent(location)}&rule=${encodeURIComponent(rule.id)}`)
 	}
 
-	function addRule () {
+	function addRule() {
 		goto(`/waf/edit?project=${project}&location=${encodeURIComponent(location)}`)
 	}
 
-	function removeLimit (i: number) {
+	function removeLimit(i: number) {
 		const limit = limits[i]
 		if (!limit) return
 		modal.confirm({
@@ -132,15 +136,15 @@
 		})
 	}
 
-	function editLimit (limit: LimitForm) {
+	function editLimit(limit: LimitForm) {
 		goto(`/waf/limit?project=${project}&location=${encodeURIComponent(location)}&limit=${encodeURIComponent(limit.id)}`)
 	}
 
-	function addLimit () {
+	function addLimit() {
 		goto(`/waf/limit?project=${project}&location=${encodeURIComponent(location)}`)
 	}
 
-	async function saveDescription () {
+	async function saveDescription() {
 		if (savingDescription) return
 		savingDescription = true
 		try {
@@ -150,7 +154,7 @@
 		}
 	}
 
-	function deleteZone () {
+	function deleteZone() {
 		modal.confirm({
 			title: `Disable the firewall in ${location}? All rules and rate limits will be removed.`,
 			yes: 'Disable',
@@ -171,14 +175,16 @@
 		<a href={`/waf?project=${project}`} class="link"><h6>Firewall</h6></a>
 	</div>
 	<div class="breadcrumb-item">
-		<a href={`/waf/metrics?project=${project}&location=${encodeURIComponent(location)}`} class="link"><h6 class="font-mono">{location}</h6></a>
+		<a href={`/waf/metrics?project=${project}&location=${encodeURIComponent(location)}`} class="link"
+			><h6 class="font-mono">{location}</h6></a
+		>
 	</div>
 	<div class="breadcrumb-item">
 		<h6>Manage</h6>
 	</div>
 </div>
 
-<br>
+<br />
 
 <div class="page-head">
 	<div>
@@ -188,13 +194,18 @@
 		</p>
 	</div>
 	<div class="flex gap-3">
-		<GuardedButton permission={['waf.set', 'waf.list']} class="button is-variant-secondary is-icon-left"
-			onclick={() => copyModal?.open(location)}>
+		<GuardedButton
+			permission={['waf.set', 'waf.list']}
+			class="button is-variant-secondary is-icon-left"
+			onclick={() => copyModal?.open(location)}
+		>
 			<i class="fa-solid fa-copy"></i>
 			Copy to location
 		</GuardedButton>
-		<a class="button is-variant-secondary is-icon-left"
-			href={`/waf/metrics?project=${project}&location=${encodeURIComponent(location)}`}>
+		<a
+			class="button is-variant-secondary is-icon-left"
+			href={`/waf/metrics?project=${project}&location=${encodeURIComponent(location)}`}
+		>
 			<i class="fa-solid fa-chart-simple"></i>
 			View metrics
 		</a>
@@ -206,33 +217,36 @@
 		<div class="field">
 			<label for="input-location">Location</label>
 			<div class="input">
-				<input id="input-location" class="font-mono" value={location} readonly>
+				<input id="input-location" class="font-mono" value={location} readonly />
 			</div>
 		</div>
 
 		<div class="field">
 			<label for="input-description">Description</label>
 			<div class="input">
-				<input id="input-description" bind:value={description} placeholder="Optional description">
+				<input id="input-description" bind:value={description} placeholder="Optional description" />
 			</div>
 			<div class="flex justify-self-start mt-2">
-				<GuardedButton permission="waf.set" class="button is-variant-secondary is-size-small"
-					loading={savingDescription} onclick={saveDescription}>
+				<GuardedButton
+					permission="waf.set"
+					class="button is-variant-secondary is-size-small"
+					loading={savingDescription}
+					onclick={saveDescription}
+				>
 					Save
 				</GuardedButton>
 			</div>
 		</div>
 
-		<br>
-		<hr>
-		<br>
+		<br />
+		<hr />
+		<br />
 
 		<div class="flex items-center justify-between">
 			<div>
 				<h6><strong>Rules</strong></h6>
 				<p class="text-content/50 text-sm mt-1">
-					Rules run top to bottom. Use <strong>Edit</strong> to change a rule’s
-					condition, action, and response.
+					Rules run top to bottom. Use <strong>Edit</strong> to change a rule’s condition, action, and response.
 				</p>
 			</div>
 		</div>
@@ -260,8 +274,7 @@
 									<span class="text-content/40">—</span>
 								{/if}
 								{#each wafListRefs(rule.expression) as ref (ref)}
-									<a class="list-chip" href={`/waf/lists?project=${project}`}
-										title={`References the IP list "${ref}"`}>
+									<a class="list-chip" href={`/waf/lists?project=${project}`} title={`References the IP list "${ref}"`}>
 										<i class="fa-solid fa-list"></i>{ref}
 									</a>
 								{/each}
@@ -273,20 +286,38 @@
 							</td>
 							<td>
 								<div class="flex gap-1 justify-end">
-									<GuardedButton permission="waf.set" class="icon-button" aria-label="Edit rule"
-										onclick={() => editRule(rule)}>
+									<GuardedButton
+										permission="waf.set"
+										class="icon-button"
+										aria-label="Edit rule"
+										onclick={() => editRule(rule)}
+									>
 										<i class="fa-solid fa-pencil"></i>
 									</GuardedButton>
-									<GuardedButton permission="waf.set" class="icon-button" aria-label="Move rule up"
-										disabled={i === 0} onclick={() => moveRule(i, -1)}>
+									<GuardedButton
+										permission="waf.set"
+										class="icon-button"
+										aria-label="Move rule up"
+										disabled={i === 0}
+										onclick={() => moveRule(i, -1)}
+									>
 										<i class="fa-solid fa-chevron-up"></i>
 									</GuardedButton>
-									<GuardedButton permission="waf.set" class="icon-button" aria-label="Move rule down"
-										disabled={i === rules.length - 1} onclick={() => moveRule(i, 1)}>
+									<GuardedButton
+										permission="waf.set"
+										class="icon-button"
+										aria-label="Move rule down"
+										disabled={i === rules.length - 1}
+										onclick={() => moveRule(i, 1)}
+									>
 										<i class="fa-solid fa-chevron-down"></i>
 									</GuardedButton>
-									<GuardedButton permission="waf.set" class="icon-button" aria-label="Remove rule"
-										onclick={() => removeRule(i)}>
+									<GuardedButton
+										permission="waf.set"
+										class="icon-button"
+										aria-label="Remove rule"
+										onclick={() => removeRule(i)}
+									>
 										<i class="fa-solid fa-trash-alt"></i>
 									</GuardedButton>
 								</div>
@@ -304,8 +335,7 @@
 				<tfoot>
 					<tr>
 						<td colspan="4">
-							<GuardedButton permission="waf.set" class="button is-variant-secondary flex m-auto"
-								onclick={addRule}>
+							<GuardedButton permission="waf.set" class="button is-variant-secondary flex m-auto" onclick={addRule}>
 								<i class="fa-solid fa-plus mr-3"></i>
 								<span>Add Rule</span>
 							</GuardedButton>
@@ -315,16 +345,15 @@
 			</table>
 		</div>
 
-		<br>
-		<hr>
-		<br>
+		<br />
+		<hr />
+		<br />
 
 		<div class="flex items-center justify-between">
 			<div>
 				<h6><strong>Rate limits</strong></h6>
 				<p class="text-content/50 text-sm mt-1">
-					Limit how often clients can hit your routes. Shadow mode counts
-					matches without rejecting.
+					Limit how often clients can hit your routes. Shadow mode counts matches without rejecting.
 				</p>
 			</div>
 		</div>
@@ -358,8 +387,11 @@
 										<i class="fa-solid fa-filter mr-1"></i>{limit.filter}
 									</div>
 									{#each wafListRefs(limit.filter) as ref (ref)}
-										<a class="list-chip" href={`/waf/lists?project=${project}`}
-											title={`References the IP list "${ref}"`}>
+										<a
+											class="list-chip"
+											href={`/waf/lists?project=${project}`}
+											title={`References the IP list "${ref}"`}
+										>
 											<i class="fa-solid fa-list"></i>{ref}
 										</a>
 									{/each}
@@ -372,12 +404,20 @@
 							</td>
 							<td>
 								<div class="flex gap-1 justify-end">
-									<GuardedButton permission="waf.set" class="icon-button" aria-label="Edit rate limit"
-										onclick={() => editLimit(limit)}>
+									<GuardedButton
+										permission="waf.set"
+										class="icon-button"
+										aria-label="Edit rate limit"
+										onclick={() => editLimit(limit)}
+									>
 										<i class="fa-solid fa-pencil"></i>
 									</GuardedButton>
-									<GuardedButton permission="waf.set" class="icon-button" aria-label="Remove rate limit"
-										onclick={() => removeLimit(i)}>
+									<GuardedButton
+										permission="waf.set"
+										class="icon-button"
+										aria-label="Remove rate limit"
+										onclick={() => removeLimit(i)}
+									>
 										<i class="fa-solid fa-trash-alt"></i>
 									</GuardedButton>
 								</div>
@@ -395,8 +435,7 @@
 				<tfoot>
 					<tr>
 						<td colspan="5">
-							<GuardedButton permission="waf.set" class="button is-variant-secondary flex m-auto"
-								onclick={addLimit}>
+							<GuardedButton permission="waf.set" class="button is-variant-secondary flex m-auto" onclick={addLimit}>
 								<i class="fa-solid fa-plus mr-3"></i>
 								<span>Add Limit</span>
 							</GuardedButton>
@@ -406,14 +445,18 @@
 			</table>
 		</div>
 
-		<br>
-		<hr>
-		<br>
+		<br />
+		<hr />
+		<br />
 
 		<WafTestPanel {project} {location} rules={testRules} limits={testLimits} />
 
-		<DangerZone description="Disable the firewall in this location and permanently remove all of its rules and rate limits.">
-			<GuardedButton permission="waf.delete" class="button is-variant-negative" onclick={deleteZone}>Disable firewall</GuardedButton>
+		<DangerZone
+			description="Disable the firewall in this location and permanently remove all of its rules and rate limits."
+		>
+			<GuardedButton permission="waf.delete" class="button is-variant-negative" onclick={deleteZone}
+				>Disable firewall</GuardedButton
+			>
 		</DangerZone>
 	</div>
 </div>

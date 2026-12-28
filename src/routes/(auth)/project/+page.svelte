@@ -13,10 +13,13 @@
 
 	// Press "/" anywhere on the page (unless typing in a field) to open the
 	// project search modal.
-	function onKeydown (e: KeyboardEvent) {
+	function onKeydown(e: KeyboardEvent) {
 		if (e.key !== '/' || e.metaKey || e.ctrlKey || e.altKey) return
 		const el = e.target
-		if (el instanceof HTMLElement && (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA' || el.tagName === 'SELECT' || el.isContentEditable)) {
+		if (
+			el instanceof HTMLElement &&
+			(el.tagName === 'INPUT' || el.tagName === 'TEXTAREA' || el.tagName === 'SELECT' || el.isContentEditable)
+		) {
 			return
 		}
 		e.preventDefault()
@@ -28,7 +31,7 @@
 		return () => window.removeEventListener('keydown', onKeydown)
 	})
 
-	async function deleteItem (project: string): Promise<void> {
+	async function deleteItem(project: string): Promise<void> {
 		// Type-to-confirm: the Delete button stays disabled until the typed name
 		// matches, so a confirmed result is always exactly `project`.
 		const result = await modal.prompt({
@@ -131,7 +134,10 @@
 		border: 1px solid hsl(var(--hsl-line));
 		border-radius: var(--radius-lg);
 		box-shadow: var(--raised-z1);
-		transition: border-color var(--timing-faster) ease, box-shadow var(--timing-faster) ease, transform var(--timing-faster) ease;
+		transition:
+			border-color var(--timing-faster) ease,
+			box-shadow var(--timing-faster) ease,
+			transform var(--timing-faster) ease;
 	}
 
 	.project-card:hover {
@@ -185,7 +191,9 @@
 
 	.project-go {
 		color: hsl(var(--hsl-content) / 0.3);
-		transition: color var(--timing-faster) ease, transform var(--timing-faster) ease;
+		transition:
+			color var(--timing-faster) ease,
+			transform var(--timing-faster) ease;
 	}
 
 	.project-card:hover .project-go {
@@ -244,7 +252,9 @@
 		border: 1px solid hsl(var(--hsl-line));
 		border-radius: var(--radius-md);
 		cursor: pointer;
-		transition: border-color var(--timing-faster) ease, color var(--timing-faster) ease;
+		transition:
+			border-color var(--timing-faster) ease,
+			color var(--timing-faster) ease;
 	}
 
 	.project-search:hover {

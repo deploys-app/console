@@ -3,7 +3,14 @@
 	import { tick } from 'svelte'
 	import { page } from '$app/state'
 	import { goto } from '$app/navigation'
-	import { navEntries, projectEntries, switchProjectEntry, fetchResourceEntries, filterEntries, pageActionEntries } from '#lib/search/index.ts'
+	import {
+		navEntries,
+		projectEntries,
+		switchProjectEntry,
+		fetchResourceEntries,
+		filterEntries,
+		pageActionEntries
+	} from '#lib/search/index.ts'
 
 	interface Props {
 		projects?: Api.Project[]
@@ -31,9 +38,7 @@
 	// rank first), then the "Switch project" command (so typing "project"
 	// highlights it), then the nav sections and the lazily-fetched resources.
 	const pageActs = $derived(pageActionEntries())
-	const allEntries = $derived(project
-		? [...pageActs, switchProjectEntry(), ...navEntries(project), ...resources]
-		: [])
+	const allEntries = $derived(project ? [...pageActs, switchProjectEntry(), ...navEntries(project), ...resources] : [])
 
 	// Empty query → page actions + the switch-project command + nav sections
 	// (showing every resource would be a wall of rows); typing surfaces resources
@@ -45,14 +50,14 @@
 	})
 	const filtered = $derived(filterEntries(base, search))
 
-	const placeholder = $derived(mode === 'project'
-		? 'Switch to project…'
-		: 'Search projects, deployments, domains, routes…')
+	const placeholder = $derived(
+		mode === 'project' ? 'Switch to project…' : 'Search projects, deployments, domains, routes…'
+	)
 
 	// Group consecutive entries by section for display while keeping the flat
 	// index that drives keyboard highlighting.
 	const grouped = $derived.by(() => {
-		const out: { group: string, items: { entry: SearchEntry, index: number }[] }[] = []
+		const out: { group: string; items: { entry: SearchEntry; index: number }[] }[] = []
 		filtered.forEach((entry, index) => {
 			let g = out.at(-1)
 			if (!g || g.group !== entry.group) {
@@ -69,7 +74,7 @@
 		rowEls[highlighted]?.scrollIntoView({ block: 'nearest' })
 	})
 
-	export async function open () {
+	export async function open() {
 		search = ''
 		highlighted = 0
 		mode = 'default'
@@ -89,13 +94,13 @@
 		}
 	}
 
-	function close () {
+	function close() {
 		isActive = false
 		// Release focus so the page-level "/" shortcut can reopen the palette.
 		elSearch?.blur()
 	}
 
-	function navigate (entry: SearchEntry) {
+	function navigate(entry: SearchEntry) {
 		// Action entries open a sub-mode in place instead of navigating away.
 		if (entry.action === 'switch-project') {
 			enterProjectMode()
@@ -115,7 +120,7 @@
 
 	// Enter the project sub-mode: clear the query so the next keystrokes filter
 	// projects, and keep focus in the search box.
-	async function enterProjectMode () {
+	async function enterProjectMode() {
 		mode = 'project'
 		search = ''
 		highlighted = 0
@@ -123,7 +128,7 @@
 		elSearch?.focus()
 	}
 
-	function exitProjectMode () {
+	function exitProjectMode() {
 		mode = 'default'
 		search = ''
 		highlighted = 0
@@ -133,14 +138,14 @@
 	 * Close only when the backdrop itself is clicked, not when a click inside the
 	 * panel bubbles up.
 	 */
-	function onBackdrop (e: MouseEvent) {
+	function onBackdrop(e: MouseEvent) {
 		if (e.target === e.currentTarget) close()
 	}
 
 	/**
 	 * Arrow Up/Down move the highlighted row; Enter opens it; Escape closes.
 	 */
-	function onSearchKeydown (e: KeyboardEvent) {
+	function onSearchKeydown(e: KeyboardEvent) {
 		if (e.key === 'Escape') {
 			// In the project sub-mode, Escape steps back to the main palette
 			// rather than closing outright.
@@ -190,11 +195,11 @@
 				bind:this={elSearch}
 				bind:value={search}
 				onkeydown={onSearchKeydown}
-				oninput={() => highlighted = 0}
+				oninput={() => (highlighted = 0)}
 				type="text"
 				{placeholder}
 				autocomplete="off"
-			>
+			/>
 		</div>
 
 		<div class="results mt-4">
@@ -210,11 +215,12 @@
 						<div
 							bind:this={rowEls[index]}
 							class={['result', { 'is-highlighted': index === highlighted }]}
-							onmouseenter={() => highlighted = index}
+							onmouseenter={() => (highlighted = index)}
 							onclick={() => navigate(entry)}
 							onkeypress={() => navigate(entry)}
 							tabindex="0"
-							role="link">
+							role="link"
+						>
 							<span class="result-icon"><i class="fa-solid {entry.icon}"></i></span>
 							<span class="result-label">{entry.label}</span>
 							{#if entry.sublabel}

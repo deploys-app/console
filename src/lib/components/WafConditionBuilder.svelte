@@ -28,20 +28,23 @@
 		listNames = []
 		if (!p || listsDenied) return
 		let stale = false
-		api.invoke<Api.WafListListResult>('wafList.list', { project: p }, fetch).then((res) => {
-			if (stale) return
-			listNames = (res.result?.items ?? []).map((it) => it.name)
-		}).catch(() => {
-			// network-level failure — best-effort picker stays empty (a name an
-			// existing rule already references remains selectable via listOptions).
-		})
+		api
+			.invoke<Api.WafListListResult>('wafList.list', { project: p }, fetch)
+			.then((res) => {
+				if (stale) return
+				listNames = (res.result?.items ?? []).map((it) => it.name)
+			})
+			.catch(() => {
+				// network-level failure — best-effort picker stays empty (a name an
+				// existing rule already references remains selectable via listOptions).
+			})
 		return () => {
 			stale = true
 		}
 	})
 
 	/** A fresh blank condition row. */
-	function blankCondition (): ExpressionSpec {
+	function blankCondition(): ExpressionSpec {
 		return { field: 'path', operator: 'equals', value: '' }
 	}
 
@@ -79,16 +82,16 @@
 		combinator = parsed.combinator
 	})
 
-	function addCondition () {
+	function addCondition() {
 		conditions = [...conditions, blankCondition()]
 	}
 
-	function removeCondition (i: number) {
+	function removeCondition(i: number) {
 		conditions = conditions.filter((_, idx) => idx !== i)
 	}
 
 	// Reset to an empty expression (wired to the page's Clear control).
-	export function clearExpression () {
+	export function clearExpression() {
 		conditions = []
 		combinator = 'and'
 	}
@@ -118,14 +121,22 @@
 		<div class="flex items-center gap-3">
 			<span class="text-content/70 text-sm">Match when</span>
 			<div class="tabs is-variant-underline" role="tablist" aria-label="Combine conditions">
-				<button type="button" class={['tab-button', { 'is-active': combinator === 'and' }]}
-					role="tab" aria-selected={combinator === 'and'}
-					onclick={() => (combinator = 'and')}>
+				<button
+					type="button"
+					class={['tab-button', { 'is-active': combinator === 'and' }]}
+					role="tab"
+					aria-selected={combinator === 'and'}
+					onclick={() => (combinator = 'and')}
+				>
 					<span>ALL (AND)</span>
 				</button>
-				<button type="button" class={['tab-button', { 'is-active': combinator === 'or' }]}
-					role="tab" aria-selected={combinator === 'or'}
-					onclick={() => (combinator = 'or')}>
+				<button
+					type="button"
+					class={['tab-button', { 'is-active': combinator === 'or' }]}
+					role="tab"
+					aria-selected={combinator === 'or'}
+					onclick={() => (combinator = 'or')}
+				>
 					<span>ANY (OR)</span>
 				</button>
 			</div>
@@ -144,8 +155,13 @@
 							{combinator === 'or' ? 'OR' : 'AND'}
 						</div>
 					{/if}
-					<WafConditionRow bind:condition={conditions[i]} onremove={() => removeCondition(i)}
-						{project} {listNames} {listsDenied} />
+					<WafConditionRow
+						bind:condition={conditions[i]}
+						onremove={() => removeCondition(i)}
+						{project}
+						{listNames}
+						{listsDenied}
+					/>
 				</div>
 			{/each}
 		</div>

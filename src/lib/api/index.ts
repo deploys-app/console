@@ -14,7 +14,12 @@ interface InvokeOptions {
 	silent?: boolean
 }
 
-async function invoke<T> (fn: string, args: unknown, fetch: typeof globalThis.fetch, opts?: InvokeOptions): Promise<Api.Response<T>> {
+async function invoke<T>(
+	fn: string,
+	args: unknown,
+	fetch: typeof globalThis.fetch,
+	opts?: InvokeOptions
+): Promise<Api.Response<T>> {
 	const resp = await fetch(`${endpoint}/${fn}`, {
 		method: 'POST',
 		body: JSON.stringify(args || {}),
@@ -40,53 +45,53 @@ async function invoke<T> (fn: string, args: unknown, fetch: typeof globalThis.fe
 	if (!body.ok) {
 		const msg = body.error?.message || ''
 		switch (msg) {
-		case 'api: unauthorized':
-			body.error.unauth = true
-			if (!opts?.silent) {
-				onUnauth?.()
-			}
-			break
-		case 'api: forbidden':
-			body.error.forbidden = true
-			break
-		case 'iam: forbidden':
-			body.error.forbidden = true
-			break
-		case 'api: validate error':
-			body.error.validate = body.error.items
-			break
-		default:
-			if (msg.startsWith('api: domain in used')) {
-				// "api: domain in used by route(s): a/, b/api (+3 more)" — surface
-				// the blocking routes so the UI can tell the user what to delete.
-				body.error.domainInUsed = true
-				const m = msg.match(/by route\(s\): (.+)$/)
-				if (m) {
-					const more = m[1].match(/\(\+(\d+) more\)\s*$/)
-					body.error.routesMore = more ? Number(more[1]) : 0
-					body.error.routes = m[1]
-						.replace(/\s*\(\+\d+ more\)\s*$/, '')
-						.split(', ')
-						.map((s: string) => s.trim())
-						.filter(Boolean)
-				} else {
-					body.error.routes = []
-					body.error.routesMore = 0
+			case 'api: unauthorized':
+				body.error.unauth = true
+				if (!opts?.silent) {
+					onUnauth?.()
 				}
-			} else if (msg.includes('api: ') && msg.includes('not found')) {
-				body.error.notFound = true
-			}
-			break
+				break
+			case 'api: forbidden':
+				body.error.forbidden = true
+				break
+			case 'iam: forbidden':
+				body.error.forbidden = true
+				break
+			case 'api: validate error':
+				body.error.validate = body.error.items
+				break
+			default:
+				if (msg.startsWith('api: domain in used')) {
+					// "api: domain in used by route(s): a/, b/api (+3 more)" — surface
+					// the blocking routes so the UI can tell the user what to delete.
+					body.error.domainInUsed = true
+					const m = msg.match(/by route\(s\): (.+)$/)
+					if (m) {
+						const more = m[1].match(/\(\+(\d+) more\)\s*$/)
+						body.error.routesMore = more ? Number(more[1]) : 0
+						body.error.routes = m[1]
+							.replace(/\s*\(\+\d+ more\)\s*$/, '')
+							.split(', ')
+							.map((s: string) => s.trim())
+							.filter(Boolean)
+					} else {
+						body.error.routes = []
+						body.error.routesMore = 0
+					}
+				} else if (msg.includes('api: ') && msg.includes('not found')) {
+					body.error.notFound = true
+				}
+				break
 		}
 	}
 	return body
 }
 
-function setOnUnauth (callback: () => void): void {
+function setOnUnauth(callback: () => void): void {
 	onUnauth = callback
 }
 
-function wrapInvalidate (fn: string): Promise<void> {
+function wrapInvalidate(fn: string): Promise<void> {
 	return invalidate(`${endpoint}/${fn}`)
 }
 
@@ -95,7 +100,7 @@ function wrapInvalidate (fn: string): Promise<void> {
  * must be called in onMount
  * callback can return a number to override the interval for only the next call
  */
-function intervalInvalidate (callback: () => Promise<number | void>, interval: number): () => void {
+function intervalInvalidate(callback: () => Promise<number | void>, interval: number): () => void {
 	let p: ReturnType<typeof setTimeout>
 
 	const f = async () => {

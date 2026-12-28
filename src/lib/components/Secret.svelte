@@ -1,5 +1,4 @@
 <script lang="ts">
-
 	interface Props {
 		value: string
 		show?: boolean
@@ -9,7 +8,7 @@
 
 	let isHidden = $derived(!show)
 
-	function toggle () {
+	function toggle() {
 		isHidden = !isHidden
 	}
 </script>
@@ -36,6 +35,6 @@
 
 	div {
 		margin-right: 8px;
-		cursor:       pointer;
+		cursor: pointer;
 	}
 </style>

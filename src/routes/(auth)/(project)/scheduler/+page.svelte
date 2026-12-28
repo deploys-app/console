@@ -15,7 +15,7 @@
 
 	// Map a job's denormalized last result to a StatusIcon status. A paused job
 	// shows a neutral marker; a never-run job shows nothing yet.
-	function statusOf (job: Api.SchedulerJob): string {
+	function statusOf(job: Api.SchedulerJob): string {
 		if (job.lastResult === 'success') return 'success'
 		if (job.lastResult === 'failed') return 'error'
 		return ''
@@ -32,7 +32,8 @@
 	createLabel="Create job"
 	columns={['Name', 'Schedule', 'Method', 'Last run', 'Status']}
 	actions
-	key={(it) => it.name}>
+	key={(it) => it.name}
+>
 	{#snippet row(it)}
 		<td>
 			<a class="link cell-name" href="/scheduler/detail?project={project}&name={it.name}">
@@ -64,7 +65,8 @@
 				<a
 					href={can('scheduler.update') ? `/scheduler/create?project=${project}&name=${it.name}` : null}
 					aria-label="Edit"
-					aria-disabled={can('scheduler.update') ? null : 'true'}>
+					aria-disabled={can('scheduler.update') ? null : 'true'}
+				>
 					<div class="icon-button">
 						<i class="fa-solid fa-pen"></i>
 					</div>

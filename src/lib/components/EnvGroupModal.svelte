@@ -6,12 +6,12 @@
 
 	const entries = $derived(Object.entries(group?.env ?? {}))
 
-	export function open (g: Api.EnvGroup): void {
+	export function open(g: Api.EnvGroup): void {
 		group = g
 		isActive = true
 	}
 
-	function close () {
+	function close() {
 		isActive = false
 	}
 </script>

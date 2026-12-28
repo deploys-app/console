@@ -23,7 +23,8 @@
 	createHref="/disk/create?project={project}"
 	columns={['Disk name', 'Size', 'Location', 'Created at']}
 	actions
-	key={(it) => `${it.name}-${it.location}`}>
+	key={(it) => `${it.name}-${it.location}`}
+>
 	{#snippet row(it)}
 		<td>
 			<StatusIcon status={it.status} />
@@ -42,9 +43,12 @@
 			<span class="inline-flex" title={can('disk.update') ? null : denyTooltip('disk.update')}>
 				<a
 					class="edit-link"
-					href={can('disk.update') ? `/disk/create?project=${project}&location=${it.location}&name=${it.name}` : undefined}
+					href={can('disk.update')
+						? `/disk/create?project=${project}&location=${it.location}&name=${it.name}`
+						: undefined}
 					aria-label="Edit"
-					aria-disabled={can('disk.update') ? undefined : 'true'}>
+					aria-disabled={can('disk.update') ? undefined : 'true'}
+				>
 					<div class="icon-button">
 						<i class="fa-solid fa-pen"></i>
 					</div>

@@ -122,10 +122,12 @@ test.describe('alert — create', () => {
 
 		await main.getByRole('button', { name: 'Create', exact: true }).click()
 
-		await expect.poll(async () => {
-			const log = await getRequestLog()
-			return log.some((r) => r.path === '/alert.create')
-		}).toBeTruthy()
+		await expect
+			.poll(async () => {
+				const log = await getRequestLog()
+				return log.some((r) => r.path === '/alert.create')
+			})
+			.toBeTruthy()
 
 		const req = (await getRequestLog()).find((r) => r.path === '/alert.create')
 		if (!req) throw new Error('expected an alert.create request')
@@ -214,10 +216,12 @@ test.describe('alert — create', () => {
 		await main.locator('#input-for-minutes').fill('5')
 		await main.getByRole('button', { name: 'Create', exact: true }).click()
 
-		await expect.poll(async () => {
-			const log = await getRequestLog()
-			return log.some((r) => r.path === '/alert.create')
-		}).toBeTruthy()
+		await expect
+			.poll(async () => {
+				const log = await getRequestLog()
+				return log.some((r) => r.path === '/alert.create')
+			})
+			.toBeTruthy()
 
 		const req = (await getRequestLog()).find((r) => r.path === '/alert.create')
 		if (!req) throw new Error('expected an alert.create request')
@@ -266,10 +270,12 @@ test.describe('alert — edit', () => {
 		await main.locator('#input-threshold').fill('95')
 		await main.getByRole('button', { name: 'Save', exact: true }).click()
 
-		await expect.poll(async () => {
-			const log = await getRequestLog()
-			return log.some((r) => r.path === '/alert.update')
-		}).toBeTruthy()
+		await expect
+			.poll(async () => {
+				const log = await getRequestLog()
+				return log.some((r) => r.path === '/alert.update')
+			})
+			.toBeTruthy()
 
 		const req = (await getRequestLog()).find((r) => r.path === '/alert.update')
 		if (!req) throw new Error('expected an alert.update request')
@@ -304,10 +310,7 @@ test.describe('alert — detail', () => {
 			'alert.events': {
 				ok: true,
 				result: {
-					items: [
-						sampleAlertEvent,
-						{ at: sampleAlertEvent.at, transition: 'resolve', value: 61 }
-					]
+					items: [sampleAlertEvent, { at: sampleAlertEvent.at, transition: 'resolve', value: 61 }]
 				}
 			}
 		})
@@ -318,7 +321,8 @@ test.describe('alert — detail', () => {
 		await expect(main.getByRole('heading', { name: 'web-cpu-high', level: 4 })).toBeVisible()
 		await expect(main.locator('#d-condition')).toHaveValue('cpu >= 90% for 10m')
 		await expect(main.getByRole('link', { name: 'gke / web' })).toHaveAttribute(
-			'href', '/deployment/metrics?project=test-project&location=gke&name=web'
+			'href',
+			'/deployment/metrics?project=test-project&location=gke&name=web'
 		)
 		await expect(main.getByText('Trigger')).toBeVisible()
 		await expect(main.getByText('Resolve')).toBeVisible()
@@ -335,10 +339,12 @@ test.describe('alert — detail', () => {
 		await page.getByRole('button', { name: 'Delete' }).click()
 		await page.locator('#app-modal-confirm').click()
 
-		await expect.poll(async () => {
-			const log = await getRequestLog()
-			return log.some((r) => r.path === '/alert.delete')
-		}).toBeTruthy()
+		await expect
+			.poll(async () => {
+				const log = await getRequestLog()
+				return log.some((r) => r.path === '/alert.delete')
+			})
+			.toBeTruthy()
 
 		const req = (await getRequestLog()).find((r) => r.path === '/alert.delete')
 		if (!req) throw new Error('expected an alert.delete request')

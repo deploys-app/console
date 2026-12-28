@@ -14,29 +14,28 @@
 
 	const project = $derived(data.project)
 
-	const form = $state(untrack(() => ({
-		role: role?.role ?? '',
-		name: role?.name ?? '',
-		permissions: role?.permissions ?? []
-	})))
+	const form = $state(
+		untrack(() => ({
+			role: role?.role ?? '',
+			name: role?.name ?? '',
+			permissions: role?.permissions ?? []
+		}))
+	)
 
-	function addPermission (permission: string) {
+	function addPermission(permission: string) {
 		if (!permission || form.permissions.includes(permission)) {
 			return
 		}
-		form.permissions = [
-			...form.permissions,
-			permission
-		]
+		form.permissions = [...form.permissions, permission]
 	}
 
-	function removePermission (permission: string) {
+	function removePermission(permission: string) {
 		form.permissions = form.permissions.filter((x) => x !== permission)
 	}
 
 	let saving = $state(false)
 
-	async function save (e: Event) {
+	async function save(e: Event) {
 		e.preventDefault()
 
 		if (saving) {
@@ -45,10 +44,14 @@
 
 		saving = true
 		try {
-			const resp = await api.invoke('role.create', {
-				project,
-				...form
-			}, fetch)
+			const resp = await api.invoke(
+				'role.create',
+				{
+					project,
+					...form
+				},
+				fetch
+			)
 			if (!resp.ok) {
 				modal.error({ error: resp.error })
 				return
@@ -66,7 +69,9 @@
 	</div>
 	{#if role}
 		<div class="breadcrumb-item">
-			<a href={`/role/detail?project=${project}&role=${encodeURIComponent(role.role)}`} class="link"><h6>{role.role}</h6></a>
+			<a href={`/role/detail?project=${project}&role=${encodeURIComponent(role.role)}`} class="link"
+				><h6>{role.role}</h6></a
+			>
 		</div>
 		<div class="breadcrumb-item">
 			<h6>Update</h6>
@@ -78,11 +83,15 @@
 	{/if}
 </div>
 
-<br>
+<br />
 
 <div class="page-head">
 	<div>
-		<h4><strong>{#if role}Edit role{:else}Create role{/if}</strong></h4>
+		<h4>
+			<strong
+				>{#if role}Edit role{:else}Create role{/if}</strong
+			>
+		</h4>
 		<p class="page-sub">A named set of permissions you can assign to members.</p>
 	</div>
 </div>
@@ -92,20 +101,20 @@
 		<div class="field">
 			<label for="input-role">Role ID</label>
 			<div class="input">
-				<input id="input-role" bind:value={form.role} placeholder="Role" required readonly={!!role}>
+				<input id="input-role" bind:value={form.role} placeholder="Role" required readonly={!!role} />
 			</div>
 		</div>
 
 		<div class="field">
 			<label for="input-name">Name</label>
 			<div class="input">
-				<input id="input-name" bind:value={form.name} placeholder="Role name" required>
+				<input id="input-name" bind:value={form.name} placeholder="Role name" required />
 			</div>
 		</div>
 
-		<br>
-		<hr>
-		<br>
+		<br />
+		<hr />
+		<br />
 
 		<div class="grid gap-4">
 			<h6><strong>Permissions</strong></h6>
@@ -117,7 +126,8 @@
 					emptyText="No matching permission"
 					resetOnSelect
 					onchange={(v) => addPermission(String(v))}
-					options={allPermissions.filter((x) => !form.permissions.includes(x)).map((it) => ({ value: it, label: it }))} />
+					options={allPermissions.filter((x) => !form.permissions.includes(x)).map((it) => ({ value: it, label: it }))}
+				/>
 			</div>
 
 			<div class="table-container">
@@ -133,8 +143,13 @@
 							<tr>
 								<td>{it}</td>
 								<td>
-									<div class="icon-button" role="button" tabindex="0"
-										onclick={() => removePermission(it)} onkeypress={() => removePermission(it)}>
+									<div
+										class="icon-button"
+										role="button"
+										tabindex="0"
+										onclick={() => removePermission(it)}
+										onkeypress={() => removePermission(it)}
+									>
 										<i class="fa-solid fa-trash-alt"></i>
 									</div>
 								</td>
@@ -147,7 +162,7 @@
 			</div>
 		</div>
 
-		<hr>
+		<hr />
 
 		<div class="flex gap-4">
 			<GuardedButton permission="role.create" type="submit" class="button" loading={saving}>

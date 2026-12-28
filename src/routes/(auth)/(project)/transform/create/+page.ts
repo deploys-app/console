@@ -2,7 +2,7 @@ import api from '#lib/api/index.ts'
 import type { PageLoad } from './$types'
 
 export const load: PageLoad = async ({ parent, fetch }) => {
-	const { project, locations } = await parent() as { project: string, locations: Api.Location[] }
+	const { project, locations } = (await parent()) as { project: string; locations: Api.Location[] }
 
 	// Only locations whose backend supports transform can host a zone; drop the
 	// rest before the fan-out (also saves a transform.get per unsupported

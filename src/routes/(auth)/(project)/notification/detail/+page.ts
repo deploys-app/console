@@ -16,7 +16,11 @@ export const load: PageLoad = async ({ url, parent, fetch }) => {
 
 	// Recent deliveries. A failure here shouldn't break the detail page, so the
 	// items default to empty.
-	const deliveries = await api.invoke<Api.NotificationDeliveriesResult>('notification.deliveries', { project, name, limit: 50 }, fetch)
+	const deliveries = await api.invoke<Api.NotificationDeliveriesResult>(
+		'notification.deliveries',
+		{ project, name, limit: 50 },
+		fetch
+	)
 
 	return {
 		menu: 'notification',

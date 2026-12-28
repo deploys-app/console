@@ -28,7 +28,7 @@ export const ALERT_OPS = [
 	{ value: '<=', label: '<= (at or below)' }
 ]
 
-export function alertMetricLabel (metric: string): string {
+export function alertMetricLabel(metric: string): string {
 	return ALERT_METRICS.concat(ALERT_CUSTOM_METRICS).find((m) => m.value === metric)?.label ?? metric
 }
 
@@ -37,7 +37,7 @@ export function alertMetricLabel (metric: string): string {
  * binary bytes/min for egress, the raw gauge for kind=custom value, per-minute
  * for rate/requests.
  */
-export function alertThresholdString (metric: string, value: number): string {
+export function alertThresholdString(metric: string, value: number): string {
 	if (metric === 'cpu' || metric === 'memory') return `${value}%`
 	if (metric === 'egress') return `${format.storage(value)}/min`
 	if (metric === 'value') return String(value)
@@ -48,11 +48,11 @@ export function alertThresholdString (metric: string, value: number): string {
  * Human-readable one-liner for a condition, e.g. "cpu >= 90% for 10m" or
  * "value >= 10 for 5m".
  */
-export function alertConditionString (c: Api.AlertCondition): string {
+export function alertConditionString(c: Api.AlertCondition): string {
 	return `${c.metric} ${c.op} ${alertThresholdString(c.metric, c.threshold)} for ${c.forMinutes}m`
 }
 
-export function alertTargetString (t: Api.AlertTarget): string {
+export function alertTargetString(t: Api.AlertTarget): string {
 	if (t.kind === 'custom') return `${t.source} / ${t.series}`
 	return `${t.location} / ${t.deployment}`
 }
@@ -60,7 +60,7 @@ export function alertTargetString (t: Api.AlertTarget): string {
 /**
  * lastValue is null before the first evaluation (or while nodata).
  */
-export function alertValueString (metric: string, v: number | null | undefined): string {
+export function alertValueString(metric: string, v: number | null | undefined): string {
 	if (v === null || v === undefined) return '—'
 	return alertThresholdString(metric, v)
 }

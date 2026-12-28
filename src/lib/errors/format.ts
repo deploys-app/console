@@ -7,7 +7,7 @@
 // substring rather than an error code, mirroring the API contract.
 export const UNAVAILABLE_MARKER = 'error detection is not available for this location'
 
-export const STATUS_FILTERS: { value: Api.ErrorStatusFilter, label: string }[] = [
+export const STATUS_FILTERS: { value: Api.ErrorStatusFilter; label: string }[] = [
 	{ value: 'open', label: 'Open' },
 	{ value: 'resolved', label: 'Resolved' },
 	{ value: 'muted', label: 'Muted' },
@@ -16,7 +16,7 @@ export const STATUS_FILTERS: { value: Api.ErrorStatusFilter, label: string }[] =
 
 // Server-side ordering (error.list `sort`). Default keeps the freshest issue on
 // top; "Count" surfaces the loudest, which is what you usually want to triage.
-export const SORT_OPTIONS: { value: Api.ErrorSort, label: string }[] = [
+export const SORT_OPTIONS: { value: Api.ErrorSort; label: string }[] = [
 	{ value: 'lastSeen', label: 'Last seen' },
 	{ value: 'count', label: 'Count' },
 	{ value: 'firstSeen', label: 'First seen' }
@@ -24,7 +24,7 @@ export const SORT_OPTIONS: { value: Api.ErrorSort, label: string }[] = [
 
 // Short, language-coloured kind badges. Hues are token-based so they recolour
 // with the theme.
-const KIND_META: Record<Api.ErrorKind, { label: string, hue: number }> = {
+const KIND_META: Record<Api.ErrorKind, { label: string; hue: number }> = {
 	go: { label: 'Go', hue: 198 },
 	java: { label: 'Java', hue: 18 },
 	python: { label: 'Py', hue: 142 },
@@ -33,7 +33,7 @@ const KIND_META: Record<Api.ErrorKind, { label: string, hue: number }> = {
 	generic: { label: 'Generic', hue: 250 }
 }
 
-export function kindMeta (kind: Api.ErrorKind): { label: string, hue: number } {
+export function kindMeta(kind: Api.ErrorKind): { label: string; hue: number } {
 	return KIND_META[kind] ?? { label: kind, hue: 250 }
 }
 
@@ -41,14 +41,14 @@ export function kindMeta (kind: Api.ErrorKind): { label: string, hue: number } {
 // into the palette gives each one a stable, distinguishable colour.
 const HUES = [355, 18, 40, 62, 96, 142, 168, 192, 212, 248, 282, 320]
 
-export function hashHue (s: string): number {
+export function hashHue(s: string): number {
 	let h = 0
 	for (let i = 0; i < s.length; i++) h = ((h << 5) - h + s.charCodeAt(i)) | 0
 	return HUES[Math.abs(h) % HUES.length]
 }
 
 // ts is ISO 8601; nowMs is a shared "now" tick so all rows refresh together.
-export function relTime (ts: string, nowMs: number): string {
+export function relTime(ts: string, nowMs: number): string {
 	const t = Date.parse(ts)
 	if (isNaN(t)) return ''
 	const diff = Math.max(0, nowMs - t)
@@ -64,7 +64,7 @@ export function relTime (ts: string, nowMs: number): string {
 // there); everything else is a forbidden or transient error.
 export type ListErrorKind = 'forbidden' | 'unavailable' | 'error'
 
-export function classifyListError (resp: Api.Response<unknown>): { kind: ListErrorKind, message: string } {
+export function classifyListError(resp: Api.Response<unknown>): { kind: ListErrorKind; message: string } {
 	if (resp.error?.forbidden) return { kind: 'forbidden', message: '' }
 	const msg = resp.error?.message ?? ''
 	if (msg.includes(UNAVAILABLE_MARKER)) return { kind: 'unavailable', message: '' }

@@ -3,13 +3,7 @@
 	import TagInput from '#lib/components/TagInput.svelte'
 	import CountrySelect from '#lib/components/CountrySelect.svelte'
 	import OptionSelect from '#lib/components/OptionSelect.svelte'
-	import {
-		fields,
-		getField,
-		operatorsForField,
-		isMultiOperator,
-		parseList
-	} from '#lib/waf/expression.ts'
+	import { fields, getField, operatorsForField, isMultiOperator, parseList } from '#lib/waf/expression.ts'
 	import type { ExpressionSpec } from '#lib/waf/expression.ts'
 	import { validListName } from '#lib/waf/lists.ts'
 	import { denyTooltip } from '#lib/permission.ts'
@@ -23,7 +17,14 @@
 		listsDenied?: boolean // caller lacks wafList.list → picker disabled with a hint
 	}
 
-	let { condition = $bindable(), onremove, removable = true, project = '', listNames = [], listsDenied = false }: Props = $props()
+	let {
+		condition = $bindable(),
+		onremove,
+		removable = true,
+		project = '',
+		listNames = [],
+		listsDenied = false
+	}: Props = $props()
 
 	const fieldMeta = $derived(getField(condition.field))
 	const fieldType = $derived(fieldMeta?.type ?? 'string')
@@ -38,14 +39,11 @@
 	const suggestionOptions = $derived((fieldMeta?.suggestions ?? []).map((s) => ({ value: s, label: s })))
 	// Free-text combobox (datalist) for equals/not_equals on suggestion-backed fields.
 	const useCombobox = $derived(
-		!!fieldMeta?.suggestions &&
-		(condition.operator === 'equals' || condition.operator === 'not_equals')
+		!!fieldMeta?.suggestions && (condition.operator === 'equals' || condition.operator === 'not_equals')
 	)
 	// Named-IP-list membership — the value is a list name picked from the
 	// project's wafList.list result rather than free text.
-	const isListName = $derived(
-		operators.find((o) => o.value === condition.operator)?.valueKind === 'listName'
-	)
+	const isListName = $derived(operators.find((o) => o.value === condition.operator)?.valueKind === 'listName')
 	// Keep an already-referenced name selectable even when it's missing from the
 	// fetched set (e.g. still loading, or the caller can't list) so opening an
 	// existing rule never silently rewrites its list reference. Only a valid
@@ -82,7 +80,7 @@
 	// numeric field, a country code under a path), so clear it when the user picks
 	// a different field. Wired to the Select's onchange so it only fires on a real
 	// user selection — programmatic reseeds (raw CEL → Visual) keep their values.
-	function onFieldChange () {
+	function onFieldChange() {
 		condition.value = ''
 		condition.values = ''
 		valuesList = []
@@ -101,8 +99,15 @@
 				<div class="field">
 					<label for="waf-name">Name</label>
 					<div class="input">
-						<input id="waf-name" bind:value={condition.name}
-							placeholder={condition.field === 'header' ? 'e.g. user-agent' : condition.field === 'cookie' ? 'e.g. session' : 'e.g. token'}>
+						<input
+							id="waf-name"
+							bind:value={condition.name}
+							placeholder={condition.field === 'header'
+								? 'e.g. user-agent'
+								: condition.field === 'cookie'
+									? 'e.g. session'
+									: 'e.g. token'}
+						/>
 					</div>
 				</div>
 			{/if}
@@ -111,8 +116,12 @@
 		{#if isTls}
 			<div class="field">
 				<label class="checkbox" for="waf-tls">
-					<input id="waf-tls" type="checkbox" checked={condition.tls !== false}
-						onchange={(e) => (condition.tls = e.currentTarget.checked)}>
+					<input
+						id="waf-tls"
+						type="checkbox"
+						checked={condition.tls !== false}
+						onchange={(e) => (condition.tls = e.currentTarget.checked)}
+					/>
 					<span>TLS</span>
 				</label>
 				<p class="helper">When on, the request must be served over HTTPS.</p>
@@ -137,17 +146,25 @@
 			{:else if isMethod && multi}
 				<div class="field">
 					<label for="waf-values">Methods</label>
-					<OptionSelect multi allowCustom options={suggestionOptions} bind:tags={valuesList}
-						id="waf-values" placeholder="Select or type a method" emptyText="No matching method" />
+					<OptionSelect
+						multi
+						allowCustom
+						options={suggestionOptions}
+						bind:tags={valuesList}
+						id="waf-values"
+						placeholder="Select or type a method"
+						emptyText="No matching method"
+					/>
 					<p class="helper">Pick from the list or type a custom method (e.g. PURGE), then Enter.</p>
 				</div>
 			{:else if multi}
 				<div class="field">
 					<label for="waf-values">Values</label>
-					<TagInput id="waf-values" bind:tags={valuesList}
-						placeholder={fieldType === 'asn'
-							? 'e.g. 13335, press Enter to add'
-							: 'Type a value, press Enter to add'} />
+					<TagInput
+						id="waf-values"
+						bind:tags={valuesList}
+						placeholder={fieldType === 'asn' ? 'e.g. 13335, press Enter to add' : 'Type a value, press Enter to add'}
+					/>
 				</div>
 			{:else if isListName}
 				<div class="field">
@@ -157,11 +174,14 @@
 							<Select id="waf-list-name" disabled options={[]} placeholder="No permission to view IP lists" />
 						</span>
 					{:else}
-						<Select id="waf-list-name" value={condition.value ?? ''}
+						<Select
+							id="waf-list-name"
+							value={condition.value ?? ''}
 							options={listOptions}
 							disabled={listOptions.length === 0}
 							placeholder={listOptions.length ? 'Select an IP list' : 'No IP lists yet'}
-							onchange={(v) => (condition.value = String(v))} />
+							onchange={(v) => (condition.value = String(v))}
+						/>
 						<p class="helper">
 							Reusable named lists, managed on the
 							<a class="link" href={`/waf/lists?project=${project}`}>IP lists</a> page.
@@ -171,9 +191,13 @@
 			{:else if useCombobox}
 				<div class="field">
 					<label for="waf-value">Value</label>
-					<Select id="waf-value" editable bind:value={condition.value}
+					<Select
+						id="waf-value"
+						editable
+						bind:value={condition.value}
 						options={(fieldMeta?.suggestions ?? []).map((s) => ({ value: s, label: s }))}
-						placeholder="e.g. GET" />
+						placeholder="e.g. GET"
+					/>
 				</div>
 			{:else}
 				<div class="field">
@@ -184,7 +208,10 @@
 						{:else}Value{/if}
 					</label>
 					<div class="input">
-						<input id="waf-value" class="font-mono" bind:value={condition.value}
+						<input
+							id="waf-value"
+							class="font-mono"
+							bind:value={condition.value}
 							inputmode={fieldType === 'numeric' || fieldType === 'asn' ? 'numeric' : undefined}
 							placeholder={fieldType === 'asn'
 								? 'e.g. 13335'
@@ -198,7 +225,8 @@
 												? 'e.g. /admin'
 												: condition.operator === 'ends_with' || condition.operator === 'not_ends_with'
 													? 'e.g. .php'
-													: 'Value'}>
+													: 'Value'}
+						/>
 					</div>
 				</div>
 			{/if}
@@ -206,8 +234,12 @@
 	</div>
 
 	{#if removable}
-		<button type="button" class="row-remove button is-variant-tertiary is-size-small"
-			aria-label="Remove condition" onclick={onremove}>
+		<button
+			type="button"
+			class="row-remove button is-variant-tertiary is-size-small"
+			aria-label="Remove condition"
+			onclick={onremove}
+		>
 			<i class="fa-solid fa-trash-can"></i>
 		</button>
 	{/if}

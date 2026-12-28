@@ -9,7 +9,7 @@
 	const project = $derived(data.project)
 	const tab = $derived(page.url.searchParams.get('tab') === 'deployment' ? 'deployment' : 'project')
 
-	function tabHref (value: string): string {
+	function tabHref(value: string): string {
 		const u = new URL(page.url.href)
 		if (value === 'deployment') u.searchParams.set('tab', 'deployment')
 		else u.searchParams.delete('tab')

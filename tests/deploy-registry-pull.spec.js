@@ -6,7 +6,8 @@ import { sameProjectRegistryImage } from '../src/lib/registry-image.js'
 const PULL_EMAIL = 'registry-pull@test-project.serviceaccount.deploys.app'
 const OLDER_SECRET = 'older-pull-key-secret'
 const NEWER_SECRET = 'newer-pull-key-secret'
-const REGISTRY_PULL_HELPER = 'For a private registry. New creates a registry-pull service account (registry.pull only) and a pull secret for registry.deploys.app in this location.'
+const REGISTRY_PULL_HELPER =
+	'For a private registry. New creates a registry-pull service account (registry.pull only) and a pull secret for registry.deploys.app in this location.'
 
 const PROVISION = [
 	'serviceaccount.create',
@@ -16,17 +17,17 @@ const PROVISION = [
 	'role.create'
 ]
 
-function permissions (names) {
+function permissions(names) {
 	return {
 		'me.permissions': { ok: true, result: { permissions: names, admin: false } }
 	}
 }
 
-function roleNotFound () {
+function roleNotFound() {
 	return { 'role.get': { ok: false, error: { message: 'api: role not found' } } }
 }
 
-function roleNamed (role) {
+function roleNamed(role) {
 	return {
 		'role.get': {
 			ok: true,
@@ -41,7 +42,7 @@ function roleNamed (role) {
 	}
 }
 
-function serviceAccountWithKeys () {
+function serviceAccountWithKeys() {
 	return {
 		'serviceAccount.get': {
 			ok: true,
@@ -61,7 +62,7 @@ function serviceAccountWithKeys () {
 	}
 }
 
-function provisionOk () {
+function provisionOk() {
 	return {
 		...serviceAccountWithKeys(),
 		...roleNotFound(),
@@ -72,7 +73,7 @@ function provisionOk () {
 	}
 }
 
-function pullSecretItem (name, location = 'gke') {
+function pullSecretItem(name, location = 'gke') {
 	return {
 		name,
 		value: '',
@@ -85,14 +86,14 @@ function pullSecretItem (name, location = 'gke') {
 	}
 }
 
-function calls (log, path) {
+function calls(log, path) {
 	return log.filter((entry) => entry.path === `/${path}`).map((entry) => JSON.parse(entry.body))
 }
 
 // The pull-secret Select remounts when its option list arrives (`{#key pullSecrets}`).
 // Opening it before that list is bound shows only "No Pull Secret", then the remount
 // closes the menu, so a later option assertion never sees the row.
-async function openPullSecret (page, name) {
+async function openPullSecret(page, name) {
 	const box = page.locator('.select-box').filter({ has: page.locator('#input-pull_secret') })
 	await expect(box.locator(`select option[value="${name}"]`)).toHaveCount(1)
 	await page.locator('#input-pull_secret').click()
@@ -212,9 +213,7 @@ test.describe('deploy form — registry pull secret', () => {
 
 		const log = await getRequestLog()
 		const saCreate = calls(log, 'serviceAccount.create')
-		expect(saCreate).toEqual([
-			{ project: 'test-project', sid: 'registry-pull', name: 'Registry Pull' }
-		])
+		expect(saCreate).toEqual([{ project: 'test-project', sid: 'registry-pull', name: 'Registry Pull' }])
 		expect(calls(log, 'role.create')).toEqual([
 			{
 				project: 'test-project',
@@ -223,9 +222,7 @@ test.describe('deploy form — registry pull secret', () => {
 				permissions: ['registry.pull']
 			}
 		])
-		expect(calls(log, 'role.bind')).toEqual([
-			{ project: 'test-project', email: PULL_EMAIL, roles: ['registry-pull'] }
-		])
+		expect(calls(log, 'role.bind')).toEqual([{ project: 'test-project', email: PULL_EMAIL, roles: ['registry-pull'] }])
 		expect(calls(log, 'pullSecret.create')).toEqual([
 			{
 				project: 'test-project',
@@ -267,9 +264,7 @@ test.describe('deploy form — registry pull secret', () => {
 		const log = await getRequestLog()
 		expect(calls(log, 'role.users')).toEqual([{ project: 'test-project' }])
 		expect(calls(log, 'role.create')).toHaveLength(0)
-		expect(calls(log, 'role.bind')).toEqual([
-			{ project: 'test-project', email: PULL_EMAIL, roles: ['registry-pull'] }
-		])
+		expect(calls(log, 'role.bind')).toEqual([{ project: 'test-project', email: PULL_EMAIL, roles: ['registry-pull'] }])
 		expect(calls(log, 'pullSecret.create')).toEqual([
 			{
 				project: 'test-project',
@@ -304,9 +299,7 @@ test.describe('deploy form — registry pull secret', () => {
 		await expect(page.locator('#app-modal')).not.toBeVisible()
 		const log = await getRequestLog()
 		expect(calls(log, 'role.create')).toHaveLength(1)
-		expect(calls(log, 'role.bind')).toEqual([
-			{ project: 'test-project', email: PULL_EMAIL, roles: ['registry-pull'] }
-		])
+		expect(calls(log, 'role.bind')).toEqual([{ project: 'test-project', email: PULL_EMAIL, roles: ['registry-pull'] }])
 		expect(calls(log, 'pullSecret.create')).toHaveLength(1)
 	})
 
@@ -360,7 +353,9 @@ test.describe('deploy form — registry pull secret', () => {
 
 		const dialog = page.locator('#app-modal')
 		await expect(dialog).toBeVisible()
-		await expect(dialog).toContainText('The registry-pull service account already exists, but it is bound to admin, registry-pull.')
+		await expect(dialog).toContainText(
+			'The registry-pull service account already exists, but it is bound to admin, registry-pull.'
+		)
 		await expect(dialog).toContainText("It can't be used for a pull secret without replacing those roles.")
 		const log = await getRequestLog()
 		expect(calls(log, 'role.bind')).toHaveLength(0)

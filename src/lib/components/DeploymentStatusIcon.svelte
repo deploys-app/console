@@ -13,12 +13,7 @@
 		type: Api.DeploymentType
 	}
 
-	const {
-		action,
-		status,
-		url,
-		type
-	}: Props = $props()
+	const { action, status, url, type }: Props = $props()
 
 	const statusIconClass: Record<Api.DeploymentStatus, string> = {
 		pending: 'fa-solid fa-spinner-third fa-spin',
@@ -40,7 +35,7 @@
 	// (the deployment.list view) also can't poll — it resolves from props alone.
 	const needsPodStatus = $derived(!!url && status === 'success' && action !== 'pause' && type !== 'Static')
 
-	function getIconClass (): string {
+	function getIconClass(): string {
 		if (status !== 'success') {
 			return statusIconClass[status] || 'fa-solid fa-minus text-content/40'
 		}
@@ -65,7 +60,7 @@
 			// Readiness not loaded yet. Only spin while the row is on-screen;
 			// off-screen rows show a static placeholder so a long list doesn't
 			// animate hundreds of spinners at once.
-			return (visible || hasBeenVisible)
+			return visible || hasBeenVisible
 				? 'fa-solid fa-spin fa-spinner text-content/40'
 				: 'fa-solid fa-spinner text-content/30'
 		}
@@ -83,14 +78,14 @@
 	let timer: ReturnType<typeof setTimeout> | null = null
 	let destroyed = false
 
-	function clearTimer () {
+	function clearTimer() {
 		if (timer) {
 			clearTimeout(timer)
 			timer = null
 		}
 	}
 
-	async function poll () {
+	async function poll() {
 		clearTimer()
 		if (destroyed || !url) {
 			return
@@ -127,12 +122,15 @@
 		if (!browser || !el) {
 			return
 		}
-		const io = new IntersectionObserver((entries) => {
-			visible = entries[entries.length - 1].isIntersecting
-			if (visible) {
-				hasBeenVisible = true
-			}
-		}, { rootMargin: '300px' })
+		const io = new IntersectionObserver(
+			(entries) => {
+				visible = entries[entries.length - 1].isIntersecting
+				if (visible) {
+					hasBeenVisible = true
+				}
+			},
+			{ rootMargin: '300px' }
+		)
 		io.observe(el)
 		return () => io.disconnect()
 	})

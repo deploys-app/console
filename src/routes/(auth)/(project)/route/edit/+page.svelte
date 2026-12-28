@@ -13,10 +13,12 @@
 	const project = $derived(data.project)
 	const route = $derived(data.route)
 
-	const detailUrl = $derived(`/route/manage?project=${project}` +
-		`&location=${encodeURIComponent(route.location)}` +
-		`&domain=${encodeURIComponent(route.domain)}` +
-		`&path=${encodeURIComponent(route.path)}`)
+	const detailUrl = $derived(
+		`/route/manage?project=${project}` +
+			`&location=${encodeURIComponent(route.location)}` +
+			`&domain=${encodeURIComponent(route.domain)}` +
+			`&path=${encodeURIComponent(route.path)}`
+	)
 
 	// Known target schemes. deployment + redirect + http (external server) are
 	// creatable in-console; the ipfs/ipns/dnslink schemes are parsed so an
@@ -24,14 +26,14 @@
 	// the picker. http:// is validated server-side (api.validExternalTarget).
 	const targetPrefixes = ['deployment://', 'redirect://', 'http://', 'ipfs://', 'ipns://', 'dnslink://']
 
-	function splitTarget (target: string | undefined) {
+	function splitTarget(target: string | undefined) {
 		for (const p of targetPrefixes) {
 			if (target?.startsWith(p)) return { prefix: p, value: target.slice(p.length) }
 		}
 		return { prefix: 'deployment://', value: target ?? '' }
 	}
 
-	function buildForm (r: Api.Route) {
+	function buildForm(r: Api.Route) {
 		const { prefix, value } = splitTarget(r?.target)
 		const cfg = r?.config ?? {}
 		return {
@@ -93,25 +95,26 @@
 	// the api rejects it for every other target type, so the field is hidden.
 	const showHostOverride = $derived(form.targetPrefix === 'http://')
 
-	let deployments = $state<{ name: string, paused: boolean }[]>([])
+	let deployments = $state<{ name: string; paused: boolean }[]>([])
 
 	// Paused deployments stay selectable so a route can be wired up ahead of a
 	// resume, but the picker flags them and we warn that traffic won't flow until
 	// the deployment is running again.
-	const deploymentOptions = $derived(deployments.map((d) => ({
-		value: d.name,
-		label: d.name,
-		dot: (d.paused ? 'warning' : 'positive') as 'warning' | 'positive',
-		badge: d.paused ? 'Paused' : undefined,
-		badgeTone: 'warning' as const
-	})))
-
-	const selectedDeploymentPaused = $derived(
-		form.targetPrefix === 'deployment://' &&
-		deployments.some((d) => d.name === form.targetValue && d.paused)
+	const deploymentOptions = $derived(
+		deployments.map((d) => ({
+			value: d.name,
+			label: d.name,
+			dot: (d.paused ? 'warning' : 'positive') as 'warning' | 'positive',
+			badge: d.paused ? 'Paused' : undefined,
+			badgeTone: 'warning' as const
+		}))
 	)
 
-	async function fetchDeployments () {
+	const selectedDeploymentPaused = $derived(
+		form.targetPrefix === 'deployment://' && deployments.some((d) => d.name === form.targetValue && d.paused)
+	)
+
+	async function fetchDeployments() {
 		deployments = []
 		const resp = await api.invoke<Api.List<Api.DeploymentListItem>>('deployment.list', { project }, fetch)
 		if (!resp.ok) {
@@ -129,23 +132,28 @@
 	$effect(() => {
 		// Initial load: populate the deployment picker when the route targets one.
 		if (untrack(() => form.targetPrefix) === 'deployment://') {
-			untrack(() => { if (deployments.length === 0) fetchDeployments() })
+			untrack(() => {
+				if (deployments.length === 0) fetchDeployments()
+			})
 		}
 	})
 
-	function onTypeChange () {
+	function onTypeChange() {
 		// Switching type invalidates the previous value.
 		form.targetValue = ''
 		if (form.targetPrefix === 'deployment://') fetchDeployments()
 	}
 
-	function splitLines (s: string) {
-		return s.split('\n').map((x) => x.trim()).filter((x) => x !== '')
+	function splitLines(s: string) {
+		return s
+			.split('\n')
+			.map((x) => x.trim())
+			.filter((x) => x !== '')
 	}
 
 	let saving = $state(false)
 
-	async function save (e: SubmitEvent) {
+	async function save(e: SubmitEvent) {
 		e.preventDefault()
 		if (saving) return
 
@@ -153,28 +161,31 @@
 		try {
 			const config = {
 				host: showHostOverride ? form.host.trim() : '',
-				basicAuth: form.auth === 'basic'
-					? { user: form.basicAuth.user, password: form.basicAuth.password }
-					: null,
-				forwardAuth: form.auth === 'forward'
-					? {
-						target: form.forwardAuth.target,
-						authRequestHeaders: splitLines(form.forwardAuth.requestHeaders),
-						authResponseHeaders: splitLines(form.forwardAuth.responseHeaders)
-					}
-					: null
+				basicAuth: form.auth === 'basic' ? { user: form.basicAuth.user, password: form.basicAuth.password } : null,
+				forwardAuth:
+					form.auth === 'forward'
+						? {
+								target: form.forwardAuth.target,
+								authRequestHeaders: splitLines(form.forwardAuth.requestHeaders),
+								authResponseHeaders: splitLines(form.forwardAuth.responseHeaders)
+							}
+						: null
 			}
 
 			// route.createV2 upserts on (location, domain, path), so re-submitting
 			// the same identity edits the existing route.
-			const resp = await api.invoke('route.createV2', {
-				project,
-				location: route.location,
-				domain: route.domain,
-				path: route.path,
-				target: `${form.targetPrefix}${form.targetValue}`,
-				config
-			}, fetch)
+			const resp = await api.invoke(
+				'route.createV2',
+				{
+					project,
+					location: route.location,
+					domain: route.domain,
+					path: route.path,
+					target: `${form.targetPrefix}${form.targetValue}`,
+					config
+				},
+				fetch
+			)
 			if (!resp.ok) {
 				modal.error({ error: resp.error })
 				return
@@ -200,7 +211,7 @@
 	</div>
 </div>
 
-<br>
+<br />
 
 <div class="page-head">
 	<div>
@@ -214,21 +225,21 @@
 		<div class="field">
 			<label for="input-location">Location</label>
 			<div class="input">
-				<input id="input-location" class="font-mono" value={route.location} readonly>
+				<input id="input-location" class="font-mono" value={route.location} readonly />
 			</div>
 		</div>
 
 		<div class="field">
 			<label for="input-domain">Domain</label>
 			<div class="input">
-				<input id="input-domain" class="font-mono" value={route.domain} readonly>
+				<input id="input-domain" class="font-mono" value={route.domain} readonly />
 			</div>
 		</div>
 
 		<div class="field">
 			<label for="input-path">Path</label>
 			<div class="input">
-				<input id="input-path" class="font-mono" value={route.path} readonly>
+				<input id="input-path" class="font-mono" value={route.path} readonly />
 			</div>
 		</div>
 
@@ -240,7 +251,8 @@
 				onchange={onTypeChange}
 				required
 				placeholder="Select Type"
-				options={typeOptions} />
+				options={typeOptions}
+			/>
 		</div>
 
 		{#if form.targetPrefix === 'deployment://'}
@@ -251,7 +263,8 @@
 					bind:value={form.targetValue}
 					required
 					placeholder="Select Deployment"
-					options={deploymentOptions} />
+					options={deploymentOptions}
+				/>
 				{#if selectedDeploymentPaused}
 					<p class="page-sub text-warning flex items-center gap-2">
 						<i class="fa-solid fa-triangle-exclamation"></i>
@@ -263,7 +276,7 @@
 			<div class="field">
 				<label for="input-target_value">Value</label>
 				<div class="input">
-					<input id="input-target_value" bind:value={form.targetValue} placeholder={targetPlaceholder} required>
+					<input id="input-target_value" bind:value={form.targetValue} placeholder={targetPlaceholder} required />
 				</div>
 				{#if targetHint}
 					<p class="page-sub">{targetHint}</p>
@@ -275,9 +288,12 @@
 			<div class="field">
 				<label for="input-host">Host header override</label>
 				<div class="input">
-					<input id="input-host" bind:value={form.host} placeholder="leave empty to keep the request's Host">
+					<input id="input-host" bind:value={form.host} placeholder="leave empty to keep the request's Host" />
 				</div>
-				<p class="text-content/50 text-sm mt-1">Override the <code>Host</code> header sent to the upstream — useful when the backend serves content by host name. A bare hostname or IP, optional <code>:port</code>.</p>
+				<p class="text-content/50 text-sm mt-1">
+					Override the <code>Host</code> header sent to the upstream — useful when the backend serves content by host
+					name. A bare hostname or IP, optional <code>:port</code>.
+				</p>
 			</div>
 		{/if}
 
@@ -295,35 +311,43 @@
 					{ value: 'none', label: 'None' },
 					{ value: 'basic', label: 'Basic Auth' },
 					{ value: 'forward', label: 'Forward Auth' }
-				]} />
+				]}
+			/>
 		</div>
 
 		{#if form.auth === 'basic'}
 			<div class="field">
 				<label for="input-basic_auth_user">User</label>
 				<div class="input">
-					<input id="input-basic_auth_user" bind:value={form.basicAuth.user} required>
+					<input id="input-basic_auth_user" bind:value={form.basicAuth.user} required />
 				</div>
 			</div>
 
 			<div class="field">
 				<label for="input-basic_auth_password">Password</label>
 				<div class="input">
-					<input id="input-basic_auth_password" type="password" bind:value={form.basicAuth.password} required>
+					<input id="input-basic_auth_password" type="password" bind:value={form.basicAuth.password} required />
 				</div>
 			</div>
 		{:else if form.auth === 'forward'}
 			<div class="field">
 				<label for="input-forward_auth_target">Target</label>
 				<div class="input">
-					<input id="input-forward_auth_target" bind:value={form.forwardAuth.target} placeholder="https://auth.example.com/verify" required>
+					<input
+						id="input-forward_auth_target"
+						bind:value={form.forwardAuth.target}
+						placeholder="https://auth.example.com/verify"
+						required
+					/>
 				</div>
 			</div>
 
 			<div class="field">
 				<label for="input-forward_auth_request_headers">Request headers</label>
 				<div class="textarea">
-					<textarea id="input-forward_auth_request_headers" rows="3"
+					<textarea
+						id="input-forward_auth_request_headers"
+						rows="3"
 						bind:value={form.forwardAuth.requestHeaders}
 						placeholder="One header name per line"></textarea>
 				</div>
@@ -333,7 +357,9 @@
 			<div class="field">
 				<label for="input-forward_auth_response_headers">Response headers</label>
 				<div class="textarea">
-					<textarea id="input-forward_auth_response_headers" rows="3"
+					<textarea
+						id="input-forward_auth_response_headers"
+						rows="3"
 						bind:value={form.forwardAuth.responseHeaders}
 						placeholder="One header name per line"></textarea>
 				</div>
@@ -341,7 +367,7 @@
 			</div>
 		{/if}
 
-		<hr>
+		<hr />
 
 		<div class="flex gap-3">
 			<GuardedButton permission="route.create" type="submit" loading={saving}>Save</GuardedButton>

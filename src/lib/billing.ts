@@ -20,17 +20,17 @@ export const billingRoleDescription: Record<string, string> = {
 }
 
 /** Owner or admin: may edit tax details and manage members. */
-export function canManageBilling (role?: string): boolean {
+export function canManageBilling(role?: string): boolean {
 	return role === 'owner' || role === 'admin'
 }
 
 /** Owner only: may delete the account. */
-export function canDeleteBilling (role?: string): boolean {
+export function canDeleteBilling(role?: string): boolean {
 	return role === 'owner'
 }
 
 /** Issued and still owing: open, or pending while a slip awaits review. */
-export function isInvoiceUnpaid (status?: Api.InvoiceStatus): boolean {
+export function isInvoiceUnpaid(status?: Api.InvoiceStatus): boolean {
 	return status === 'open' || status === 'pending'
 }
 
@@ -47,31 +47,30 @@ export interface InvoiceDashboardNotice {
 	payInvoiceId: string | null
 }
 
-function issuedMs (issuedAt: string): number | null {
+function issuedMs(issuedAt: string): number | null {
 	if (!issuedAt || issuedAt.startsWith('0001-01-01')) return null
 	const t = Date.parse(issuedAt)
 	return Number.isNaN(t) ? null : t
 }
 
 /** Due at 00:00 UTC on the 1st of the month after `issuedAt`. */
-function invoiceDueMs (issuedAt: string): number | null {
+function invoiceDueMs(issuedAt: string): number | null {
 	const t = issuedMs(issuedAt)
 	if (t == null) return null
 	const issued = new Date(t)
 	return Date.UTC(issued.getUTCFullYear(), issued.getUTCMonth() + 1, 1)
 }
 
-function overdueMonths (dueMs: number, now: Date): number {
+function overdueMonths(dueMs: number, now: Date): number {
 	const due = new Date(dueMs)
-	return (now.getUTCFullYear() - due.getUTCFullYear()) * 12 +
-		(now.getUTCMonth() - due.getUTCMonth())
+	return (now.getUTCFullYear() - due.getUTCFullYear()) * 12 + (now.getUTCMonth() - due.getUTCMonth())
 }
 
-function invoiceCount (n: number): string {
+function invoiceCount(n: number): string {
 	return n === 1 ? '1 invoice is' : `${n} invoices are`
 }
 
-function pauseSentence (pausesProject: boolean): string {
+function pauseSentence(pausesProject: boolean): string {
 	if (pausesProject) {
 		return 'An invoice has been overdue for 6 months and will pause this project.'
 	}
@@ -83,7 +82,7 @@ function pauseSentence (pausesProject: boolean): string {
  * Warning while any invoice is still unpaid; alert once more than three are
  * overdue. Null when nothing is owing.
  */
-export function invoiceDashboardNotice (
+export function invoiceDashboardNotice(
 	items: readonly Api.InvoiceListItem[] | null | undefined,
 	now: Date = new Date()
 ): InvoiceDashboardNotice | null {

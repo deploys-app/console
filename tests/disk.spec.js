@@ -7,10 +7,7 @@ test.describe('disks', () => {
 			'disk.list': {
 				ok: true,
 				result: {
-					items: [
-						sampleDisk,
-						{ ...sampleDisk, name: 'cache', size: 5 }
-					]
+					items: [sampleDisk, { ...sampleDisk, name: 'cache', size: 5 }]
 				}
 			}
 		})

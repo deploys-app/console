@@ -21,11 +21,11 @@
 	<div class="table-container">
 		<table class="table is-variant-compact">
 			<thead>
-			<tr>
-				<th>Domain</th>
-				<th>Quota</th>
-				<th>Created at</th>
-			</tr>
+				<tr>
+					<th>Domain</th>
+					<th>Quota</th>
+					<th>Created at</th>
+				</tr>
 			</thead>
 			<tbody>
 				{#each domains as it (it.domain)}

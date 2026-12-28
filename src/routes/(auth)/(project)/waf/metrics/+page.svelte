@@ -22,9 +22,7 @@
 
 	// Rule id → its configured description/action, so the top-rules table reads
 	// in human terms rather than raw ids.
-	const ruleMeta = $derived(new Map(
-		(data.zone?.rules ?? []).map((r: Api.WafRule) => [r.id, r])
-	))
+	const ruleMeta = $derived(new Map((data.zone?.rules ?? []).map((r: Api.WafRule) => [r.id, r])))
 
 	// Configured limits drive the rate-limit section: no limits, no section.
 	const limits = $derived((data.zone?.limits ?? []) as Api.WafLimit[])
@@ -46,7 +44,7 @@
 
 	let refreshTimer: ReturnType<typeof setTimeout> | undefined
 
-	async function fetchMetrics () {
+	async function fetchMetrics() {
 		loading = true
 		// `range` is read untracked so the project+location-keyed effect below
 		// isn't also triggered by range changes — those refetch via selectRange.
@@ -74,14 +72,14 @@
 
 	// Live-refresh only short windows — minute-level polling is meaningless for a
 	// 7d/30d view and just churns the chart.
-	function scheduleRefresh () {
+	function scheduleRefresh() {
 		clearTimeout(refreshTimer)
 		if (RANGE_SECONDS[range] <= RANGE_SECONDS['1d']) {
 			refreshTimer = setTimeout(fetchMetrics, 60 * 1000)
 		}
 	}
 
-	function selectRange (r: string) {
+	function selectRange(r: string) {
 		if (r === range) return
 		range = r
 		const u = new URL(page.url.href)
@@ -134,7 +132,11 @@
 		const to = fetchedAt
 		const n = Math.max(1, Math.ceil((to - from) / bucket))
 
-		const grids: Record<Api.WafAction, number[]> = { block: new Array(n).fill(0), log: new Array(n).fill(0), allow: new Array(n).fill(0) }
+		const grids: Record<Api.WafAction, number[]> = {
+			block: new Array(n).fill(0),
+			log: new Array(n).fill(0),
+			allow: new Array(n).fill(0)
+		}
 		for (const s of result?.series ?? []) {
 			const g = grids[s.action]
 			if (!g) continue
@@ -144,19 +146,17 @@
 			}
 		}
 
-		return ACTION_ORDER
-			.filter((action) => byAction[action] > 0)
-			.map((action) => ({
-				action,
-				name: actionLabels[action] ?? action,
-				data: grids[action].map((v, i) => [(from + i * bucket) * 1000, v]) as [number, number][]
-			}))
+		return ACTION_ORDER.filter((action) => byAction[action] > 0).map((action) => ({
+			action,
+			name: actionLabels[action] ?? action,
+			data: grids[action].map((v, i) => [(from + i * bucket) * 1000, v]) as [number, number][]
+		}))
 	})
 
 	// Rank rules by match volume. Each (rule, action) series collapses onto its
 	// rule; the action of its largest series wins the badge.
 	const topRules = $derived.by(() => {
-		const byRule: Record<string, { ruleId: string, total: number, action: Api.WafAction, top: number }> = {}
+		const byRule: Record<string, { ruleId: string; total: number; action: Api.WafAction; top: number }> = {}
 		for (const s of result?.series ?? []) {
 			const cur = byRule[s.ruleId]
 			if (cur) {
@@ -174,18 +174,18 @@
 			.sort((a, b) => b.total - a.total)
 	})
 
-	function share (v: number) {
+	function share(v: number) {
 		return total > 0 ? v / total : 0
 	}
-	function pct (v: number) {
+	function pct(v: number) {
 		return total > 0 ? `${Math.round((v / total) * 100)}%` : '—'
 	}
 
 	// Per-limit (allowed, limited) bucket counts, joined from the sparse series.
 	const limitBuckets = $derived.by(() => {
-		const byLimit: Record<string, { allowed: Record<number, number>, limited: Record<number, number> }> = {}
+		const byLimit: Record<string, { allowed: Record<number, number>; limited: Record<number, number> }> = {}
 		for (const s of limitResult?.series ?? []) {
-			const entry = byLimit[s.limitId] ??= { allowed: {}, limited: {} }
+			const entry = (byLimit[s.limitId] ??= { allowed: {}, limited: {} })
 			const m = entry[s.result]
 			if (!m) continue
 			for (const [ts, v] of s.points ?? []) {
@@ -224,17 +224,18 @@
 
 	// Summary rows — every configured limit gets one, with — when it saw no
 	// traffic in the window.
-	const limitRows = $derived(limits.map((limit) => {
-		const entry = limitBuckets[limit.id]
-		const sum = (m: Record<number, number> | undefined) =>
-			Object.values(m ?? {}).reduce((acc, v) => acc + v, 0)
-		const allowed = sum(entry?.allowed)
-		const limited = sum(entry?.limited)
-		const traffic = allowed + limited
-		return { limit, allowed, limited, traffic, share: traffic > 0 ? (limited / traffic) * 100 : null }
-	}))
+	const limitRows = $derived(
+		limits.map((limit) => {
+			const entry = limitBuckets[limit.id]
+			const sum = (m: Record<number, number> | undefined) => Object.values(m ?? {}).reduce((acc, v) => acc + v, 0)
+			const allowed = sum(entry?.allowed)
+			const limited = sum(entry?.limited)
+			const traffic = allowed + limited
+			return { limit, allowed, limited, traffic, share: traffic > 0 ? (limited / traffic) * 100 : null }
+		})
+	)
 
-	function sharePct (v: number) {
+	function sharePct(v: number) {
 		return `${v >= 10 ? v.toFixed(1) : v.toFixed(2)}%`
 	}
 
@@ -253,7 +254,7 @@
 	</div>
 </div>
 
-<br>
+<br />
 
 <div class="page-head">
 	<div>
@@ -371,9 +372,11 @@
 						</tr>
 					{/each}
 					{#if showSpinner}
-						<tr><td colspan="4" class="text-center text-content/40">
-							<i class="fa-solid fa-spinner-third fa-spin"></i>
-						</td></tr>
+						<tr
+							><td colspan="4" class="text-center text-content/40">
+								<i class="fa-solid fa-spinner-third fa-spin"></i>
+							</td></tr
+						>
 					{/if}
 				</tbody>
 			</table>
@@ -409,7 +412,8 @@
 					height={280}
 					formatY={(v) => `${format.count(v)}%`}
 					formatValue={(v) => sharePct(v)}
-					legend />
+					legend
+				/>
 			{/if}
 		</div>
 
@@ -430,7 +434,9 @@
 							<td>
 								<div class="rule-cell">
 									<span class="rule-desc">{row.limit.description || row.limit.id}</span>
-									<span class="text-sm text-content/55">{describeKey(row.limit.key)} · {row.limit.rate} / {row.limit.window}</span>
+									<span class="text-sm text-content/55"
+										>{describeKey(row.limit.key)} · {row.limit.rate} / {row.limit.window}</span
+									>
 								</div>
 							</td>
 							<td>
@@ -515,9 +521,15 @@
 		background: var(--accent, hsl(var(--hsl-content) / 0.2));
 	}
 
-	.stat-tile[data-accent='block'] { --accent: hsl(var(--hsl-negative)); }
-	.stat-tile[data-accent='log'] { --accent: hsl(var(--hsl-warning)); }
-	.stat-tile[data-accent='allow'] { --accent: hsl(var(--hsl-positive)); }
+	.stat-tile[data-accent='block'] {
+		--accent: hsl(var(--hsl-negative));
+	}
+	.stat-tile[data-accent='log'] {
+		--accent: hsl(var(--hsl-warning));
+	}
+	.stat-tile[data-accent='allow'] {
+		--accent: hsl(var(--hsl-positive));
+	}
 
 	.stat-tile[data-accent='total'] {
 		background: linear-gradient(135deg, hsl(var(--hsl-primary) / 0.12) 0%, hsl(var(--hsl-accent) / 0.12) 100%);
@@ -583,13 +595,25 @@
 		transition: width var(--timing-normal) ease;
 	}
 
-	.stat-tile[data-accent='block'] .share-bar > span { background: hsl(var(--hsl-negative)); }
-	.stat-tile[data-accent='log'] .share-bar > span { background: hsl(var(--hsl-warning)); }
-	.stat-tile[data-accent='allow'] .share-bar > span { background: hsl(var(--hsl-positive)); }
+	.stat-tile[data-accent='block'] .share-bar > span {
+		background: hsl(var(--hsl-negative));
+	}
+	.stat-tile[data-accent='log'] .share-bar > span {
+		background: hsl(var(--hsl-warning));
+	}
+	.stat-tile[data-accent='allow'] .share-bar > span {
+		background: hsl(var(--hsl-positive));
+	}
 
-	.share-bar[data-action='block'] > span { background: hsl(var(--hsl-negative)); }
-	.share-bar[data-action='log'] > span { background: hsl(var(--hsl-warning)); }
-	.share-bar[data-action='allow'] > span { background: hsl(var(--hsl-positive)); }
+	.share-bar[data-action='block'] > span {
+		background: hsl(var(--hsl-negative));
+	}
+	.share-bar[data-action='log'] > span {
+		background: hsl(var(--hsl-warning));
+	}
+	.share-bar[data-action='allow'] > span {
+		background: hsl(var(--hsl-positive));
+	}
 
 	/* Panels */
 	.panel-head {
@@ -657,9 +681,15 @@
 		border-radius: 0.25rem;
 	}
 
-	.legend-item[data-action='block'] .legend-dot { background: hsl(var(--hsl-negative)); }
-	.legend-item[data-action='log'] .legend-dot { background: hsl(var(--hsl-warning)); }
-	.legend-item[data-action='allow'] .legend-dot { background: hsl(var(--hsl-positive)); }
+	.legend-item[data-action='block'] .legend-dot {
+		background: hsl(var(--hsl-negative));
+	}
+	.legend-item[data-action='log'] .legend-dot {
+		background: hsl(var(--hsl-warning));
+	}
+	.legend-item[data-action='allow'] .legend-dot {
+		background: hsl(var(--hsl-positive));
+	}
 
 	/* Top-rules table */
 	.rule-cell {

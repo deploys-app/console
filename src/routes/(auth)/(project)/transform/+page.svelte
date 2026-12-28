@@ -17,13 +17,15 @@
 	const { can } = getPermissionContext()
 	$effect(() => {
 		if (!can('transform.set')) return
-		return registerPageActions([{
-			id: 'transform-list:create',
-			label: 'Configure transform',
-			icon: 'fa-plus',
-			keywords: 'create new add configure transform',
-			href: `/transform/create?project=${project}`
-		}])
+		return registerPageActions([
+			{
+				id: 'transform-list:create',
+				label: 'Configure transform',
+				icon: 'fa-plus',
+				keywords: 'create new add configure transform',
+				href: `/transform/create?project=${project}`
+			}
+		])
 	})
 
 	const hasPending = $derived(zones.some((z: Api.TransformZone) => z.status === 'pending'))
@@ -31,17 +33,20 @@
 	// While any zone is still being applied/removed by the deployer, poll
 	// transform.list so the spinner resolves to its settled state on its own
 	// (mirrors the cache/WAF index polling pattern).
-	onMount(() => api.intervalInvalidate(async () => {
-		if (!hasPending) return
-		await api.invalidate('transform.list')
-	}, 3000))
+	onMount(() =>
+		api.intervalInvalidate(async () => {
+			if (!hasPending) return
+			await api.invalidate('transform.list')
+		}, 3000)
+	)
 </script>
 
 <div class="page-head">
 	<div>
 		<h4><strong>Transform</strong></h4>
 		<p class="page-sub">
-			{zones.length} {zones.length === 1 ? 'transform zone' : 'transform zones'}
+			{zones.length}
+			{zones.length === 1 ? 'transform zone' : 'transform zones'}
 		</p>
 	</div>
 	<div class="head-actions">
@@ -54,11 +59,9 @@
 
 <div class="panel is-level-300">
 	<p class="text-content/55 text-sm mb-4">
-		Transforms declaratively rewrite requests and responses at the proxy edge —
-		set or remove headers, rewrite the path or query, redirect, set a status, or
-		apply CORS, each scoped by an optional CEL condition. v1 runs on edge cache
-		misses; editing a response transform may need a cache purge to apply to
-		already-cached objects.
+		Transforms declaratively rewrite requests and responses at the proxy edge — set or remove headers, rewrite the path
+		or query, redirect, set a status, or apply CORS, each scoped by an optional CEL condition. v1 runs on edge cache
+		misses; editing a response transform may need a cache purge to apply to already-cached objects.
 	</p>
 	<div class="table-container">
 		<table class="table is-variant-compact">
@@ -75,7 +78,10 @@
 				{#each zones as zone (zone.location)}
 					<tr>
 						<td>
-							<a href={`/transform/manage?project=${project}&location=${encodeURIComponent(zone.location)}`} class="link font-mono">{zone.location}</a>
+							<a
+								href={`/transform/manage?project=${project}&location=${encodeURIComponent(zone.location)}`}
+								class="link font-mono">{zone.location}</a
+							>
 						</td>
 						<td>
 							{#if zone.status === 'pending'}
@@ -105,8 +111,10 @@
 						<td>{zone.transforms?.length ?? 0}</td>
 						<td>
 							<div class="flex gap-1 justify-end">
-								<a class="button is-variant-secondary is-size-small"
-									href={`/transform/manage?project=${project}&location=${encodeURIComponent(zone.location)}`}>
+								<a
+									class="button is-variant-secondary is-size-small"
+									href={`/transform/manage?project=${project}&location=${encodeURIComponent(zone.location)}`}
+								>
 									Manage
 								</a>
 							</div>
@@ -121,7 +129,8 @@
 					hint="Configure transform to start rewriting requests and responses in a location."
 					ctaLabel="Configure transform"
 					ctaHref={`/transform/create?project=${project}`}
-					{error} />
+					{error}
+				/>
 				<ErrorRow span={5} {error} />
 			</tbody>
 		</table>

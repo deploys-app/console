@@ -22,7 +22,8 @@
 	createLabel="Create channel"
 	columns={['Name', 'Type', 'Target', 'Status']}
 	actions
-	key={(it) => it.name}>
+	key={(it) => it.name}
+>
 	{#snippet row(it)}
 		<td>
 			<a class="link cell-name" href="/notification/detail?project={project}&name={it.name}">
@@ -41,7 +42,9 @@
 			{#if it.disabled}
 				<span class="inline-flex items-center gap-2 text-content/60"><i class="fa-solid fa-ban"></i> Disabled</span>
 			{:else}
-				<span class="inline-flex items-center gap-2 text-positive/80"><i class="fa-solid fa-circle text-[0.5rem]"></i> Enabled</span>
+				<span class="inline-flex items-center gap-2 text-positive/80"
+					><i class="fa-solid fa-circle text-[0.5rem]"></i> Enabled</span
+				>
 			{/if}
 		</td>
 		<td>
@@ -49,7 +52,8 @@
 				<a
 					href={can('notification.update') ? `/notification/detail?project=${project}&name=${it.name}` : null}
 					aria-label="Edit"
-					aria-disabled={can('notification.update') ? null : 'true'}>
+					aria-disabled={can('notification.update') ? null : 'true'}
+				>
 					<div class="icon-button">
 						<i class="fa-solid fa-pen"></i>
 					</div>

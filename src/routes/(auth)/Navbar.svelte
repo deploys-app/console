@@ -22,20 +22,20 @@
 	// the browser handles open/toggle, light-dismiss (outside click), and Esc.
 	// We only close it manually after picking an item, since selecting one
 	// navigates/submits rather than dismissing the popover itself.
-	function closeMenu () {
+	function closeMenu() {
 		menu?.hidePopover()
 	}
 
-	function doSignOut () {
+	function doSignOut() {
 		closeMenu()
 		signOut?.submit()
 	}
 
-	function applySystemTheme () {
+	function applySystemTheme() {
 		document.documentElement.classList.toggle('dark', window.matchMedia('(prefers-color-scheme: dark)').matches)
 	}
 
-	function setTheme (value: 'system' | 'light' | 'dark') {
+	function setTheme(value: 'system' | 'light' | 'dark') {
 		theme = value
 		if (value === 'system') {
 			Cookie.remove('theme')
@@ -75,39 +75,57 @@
 	<div class="flex items-center gap-2 ml-auto">
 		<div class="theme-toggle" role="group" aria-label="Theme">
 			<span class="theme-knob" style="transform: translateX({themeIndex * 2}rem)"></span>
-			<button type="button" class={['theme-seg', { on: theme === 'system' }]}
-				aria-pressed={theme === 'system'} aria-label="System theme" title="System"
-				onclick={() => setTheme('system')}>
+			<button
+				type="button"
+				class={['theme-seg', { on: theme === 'system' }]}
+				aria-pressed={theme === 'system'}
+				aria-label="System theme"
+				title="System"
+				onclick={() => setTheme('system')}
+			>
 				<i class="fa-solid fa-desktop"></i>
 			</button>
-			<button type="button" class={['theme-seg', { on: theme === 'light' }]}
-				aria-pressed={theme === 'light'} aria-label="Light theme" title="Light"
-				onclick={() => setTheme('light')}>
+			<button
+				type="button"
+				class={['theme-seg', { on: theme === 'light' }]}
+				aria-pressed={theme === 'light'}
+				aria-label="Light theme"
+				title="Light"
+				onclick={() => setTheme('light')}
+			>
 				<i class="fa-solid fa-sun-bright"></i>
 			</button>
-			<button type="button" class={['theme-seg', { on: theme === 'dark' }]}
-				aria-pressed={theme === 'dark'} aria-label="Dark theme" title="Dark"
-				onclick={() => setTheme('dark')}>
+			<button
+				type="button"
+				class={['theme-seg', { on: theme === 'dark' }]}
+				aria-pressed={theme === 'dark'}
+				aria-label="Dark theme"
+				title="Dark"
+				onclick={() => setTheme('dark')}
+			>
 				<i class="fa-solid fa-moon"></i>
 			</button>
 		</div>
 
 		<div>
 			<button type="button" class="avatar" popovertarget="user-menu" aria-label="Account menu">
-				<img src={profile ? gravatarUrl(profile.email, { default: 'mp' }) : 'https://www.gravatar.com/avatar?d=mp'} alt="profile" width="36" class="rounded-full" crossorigin="anonymous" draggable="false">
+				<img
+					src={profile ? gravatarUrl(profile.email, { default: 'mp' }) : 'https://www.gravatar.com/avatar?d=mp'}
+					alt="profile"
+					width="36"
+					class="rounded-full"
+					crossorigin="anonymous"
+					draggable="false"
+				/>
 			</button>
 
 			<div bind:this={menu} popover id="user-menu" class="popup">
 				<ul class="user-menu">
 					<li>
-						<a class="item block" href="/billing" onclick={closeMenu}>
-							Billing accounts
-						</a>
+						<a class="item block" href="/billing" onclick={closeMenu}> Billing accounts </a>
 					</li>
 					<li>
-						<button type="button" class="item" onclick={doSignOut}>
-							Sign Out
-						</button>
+						<button type="button" class="item" onclick={doSignOut}> Sign Out </button>
 						<form class="hidden" method="POST" action="/auth/signout" bind:this={signOut}>
 							<button>Sign Out</button>
 						</form>
@@ -133,7 +151,9 @@
 		color: hsl(var(--hsl-content) / 0.5);
 		font-size: var(--fs-2);
 		cursor: pointer;
-		transition: border-color var(--timing-faster) ease, background-color var(--timing-faster) ease;
+		transition:
+			border-color var(--timing-faster) ease,
+			background-color var(--timing-faster) ease;
 	}
 
 	.search-trigger:hover {
@@ -299,7 +319,7 @@
 	}
 
 	ul.user-menu > li > .item {
-		padding: .75rem .5rem;
+		padding: 0.75rem 0.5rem;
 	}
 
 	a.item {
@@ -324,7 +344,7 @@
 	}
 
 	ul.user-menu > li:hover {
-		background-color: hsl(var(--hsl-primary)/0.08);
+		background-color: hsl(var(--hsl-primary) / 0.08);
 		cursor: pointer;
 	}
 
@@ -346,7 +366,7 @@
 		justify-content: center;
 		height: calc(var(--height-navbar) - 1rem);
 		width: calc(var(--height-navbar) - 1rem);
-		margin-left: .5rem;
+		margin-left: 0.5rem;
 
 		font-size: 1.5rem;
 		border-radius: 50%;

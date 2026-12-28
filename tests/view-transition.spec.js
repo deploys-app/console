@@ -116,16 +116,13 @@ test.describe('view transitions', () => {
 			// its timer. Do not catch it here — the layout must, in the same turn
 			// startViewTransition returns, or this rejection is unhandled.
 			document.startViewTransition = (callback) => {
-				const ready = Promise.reject(new DOMException(
-					'View transition update callback timed out.',
-					'TimeoutError'
-				))
+				const ready = Promise.reject(new DOMException('View transition update callback timed out.', 'TimeoutError'))
 				const update = Promise.resolve(callback())
 				return {
 					ready,
 					updateCallbackDone: update,
 					finished: update.then(() => undefined),
-					skipTransition () {}
+					skipTransition() {}
 				}
 			}
 		})

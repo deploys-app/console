@@ -3,10 +3,7 @@ import api from '#lib/api/index.ts'
 import type { LayoutLoad } from './$types'
 
 export const load: LayoutLoad = async ({ fetch, url, data }) => {
-	const [
-		me,
-		projects
-	] = await Promise.all([
+	const [me, projects] = await Promise.all([
 		api.invoke<Api.Profile>('me.get', {}, fetch),
 		api.invoke<Api.List<Api.Project>>('project.list', {}, fetch)
 	])
@@ -23,9 +20,7 @@ export const load: LayoutLoad = async ({ fetch, url, data }) => {
 			if (data.hasToken && !isRoot) {
 				error(401, 'unauthorized')
 			}
-			redirect(302, isRoot
-				? '/auth/signin'
-				: `/auth/signin?redirect=${encodeURIComponent(next)}`)
+			redirect(302, isRoot ? '/auth/signin' : `/auth/signin?redirect=${encodeURIComponent(next)}`)
 		}
 		error(500, me.error?.message)
 	}

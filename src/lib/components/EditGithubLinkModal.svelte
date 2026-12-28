@@ -11,7 +11,7 @@
 	interface Props {
 		project: string
 		/** selectable service accounts in the project */
-		serviceAccounts: { sid: string, name: string }[]
+		serviceAccounts: { sid: string; name: string }[]
 		/** called after a successful update so the parent can reload the link list */
 		onsaved: () => void
 	}
@@ -44,13 +44,11 @@
 		serviceAccounts.map((sa) => ({ value: sa.sid, label: `${sa.sid} — ${sa.name}` }))
 	)
 
-	const workflowHref = $derived(
-		`/github/workflow?project=${project}&repo=${encodeURIComponent(repository)}`
-	)
+	const workflowHref = $derived(`/github/workflow?project=${project}&repo=${encodeURIComponent(repository)}`)
 
 	const canSubmit = $derived(serviceAccount !== '' && !submitting)
 
-	export function open (link: Api.GithubLink): void {
+	export function open(link: Api.GithubLink): void {
 		repositoryId = link.repositoryId
 		repository = link.repository
 		serviceAccount = link.serviceAccount
@@ -64,15 +62,15 @@
 		isActive = true
 	}
 
-	function close () {
+	function close() {
 		isActive = false
 	}
 
-	function onBackdrop (e: MouseEvent) {
+	function onBackdrop(e: MouseEvent) {
 		if (e.target === e.currentTarget) close()
 	}
 
-	async function save () {
+	async function save() {
 		if (!canSubmit) return
 
 		submitting = true
@@ -81,13 +79,17 @@
 		const branch = trigger === 'pr' ? '' : productionBranch.trim()
 
 		try {
-			const resp = await api.invoke('github.update', {
-				project,
-				repositoryId,
-				serviceAccount,
-				productionBranch: branch,
-				trigger
-			}, fetch)
+			const resp = await api.invoke(
+				'github.update',
+				{
+					project,
+					repositoryId,
+					serviceAccount,
+					productionBranch: branch,
+					trigger
+				},
+				fetch
+			)
 			if (!resp.ok) {
 				errorMessage = resp.error?.message ?? 'Failed to update the link.'
 				return
@@ -119,11 +121,12 @@
 		{#if savedWorkflowChanged}
 			<h4><strong>Link updated</strong></h4>
 			<p class="text-content/50 text-sm mt-1">
-				The deploy trigger or production branch changed. The workflow file already
-				in <span class="font-mono">{repository}</span> still has the old
+				The deploy trigger or production branch changed. The workflow file already in <span class="font-mono"
+					>{repository}</span
+				>
+				still has the old
 				<span class="font-mono">on:</span> block — recreate
-				<span class="font-mono">.github/workflows/deploy.yaml</span> and commit it
-				so it runs for the right events.
+				<span class="font-mono">.github/workflows/deploy.yaml</span> and commit it so it runs for the right events.
 			</p>
 
 			<div class="flex items-center gap-3 mt-6">
@@ -131,16 +134,14 @@
 					<i class="fa-solid fa-diagram-project"></i>
 					Recreate workflow
 				</a>
-				<button class="button is-variant-secondary" onclick={close} type="button">
-					Close
-				</button>
+				<button class="button is-variant-secondary" onclick={close} type="button"> Close </button>
 			</div>
 		{:else}
 			<h4><strong>Edit link</strong></h4>
 			<p class="text-content/50 text-sm mt-1">
 				Change the deploy identity, trigger, and production branch for
-				<span class="font-mono">{repository}</span>. The repository and installation
-				can't be changed — unlink and relink to move to a different repository.
+				<span class="font-mono">{repository}</span>. The repository and installation can't be changed — unlink and
+				relink to move to a different repository.
 			</p>
 
 			<div class="grid gap-4 mt-4">
@@ -150,18 +151,14 @@
 						id="edit-link-service-account"
 						bind:value={serviceAccount}
 						options={serviceAccountOptions}
-						placeholder="Select a service account" />
-					<p class="text-content/50 text-sm mt-1">
-						Workflows deploy as this identity.
-					</p>
+						placeholder="Select a service account"
+					/>
+					<p class="text-content/50 text-sm mt-1">Workflows deploy as this identity.</p>
 				</div>
 
 				<div class="field">
 					<label for="edit-link-trigger">Deploy trigger</label>
-					<Select
-						id="edit-link-trigger"
-						bind:value={trigger}
-						options={triggerOptions} />
+					<Select id="edit-link-trigger" bind:value={trigger} options={triggerOptions} />
 					<p class="text-content/50 text-sm mt-1">
 						{#if trigger === 'pr'}
 							Only pull requests deploy (each a preview). Pushes to any branch are rejected — no production deploys.
@@ -176,7 +173,13 @@
 				<div class="field">
 					<label for="edit-link-production-branch">Production branch</label>
 					<div class="input">
-						<input id="edit-link-production-branch" class="font-mono" bind:value={productionBranch} placeholder="main" disabled={trigger === 'pr'}>
+						<input
+							id="edit-link-production-branch"
+							class="font-mono"
+							bind:value={productionBranch}
+							placeholder="main"
+							disabled={trigger === 'pr'}
+						/>
 					</div>
 					<p class="text-content/50 text-sm mt-1">
 						{#if trigger === 'pr'}
@@ -193,18 +196,10 @@
 			</div>
 
 			<div class="flex items-center gap-3 mt-6">
-				<button
-					class={['button', { 'is-loading': submitting }]}
-					disabled={!canSubmit}
-					onclick={save}
-					type="button">
+				<button class={['button', { 'is-loading': submitting }]} disabled={!canSubmit} onclick={save} type="button">
 					Save
 				</button>
-				<button
-					class="button is-variant-secondary"
-					disabled={submitting}
-					onclick={close}
-					type="button">
+				<button class="button is-variant-secondary" disabled={submitting} onclick={close} type="button">
 					Cancel
 				</button>
 			</div>

@@ -56,7 +56,7 @@ export const palette: string[] = [
  * Round a span up to a "nice" number (1, 2, 5 × 10ⁿ) — the classic axis-tick
  * rounding so gridlines land on readable values.
  */
-function niceNum (range: number, round: boolean): number {
+function niceNum(range: number, round: boolean): number {
 	const exp = Math.floor(Math.log10(range))
 	const frac = range / Math.pow(10, exp)
 	let nice
@@ -75,7 +75,7 @@ function niceNum (range: number, round: boolean): number {
 /**
  * Compute a y-axis scale with round tick values covering [min, max].
  */
-export function niceScale (min: number, max: number, targetTicks = 5): { min: number, max: number, ticks: number[] } {
+export function niceScale(min: number, max: number, targetTicks = 5): { min: number; max: number; ticks: number[] } {
 	if (!Number.isFinite(min) || !Number.isFinite(max)) {
 		min = 0
 		max = 1
@@ -101,14 +101,14 @@ const GIB = MIB * 1024
 const TIB = GIB * 1024
 
 /** Trim to at most `digits` decimals, dropping trailing zeros. */
-function trim (v: number, digits = 2): string {
+function trim(v: number, digits = 2): string {
 	return Number(v.toFixed(digits)).toString()
 }
 
 /**
  * Binary byte formatting (Ki/Mi/Gi/Ti) for axis labels and tooltips.
  */
-export function formatBytes (v: number): string {
+export function formatBytes(v: number): string {
 	const a = Math.abs(v)
 	if (a >= TIB) return trim(v / TIB) + 'Ti'
 	if (a >= GIB) return trim(v / GIB) + 'Gi'
@@ -120,7 +120,7 @@ export function formatBytes (v: number): string {
 /**
  * Compact, locale-aware number for non-byte axes (vCPU-seconds, rps, counts).
  */
-export function formatNumber (v: number): string {
+export function formatNumber(v: number): string {
 	if (!Number.isFinite(v)) return '0'
 	const a = Math.abs(v)
 	if (a >= 1_000_000) return trim(v / 1_000_000) + 'M'
@@ -138,7 +138,7 @@ interface Pt {
  * spline converted to cubic béziers for organic curves; otherwise straight
  * segments.
  */
-export function linePath (pts: Pt[], smooth = false): string {
+export function linePath(pts: Pt[], smooth = false): string {
 	if (pts.length === 0) return ''
 	if (pts.length === 1) return `M${pts[0].x},${pts[0].y}`
 	if (!smooth) {
@@ -163,7 +163,7 @@ export function linePath (pts: Pt[], smooth = false): string {
  * Build a closed area path: the line across the top, then down to `baseY` and
  * back. Returns '' for fewer than two points (nothing meaningful to fill).
  */
-export function areaPath (pts: Pt[], baseY: number, smooth = false): string {
+export function areaPath(pts: Pt[], baseY: number, smooth = false): string {
 	if (pts.length < 2) return ''
 	const top = linePath(pts, smooth)
 	return `${top}L${pts[pts.length - 1].x},${baseY}L${pts[0].x},${baseY}Z`

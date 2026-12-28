@@ -265,7 +265,7 @@ const nameByCode: Record<string, string> = Object.fromEntries(countries.map((c) 
  * Label combining code and name, e.g. `"TH — Thailand"`. Falls back to the bare
  * code for unknown values.
  */
-export function countryLabel (code: string): string {
+export function countryLabel(code: string): string {
 	const c = String(code ?? '').toUpperCase()
 	const name = nameByCode[c]
 	return name ? `${c} — ${name}` : code

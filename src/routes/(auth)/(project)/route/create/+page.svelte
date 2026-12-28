@@ -38,27 +38,28 @@
 	const showHostOverride = $derived(form.targetPrefix === 'http://')
 
 	let domains = $state<Api.Domain[]>([])
-	let deployments = $state<{ name: string, paused: boolean }[]>([])
+	let deployments = $state<{ name: string; paused: boolean }[]>([])
 
 	const selectedDomain = $derived(domains.find((x) => x.domain === form.domain))
 
 	// Paused deployments stay selectable so a route can be wired up ahead of a
 	// resume, but the picker flags them and we warn that traffic won't flow until
 	// the deployment is running again.
-	const deploymentOptions = $derived(deployments.map((d) => ({
-		value: d.name,
-		label: d.name,
-		dot: (d.paused ? 'warning' : 'positive') as 'warning' | 'positive',
-		badge: d.paused ? 'Paused' : undefined,
-		badgeTone: 'warning' as const
-	})))
-
-	const selectedDeploymentPaused = $derived(
-		form.targetPrefix === 'deployment://' &&
-		deployments.some((d) => d.name === form.targetValue && d.paused)
+	const deploymentOptions = $derived(
+		deployments.map((d) => ({
+			value: d.name,
+			label: d.name,
+			dot: (d.paused ? 'warning' : 'positive') as 'warning' | 'positive',
+			badge: d.paused ? 'Paused' : undefined,
+			badgeTone: 'warning' as const
+		}))
 	)
 
-	async function fetchDomains () {
+	const selectedDeploymentPaused = $derived(
+		form.targetPrefix === 'deployment://' && deployments.some((d) => d.name === form.targetValue && d.paused)
+	)
+
+	async function fetchDomains() {
 		domains = []
 		form.domain = ''
 
@@ -68,11 +69,10 @@
 			return
 		}
 		const list = resp.result?.items ?? []
-		domains = list
-			.filter((x) => x.status === 'success')
+		domains = list.filter((x) => x.status === 'success')
 	}
 
-	async function fetchDeployments () {
+	async function fetchDeployments() {
 		deployments = []
 		form.targetValue = ''
 
@@ -89,14 +89,14 @@
 			.map((x) => ({ name: x.name, paused: x.action === 'pause' }))
 	}
 
-	function fetchLocationData () {
+	function fetchLocationData() {
 		fetchDomains()
 		fetchDeployments()
 	}
 
 	let saving = $state(false)
 
-	async function save (e: SubmitEvent) {
+	async function save(e: SubmitEvent) {
 		e.preventDefault()
 
 		if (saving) {
@@ -113,22 +113,26 @@
 
 		saving = true
 		try {
-			const resp = await api.invoke('route.createV2', {
-				project,
-				location: form.location,
-				domain,
-				path: form.path,
-				target: `${form.targetPrefix}${form.targetValue}`,
-				config: {
-					host: showHostOverride ? form.config.host.trim() : '',
-					basicAuth: form.config.enableBasicAuth
-						? {
-							user: form.config.basicAuth.user,
-							password: form.config.basicAuth.password
-						}
-						: null
-				}
-			}, fetch)
+			const resp = await api.invoke(
+				'route.createV2',
+				{
+					project,
+					location: form.location,
+					domain,
+					path: form.path,
+					target: `${form.targetPrefix}${form.targetValue}`,
+					config: {
+						host: showHostOverride ? form.config.host.trim() : '',
+						basicAuth: form.config.enableBasicAuth
+							? {
+									user: form.config.basicAuth.user,
+									password: form.config.basicAuth.password
+								}
+							: null
+					}
+				},
+				fetch
+			)
 			if (!resp.ok) {
 				modal.error({ error: resp.error })
 				return
@@ -149,7 +153,7 @@
 	</div>
 </div>
 
-<br>
+<br />
 <div class="page-head">
 	<div>
 		<h4><strong>Create route</strong></h4>
@@ -167,7 +171,8 @@
 				onchange={fetchLocationData}
 				required
 				placeholder="Select Location"
-				options={locations.map((it) => ({ value: it.id, label: it.id }))} />
+				options={locations.map((it) => ({ value: it.id, label: it.id }))}
+			/>
 		</div>
 
 		{#if form.location}
@@ -178,15 +183,22 @@
 					bind:value={form.domain}
 					required
 					placeholder="Select Domain"
-					options={domains.map((it) => ({ value: it.domain, label: (it.wildcard ? '*.' : '') + it.domain }))} />
+					options={domains.map((it) => ({ value: it.domain, label: (it.wildcard ? '*.' : '') + it.domain }))}
+				/>
 			</div>
 
 			{#if selectedDomain?.wildcard}
 				<div class="field">
 					<label for="input-subdomain">Subdomain</label>
 					<div class="input -has-icon-right">
-						<input id="input-subdomain" bind:value={form.subdomain}>
-						<input class="icon -is-right px-2 w-auto" value={`.${form.domain}`} size={form.domain.length} readonly disabled>
+						<input id="input-subdomain" bind:value={form.subdomain} />
+						<input
+							class="icon -is-right px-2 w-auto"
+							value={`.${form.domain}`}
+							size={form.domain.length}
+							readonly
+							disabled
+						/>
 					</div>
 				</div>
 			{/if}
@@ -194,7 +206,7 @@
 			<div class="field">
 				<label for="input-path">Path</label>
 				<div class="input">
-					<input id="input-path" bind:value={form.path}>
+					<input id="input-path" bind:value={form.path} />
 				</div>
 			</div>
 
@@ -203,14 +215,15 @@
 				<Select
 					id="input-target_prefix"
 					bind:value={form.targetPrefix}
-					onchange={() => form.targetValue = ''}
+					onchange={() => (form.targetValue = '')}
 					required
 					placeholder="Select Type"
 					options={[
 						{ value: 'deployment://', label: 'Deployment' },
 						{ value: 'redirect://', label: 'Redirect' },
 						{ value: 'http://', label: 'External server (HTTP)' }
-					]} />
+					]}
+				/>
 			</div>
 
 			{#if form.targetPrefix === 'deployment://'}
@@ -221,7 +234,8 @@
 						bind:value={form.targetValue}
 						required
 						placeholder="Select Deployment"
-						options={deploymentOptions} />
+						options={deploymentOptions}
+					/>
 					{#if selectedDeploymentPaused}
 						<p class="page-sub text-warning flex items-center gap-2">
 							<i class="fa-solid fa-triangle-exclamation"></i>
@@ -233,7 +247,7 @@
 				<div class="field">
 					<label for="input-target_value">Value</label>
 					<div class="input">
-						<input id="input-target_value" bind:value={form.targetValue} placeholder={targetPlaceholder} required>
+						<input id="input-target_value" bind:value={form.targetValue} placeholder={targetPlaceholder} required />
 					</div>
 					{#if targetHint}
 						<p class="page-sub">{targetHint}</p>
@@ -249,15 +263,18 @@
 				<div class="field">
 					<label for="input-host">Host header override</label>
 					<div class="input">
-						<input id="input-host" bind:value={form.config.host} placeholder="leave empty to keep the request's Host">
+						<input id="input-host" bind:value={form.config.host} placeholder="leave empty to keep the request's Host" />
 					</div>
-					<p class="page-sub">Override the <code>Host</code> header sent to the upstream — useful when the backend serves content by host name. A bare hostname or IP, optional <code>:port</code>.</p>
+					<p class="page-sub">
+						Override the <code>Host</code> header sent to the upstream — useful when the backend serves content by host
+						name. A bare hostname or IP, optional <code>:port</code>.
+					</p>
 				</div>
 			{/if}
 
 			<div class="field">
 				<div class="checkbox">
-					<input id="input-enable_basic_auth" type="checkbox" bind:checked={form.config.enableBasicAuth}>
+					<input id="input-enable_basic_auth" type="checkbox" bind:checked={form.config.enableBasicAuth} />
 					<label for="input-enable_basic_auth">Basic Auth</label>
 				</div>
 			</div>
@@ -266,21 +283,27 @@
 				<div class="field">
 					<label for="input-basic_auth_user">User</label>
 					<div class="input">
-						<input id="input-basic_auth_user" bind:value={form.config.basicAuth.user} required>
+						<input id="input-basic_auth_user" bind:value={form.config.basicAuth.user} required />
 					</div>
 				</div>
 
 				<div class="field">
 					<label for="input-basic_auth_password">Password</label>
 					<div class="input">
-						<input id="input-basic_auth_password" type="password" bind:value={form.config.basicAuth.password} required>
+						<input
+							id="input-basic_auth_password"
+							type="password"
+							bind:value={form.config.basicAuth.password}
+							required
+						/>
 					</div>
 				</div>
 			{/if}
 
-			<hr>
+			<hr />
 
-			<GuardedButton permission="route.create" type="submit" class="button mr-auto" loading={saving}>Save</GuardedButton>
+			<GuardedButton permission="route.create" type="submit" class="button mr-auto" loading={saving}>Save</GuardedButton
+			>
 		{/if}
 	</form>
 </div>
