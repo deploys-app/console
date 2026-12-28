@@ -41,7 +41,8 @@
   },
   "type": "module",
   "imports": {
-    "#lib/*": "./src/lib/*"
+    "#lib/*": "./src/lib/*",
+    "#style/*": "./src/style/*"
   },
   "dependencies": {
     "@svelte-plugins/datepicker": "^1.0.11",

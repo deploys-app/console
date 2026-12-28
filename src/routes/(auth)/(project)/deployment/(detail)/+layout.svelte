@@ -98,7 +98,7 @@
 	</div>
 	<div class="tabs is-variant-underline w-full max-lg:hidden">
 		{#each tabs as t (t.path)}
-			<a class="tab-button" class:is-active={page.url.pathname === t.path} href={tabHref(t.path)}>
+			<a class={['tab-button', { 'is-active': page.url.pathname === t.path }]} href={tabHref(t.path)}>
 				{t.label}
 			</a>
 		{/each}

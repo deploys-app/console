@@ -118,12 +118,12 @@
 		<div class="flex items-center gap-3">
 			<span class="text-content/70 text-sm">Match when</span>
 			<div class="tabs is-variant-underline" role="tablist" aria-label="Combine conditions">
-				<button type="button" class="tab-button" class:is-active={combinator === 'and'}
+				<button type="button" class={['tab-button', { 'is-active': combinator === 'and' }]}
 					role="tab" aria-selected={combinator === 'and'}
 					onclick={() => (combinator = 'and')}>
 					<span>ALL (AND)</span>
 				</button>
-				<button type="button" class="tab-button" class:is-active={combinator === 'or'}
+				<button type="button" class={['tab-button', { 'is-active': combinator === 'or' }]}
 					role="tab" aria-selected={combinator === 'or'}
 					onclick={() => (combinator = 'or')}>
 					<span>ANY (OR)</span>

@@ -718,8 +718,7 @@
 				{#if showRegistryPullNew}
 					{#if canProvisionRegistryPull}
 						<button
-							class="button is-variant-secondary"
-							class:is-loading={creatingRegistryPull}
+							class={['button is-variant-secondary', { 'is-loading': creatingRegistryPull }]}
 							disabled={creatingRegistryPull}
 							onclick={createRegistryPullSecret}
 							title="Create a registry-pull service account and pull secret in this location"

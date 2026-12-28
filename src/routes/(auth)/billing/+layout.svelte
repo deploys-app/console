@@ -48,7 +48,7 @@
 	{#if tabs.length > 0}
 		<nav class="portal-tabs" aria-label="Billing account sections">
 			{#each tabs as tab (tab.label)}
-				<a class="portal-tab" class:is-active={isActive(tab)} href={tab.path}>
+				<a class={['portal-tab', { 'is-active': isActive(tab) }]} href={tab.path}>
 					<i class="fa-solid {tab.icon}"></i>
 					<span>{tab.label}</span>
 				</a>

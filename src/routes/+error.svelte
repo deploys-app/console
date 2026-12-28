@@ -7,7 +7,7 @@
 	//
 	// The (auth) layout failed to load, so its chrome and global stylesheet aren't
 	// mounted here — import the stylesheet directly so this page is themed.
-	import '$style/app.css'
+	import '#style/app.css'
 	import { page } from '$app/state'
 
 	const isUnauth = $derived(page.status === 401)

@@ -228,13 +228,13 @@
 
 	const optionId = (i: number) => `${id ?? 'opt'}-opt-${i}`
 
-	function clickOutside (node: HTMLElement, handler: () => void): { destroy(): void } {
-		function onDown (e: MouseEvent) {
-			if (e.target instanceof Node && !node.contains(e.target)) handler()
-		}
-		document.addEventListener('mousedown', onDown)
-		return {
-			destroy () { document.removeEventListener('mousedown', onDown) }
+	function clickOutside (handler: () => void) {
+		return (node: HTMLElement) => {
+			function onDown (e: MouseEvent) {
+				if (e.target instanceof Node && !node.contains(e.target)) handler()
+			}
+			document.addEventListener('mousedown', onDown)
+			return () => document.removeEventListener('mousedown', onDown)
 		}
 	}
 
@@ -246,7 +246,7 @@
 	})
 </script>
 
-<div class="os-box" use:clickOutside={close}>
+<div class="os-box" {@attach clickOutside(close)}>
 	<!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
 	<div class="os-control input" onclick={() => inputEl?.focus()}>
 		{#if multi}
@@ -276,7 +276,7 @@
 			onfocus={onFocus}
 			oninput={onInput}
 			onkeydown={onKeydown}>
-		<i class="fa-solid fa-chevron-down os-chevron" class:is-open={open}></i>
+		<i class={['fa-solid fa-chevron-down os-chevron', { 'is-open': open }]}></i>
 	</div>
 
 	{#if open}
@@ -287,9 +287,7 @@
 					role="option"
 					tabindex="-1"
 					aria-selected={!multi && value === o.value}
-					class="os-option"
-					class:is-active={i === activeIndex}
-					class:is-selected={!multi && value === o.value}
+					class={['os-option', { 'is-active': i === activeIndex, 'is-selected': !multi && value === o.value }]}
 					onmouseenter={() => (activeIndex = i)}
 					onmousedown={(e) => { e.preventDefault(); commit(o) }}>
 					<span class="truncate">

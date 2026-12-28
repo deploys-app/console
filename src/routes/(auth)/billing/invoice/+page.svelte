@@ -198,8 +198,7 @@
 		<div class="flex items-center gap-3">
 			<InvoiceStatusBadge status={invoice.status} />
 			<button
-				class="button is-variant-secondary is-icon-left"
-				class:is-loading={downloading}
+				class={['button is-variant-secondary is-icon-left', { 'is-loading': downloading }]}
 				disabled={downloading}
 				onclick={downloadPDF}
 			>
@@ -208,8 +207,7 @@
 			</button>
 			{#if invoice.status === 'paid'}
 				<button
-					class="button is-variant-secondary is-icon-left"
-					class:is-loading={downloadingReceipt}
+					class={['button is-variant-secondary is-icon-left', { 'is-loading': downloadingReceipt }]}
 					disabled={downloadingReceipt}
 					onclick={downloadReceipt}
 				>
@@ -226,8 +224,7 @@
 					onchange={onCertChange}
 				>
 				<button
-					class="button is-variant-secondary is-icon-left"
-					class:is-loading={attachingCert}
+					class={['button is-variant-secondary is-icon-left', { 'is-loading': attachingCert }]}
 					disabled={attachingCert}
 					onclick={() => elCert?.click()}
 				>

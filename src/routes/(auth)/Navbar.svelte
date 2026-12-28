@@ -75,17 +75,17 @@
 	<div class="flex items-center gap-2 ml-auto">
 		<div class="theme-toggle" role="group" aria-label="Theme">
 			<span class="theme-knob" style="transform: translateX({themeIndex * 2}rem)"></span>
-			<button type="button" class="theme-seg" class:on={theme === 'system'}
+			<button type="button" class={['theme-seg', { on: theme === 'system' }]}
 				aria-pressed={theme === 'system'} aria-label="System theme" title="System"
 				onclick={() => setTheme('system')}>
 				<i class="fa-solid fa-desktop"></i>
 			</button>
-			<button type="button" class="theme-seg" class:on={theme === 'light'}
+			<button type="button" class={['theme-seg', { on: theme === 'light' }]}
 				aria-pressed={theme === 'light'} aria-label="Light theme" title="Light"
 				onclick={() => setTheme('light')}>
 				<i class="fa-solid fa-sun-bright"></i>
 			</button>
-			<button type="button" class="theme-seg" class:on={theme === 'dark'}
+			<button type="button" class={['theme-seg', { on: theme === 'dark' }]}
 				aria-pressed={theme === 'dark'} aria-label="Dark theme" title="Dark"
 				onclick={() => setTheme('dark')}>
 				<i class="fa-solid fa-moon"></i>

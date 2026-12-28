@@ -345,8 +345,8 @@
 				</thead>
 				<tbody>
 					{#each topRules as rule (rule.ruleId)}
-						{@const meta = ruleMeta.get(rule.ruleId)}
-						{@const action = meta?.action ?? rule.action}
+						{const meta = $derived(ruleMeta.get(rule.ruleId))}
+						{const action = $derived(meta?.action ?? rule.action)}
 						<tr>
 							<td>
 								<div class="rule-cell">

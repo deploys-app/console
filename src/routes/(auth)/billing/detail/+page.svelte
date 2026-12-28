@@ -50,7 +50,7 @@
 
 <div class="grid gap-6">
 	<!-- Amount due hero — the accountant's primary concern -->
-	<div class="panel is-level-300 hero" class:is-due={amountDue > 0}>
+	<div class={['panel is-level-300 hero', { 'is-due': amountDue > 0 }]}>
 		<div class="hero-main">
 			<div class="hero-label">
 				{#if amountDue > 0}

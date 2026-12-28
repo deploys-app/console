@@ -96,7 +96,7 @@ OAuth2 against `auth.deploys.app`. Token stored in httpOnly cookies. `src/hooks.
 
 ### Styling
 
-Tailwind CSS v4 via `@tailwindcss/vite`. The single entry stylesheet is `src/style/app.css` (imported once from `src/routes/(auth)/+layout.svelte` and aliased as `$style`).
+Tailwind CSS v4 via `@tailwindcss/vite`. The single entry stylesheet is `src/style/app.css` (imported once from `src/routes/(auth)/+layout.svelte` as `#style/app.css`, declared under `imports` in `package.json`).
 
 `app.css` is the source of truth for design tokens. It contains:
 - `:root` and `.dark` blocks that hold the raw HSL/spacing/typography/shadow CSS variables.

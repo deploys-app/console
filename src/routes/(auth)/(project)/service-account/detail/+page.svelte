@@ -144,7 +144,7 @@
 
 			<div class="grid gap-4 w-full">
 				<span class="inline-flex mx-auto" title={can('serviceaccount.key.create') ? null : denyTooltip('serviceaccount.key.create')}>
-					<button class="button" class:loading={loadingCreateKey} onclick={createKey} disabled={!can('serviceaccount.key.create') || loadingCreateKey} type="button">
+					<button class={['button', { loading: loadingCreateKey }]} onclick={createKey} disabled={!can('serviceaccount.key.create') || loadingCreateKey} type="button">
 						<i class="fa-solid fa-plus mr-3"></i>
 						Create key
 					</button>

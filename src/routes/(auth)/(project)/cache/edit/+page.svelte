@@ -149,7 +149,7 @@
 			if (e.key === 'Enter' && e.target instanceof HTMLInputElement) e.preventDefault()
 		}
 		node.addEventListener('keydown', onKeydown)
-		return { destroy: () => node.removeEventListener('keydown', onKeydown) }
+		return () => node.removeEventListener('keydown', onKeydown)
 	}
 </script>
 
@@ -176,7 +176,7 @@
 
 	<hr>
 
-	<form class="grid gap-6 w-full" onsubmit={save} use:blockEnterSubmit>
+	<form class="grid gap-6 w-full" onsubmit={save} {@attach blockEnterSubmit}>
 		<div class="field">
 			<label for="override-description">Description</label>
 			<div class="input">
@@ -198,7 +198,7 @@
 				<div class="flex flex-col items-end gap-1">
 					<div class="flex items-center gap-2">
 						<div class="tabs is-variant-underline" role="tablist">
-							<button type="button" class="tab-button" class:is-active={filterMode === 'visual'}
+							<button type="button" class={['tab-button', { 'is-active': filterMode === 'visual' }]}
 								role="tab" aria-selected={filterMode === 'visual'}
 								disabled={!canUseVisual}
 								title={canUseVisual ? undefined : 'This expression can’t be shown in the visual editor'}
@@ -206,7 +206,7 @@
 								<i class="fa-solid fa-sliders mr-2"></i>
 								<span>Visual</span>
 							</button>
-							<button type="button" class="tab-button" class:is-active={filterMode === 'raw'}
+							<button type="button" class={['tab-button', { 'is-active': filterMode === 'raw' }]}
 								role="tab" aria-selected={filterMode === 'raw'}
 								onclick={() => (filterMode = 'raw')}>
 								<i class="fa-solid fa-code mr-2"></i>

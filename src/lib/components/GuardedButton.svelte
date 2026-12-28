@@ -67,8 +67,7 @@
 	</a>
 {:else}
 	<button
-		class={klass}
-		class:is-loading={loading}
+		class={[klass, { 'is-loading': loading }]}
 		{type}
 		{onclick}
 		{title}

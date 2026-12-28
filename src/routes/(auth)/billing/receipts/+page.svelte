@@ -67,8 +67,7 @@
 						<td class="is-hide-mobile">{format.datetime(it.paidAt) || '—'}</td>
 						<td class="is-align-right">
 							<button
-								class="button is-variant-secondary is-size-small is-icon-left"
-								class:is-loading={downloadingId === it.id}
+								class={['button is-variant-secondary is-size-small is-icon-left', { 'is-loading': downloadingId === it.id }]}
 								disabled={downloadingId === it.id}
 								onclick={() => downloadReceipt(it.id)}
 							>

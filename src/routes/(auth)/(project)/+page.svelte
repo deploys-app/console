@@ -165,8 +165,7 @@
 </div>
 {#if invoiceNotice}
 	<div
-		class="invoice-notice"
-		class:is-alert={invoiceNotice.tone === 'alert'}
+		class={['invoice-notice', { 'is-alert': invoiceNotice.tone === 'alert' }]}
 		role={invoiceNotice.tone === 'alert' ? 'alert' : 'status'}
 	>
 		<i class="fa-solid {invoiceNotice.tone === 'alert' ? 'fa-circle-exclamation' : 'fa-triangle-exclamation'}" aria-hidden="true"></i>
@@ -257,7 +256,7 @@
 				<ul class="activity-feed">
 					{#each auditLog.items as it (it.id)}
 						<li class="activity-item">
-							<span class="activity-dot" class:is-fail={it.outcome === 'failure'}
+							<span class={['activity-dot', { 'is-fail': it.outcome === 'failure' }]}
 								title={it.outcome}></span>
 							<div class="activity-body">
 								<div class="activity-line">

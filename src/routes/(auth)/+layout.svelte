@@ -1,7 +1,7 @@
 <script lang="ts">
 	import type { LayoutData } from './$types'
 	import type { Snippet } from 'svelte'
-	import '$style/app.css'
+	import '#style/app.css'
 	import { page } from '$app/state'
 	import api from '#lib/api/index.ts'
 	import { onMount } from 'svelte'
@@ -60,8 +60,7 @@
 
 <svelte:window onkeydown={onWindowKeydown} />
 
-<div class="app-layout"
-	class:is-shown-sidebar={showSidebar}>
+<div class={['app-layout', { 'is-shown-sidebar': showSidebar }]}>
 	<div class="navbar-wrapper">
 		<Navbar {profile} toggleSidebar={() => showSidebar = !showSidebar} openSearch={hasProject ? () => searchModal?.open() : undefined} />
 	</div>

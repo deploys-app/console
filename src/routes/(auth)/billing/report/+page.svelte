@@ -63,17 +63,13 @@
 		scheduleFetch()
 	}
 
-	function clickOutside (node: HTMLElement, handler: () => void) {
-		function onDown (e: MouseEvent) {
-			if (e.target instanceof Node && !node.contains(e.target)) {
-				handler()
+	function clickOutside (handler: () => void) {
+		return (node: HTMLElement) => {
+			function onDown (e: MouseEvent) {
+				if (e.target instanceof Node && !node.contains(e.target)) handler()
 			}
-		}
-		document.addEventListener('mousedown', onDown)
-		return {
-			destroy () {
-				document.removeEventListener('mousedown', onDown)
-			}
+			document.addEventListener('mousedown', onDown)
+			return () => document.removeEventListener('mousedown', onDown)
 		}
 	}
 
@@ -173,8 +169,7 @@
 			<div class="range-group">
 				{#each rangeOptions as opt (opt.value)}
 					<button type="button"
-						class="range-pill"
-						class:is-active={filter.range === opt.value}
+						class={['range-pill', { 'is-active': filter.range === opt.value }]}
 						onclick={() => selectRange(opt.value)}>
 						{opt.label}
 					</button>
@@ -188,10 +183,10 @@
 				<div class="project-filter">
 					<button type="button" class="project-trigger" onclick={() => (filterOpen = !filterOpen)}>
 						<span>{selectedLabel}</span>
-						<i class="fa-solid fa-chevron-down" class:is-open={filterOpen}></i>
+						<i class={['fa-solid fa-chevron-down', { 'is-open': filterOpen }]}></i>
 					</button>
 					{#if filterOpen}
-						<div class="project-popover" use:clickOutside={() => (filterOpen = false)}>
+						<div class="project-popover" {@attach clickOutside(() => (filterOpen = false))}>
 							<div class="project-popover-head">
 								<div class="input -has-icon-left">
 									<span class="icon -is-left"><i class="fa-solid fa-magnifying-glass"></i></span>
@@ -199,7 +194,7 @@
 										type="text"
 										placeholder="Search projects…"
 										bind:value={filterSearch}
-										use:autofocus
+										{@attach autofocus}
 										onkeydown={(e) => { if (e.key === 'Escape') filterOpen = false }}>
 								</div>
 								<div class="project-popover-bulk">
@@ -234,7 +229,7 @@
 		{/if}
 	</div>
 
-	<div class="summary-grid" class:is-loading={loading}>
+	<div class={['summary-grid', { 'is-loading': loading }]}>
 		<div class="summary-card is-primary">
 			<div class="summary-label">Total billing</div>
 			<div class="summary-value">
@@ -282,7 +277,7 @@
 
 	<div class="panel is-level-300">
 		<h5 class="mb-4"><strong>Breakdown</strong></h5>
-		<div class="table-container" class:is-loading={loading}>
+		<div class={['table-container', { 'is-loading': loading }]}>
 			<table class="table">
 				<thead>
 					<tr>

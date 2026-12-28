@@ -16,7 +16,7 @@
 	}
 </script>
 
-<div class="modal" onclick={close} class:is-active={isActive} aria-hidden={!isActive}>
+<div class={['modal', { 'is-active': isActive }]} onclick={close} aria-hidden={!isActive}>
 	<div class="modal-panel">
 		<div class="modal-close" onclick={close} onkeypress={close} tabindex="0" role="button">✕</div>
 		<h4><strong>{group?.name}</strong></h4>

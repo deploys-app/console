@@ -138,9 +138,9 @@
 			</thead>
 			<tbody>
 				{#each deployments as it (`${it.name}-${it.location}`)}
-					{@const type = typeMeta[it.type] ?? { icon: 'fa-cube', label: it.type }}
-					{@const pill = statusPill(it)}
-					{@const autoscale = it.minReplicas > 0 && it.minReplicas !== it.maxReplicas}
+					{const type = $derived(typeMeta[it.type] ?? { icon: 'fa-cube', label: it.type })}
+					{const pill = $derived(statusPill(it))}
+					{const autoscale = $derived(it.minReplicas > 0 && it.minReplicas !== it.maxReplicas)}
 					<tr>
 						<td>
 							<div style="display:flex; align-items:flex-start;">
@@ -192,7 +192,7 @@
 						</td>
 						<td>
 							{#if it.minReplicas > 0}
-								<span class="count-pill" class:is-accent={autoscale}>
+								<span class={['count-pill', { 'is-accent': autoscale }]}>
 									{#if autoscale}
 										<i class="fa-solid fa-arrows-up-down" aria-hidden="true"></i>{it.minReplicas}–{it.maxReplicas}
 									{:else}

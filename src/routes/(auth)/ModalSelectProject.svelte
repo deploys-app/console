@@ -92,7 +92,7 @@
 	}
 </script>
 
-<div class="modal" onclick={onBackdrop} class:is-active={isActive} aria-hidden={!isActive}>
+<div class={['modal', { 'is-active': isActive }]} onclick={onBackdrop} aria-hidden={!isActive}>
 	<div class="modal-panel">
 		<div class="modal-close" onclick={close} onkeypress={close} tabindex="0" role="button">✕</div>
 		<h4>Projects</h4>
@@ -121,7 +121,7 @@
 				</thead>
 				<tbody>
 					{#each filtered as it, i (it.project)}
-					<tr bind:this={rowEls[i]} class:is-highlighted={i === highlighted} onmouseenter={() => highlighted = i}>
+					<tr bind:this={rowEls[i]} class={{ 'is-highlighted': i === highlighted }} onmouseenter={() => highlighted = i}>
 						<td>
 							{#if project === it.project}
 								<i class="fas fa-check text-primary text-xl"></i>

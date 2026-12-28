@@ -242,13 +242,13 @@
 		onchange?.(value)
 	}
 
-	function clickOutside (node: HTMLElement, handler: () => void): { destroy(): void } {
-		function onDown (e: MouseEvent) {
-			if (e.target instanceof Node && !node.contains(e.target)) handler()
-		}
-		document.addEventListener('mousedown', onDown)
-		return {
-			destroy () { document.removeEventListener('mousedown', onDown) }
+	function clickOutside (handler: () => void) {
+		return (node: HTMLElement) => {
+			function onDown (e: MouseEvent) {
+				if (e.target instanceof Node && !node.contains(e.target)) handler()
+			}
+			document.addEventListener('mousedown', onDown)
+			return () => document.removeEventListener('mousedown', onDown)
 		}
 	}
 
@@ -274,9 +274,9 @@
 	})
 </script>
 
-<div bind:this={boxEl} class="select-box {className}" class:is-disabled={disabled} use:clickOutside={close}>
+<div bind:this={boxEl} class={['select-box', className, { 'is-disabled': disabled }]} {@attach clickOutside(close)}>
 	{#if editable}
-		<div class="select-trigger select-trigger-editable" class:is-open={open}>
+		<div class={['select-trigger select-trigger-editable', { 'is-open': open }]}>
 			<!-- A combobox, not a real text field — suppress browser and
 			     password-manager autofill (1Password / LastPass / Bitwarden /
 			     Dashlane). Safari/iOS ignore autocomplete="off", so the input is
@@ -308,7 +308,7 @@
 				onclick={openMenu}>
 			<!-- Decorative; the input above handles keyboard interaction. -->
 			<!-- svelte-ignore a11y_no_static_element_interactions -->
-			<i class="fa-solid fa-chevron-down select-chevron" class:is-open={open}
+			<i class={['fa-solid fa-chevron-down select-chevron', { 'is-open': open }]}
 				onmousedown={(e) => { e.preventDefault(); open ? close() : openMenu(); inputEl?.focus() }}></i>
 		</div>
 	{:else}
@@ -325,7 +325,7 @@
 			{disabled}
 			onclick={() => (open ? close() : openMenu())}
 			onkeydown={onKeydown}>
-			<span class="select-value" class:is-placeholder={!hasSelection}>
+			<span class={['select-value', { 'is-placeholder': !hasSelection }]}>
 				{#if selectedOption?.dot}
 					<span class="select-dot" data-tone={selectedOption.dot}></span>
 				{/if}
@@ -334,7 +334,7 @@
 					<span class="select-badge" data-tone={selectedOption.badgeTone ?? 'muted'}>{selectedOption.badge}</span>
 				{/if}
 			</span>
-			<i class="fa-solid fa-chevron-down select-chevron" class:is-open={open}></i>
+			<i class={['fa-solid fa-chevron-down select-chevron', { 'is-open': open }]}></i>
 		</button>
 	{/if}
 
@@ -352,10 +352,11 @@
 						tabindex="-1"
 						aria-selected={(opt.value ?? '') === value}
 						aria-disabled={opt.disabled || undefined}
-						class="select-option"
-						class:is-active={i === activeIndex}
-						class:is-selected={(opt.value ?? '') === value}
-						class:is-disabled={opt.disabled}
+						class={['select-option', {
+							'is-active': i === activeIndex,
+							'is-selected': (opt.value ?? '') === value,
+							'is-disabled': opt.disabled
+						}]}
 						onmouseenter={() => { if (isSelectable(i)) activeIndex = i }}
 						onclick={() => commit(opt)}>
 						{#if opt.dot}

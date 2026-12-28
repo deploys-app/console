@@ -556,8 +556,7 @@ ${withBlock()}
 						{#each buildTypeOptions as opt (opt.value)}
 							<button
 								type="button"
-								class="seg-btn"
-								class:is-active={gen.buildType === opt.value}
+								class={['seg-btn', { 'is-active': gen.buildType === opt.value }]}
 								aria-label={opt.label}
 								aria-pressed={gen.buildType === opt.value}
 								onclick={() => (gen.buildType = opt.value)}>
@@ -682,8 +681,7 @@ ${withBlock()}
 							</div>
 							{#if canProvisionPullSecret}
 								<button
-									class="button is-variant-secondary"
-									class:is-loading={creatingPullSecret}
+									class={['button is-variant-secondary', { 'is-loading': creatingPullSecret }]}
 									disabled={creatingPullSecret || !gen.location}
 									onclick={createPullSecret}
 									title="Create a dedicated pull-only service account and pull secret in this location"

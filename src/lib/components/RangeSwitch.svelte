@@ -13,8 +13,7 @@
 	{#each RANGE_OPTIONS as opt (opt.value)}
 		<button
 			type="button"
-			class="range-btn"
-			class:is-active={value === opt.value}
+			class={['range-btn', { 'is-active': value === opt.value }]}
 			aria-pressed={value === opt.value}
 			onclick={() => onselect(opt.value)}>{opt.label}</button>
 	{/each}

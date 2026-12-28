@@ -242,7 +242,7 @@
 			<label for="input-outcomes">Outcomes</label>
 			<div class="suggestions">
 				{#each OUTCOME_SUGGESTIONS as s (s)}
-					<button type="button" class="suggestion" class:is-selected={form.outcomes.includes(s)}
+					<button type="button" class={['suggestion', { 'is-selected': form.outcomes.includes(s) }]}
 						onclick={() => form.outcomes.includes(s)
 							? form.outcomes = form.outcomes.filter((o) => o !== s)
 							: addAxisValue('outcomes', s)}>

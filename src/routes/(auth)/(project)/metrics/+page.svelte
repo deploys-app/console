@@ -41,8 +41,8 @@
 	</select>
 </div>
 <div class="tabs is-variant-underline w-full max-lg:hidden mb-4">
-	<a class="tab-button" class:is-active={tab === 'project'} href={tabHref('project')}>Project</a>
-	<a class="tab-button" class:is-active={tab === 'deployment'} href={tabHref('deployment')}>By deployment</a>
+	<a class={['tab-button', { 'is-active': tab === 'project' }]} href={tabHref('project')}>Project</a>
+	<a class={['tab-button', { 'is-active': tab === 'deployment' }]} href={tabHref('deployment')}>By deployment</a>
 </div>
 
 {#if tab === 'deployment'}

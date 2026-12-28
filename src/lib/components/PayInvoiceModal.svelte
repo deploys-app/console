@@ -134,7 +134,7 @@
 	}
 </script>
 
-<div class="modal" onclick={onBackdrop} class:is-active={isActive} aria-hidden={!isActive}>
+<div class={['modal', { 'is-active': isActive }]} onclick={onBackdrop} aria-hidden={!isActive}>
 	<div class="modal-panel">
 		<div class="modal-close" onclick={close} onkeypress={close} tabindex="0" role="button">✕</div>
 		<h4><strong>Pay invoice {invoice?.number}</strong></h4>
@@ -245,8 +245,7 @@
 			{/if}
 
 			<button
-				class="button is-icon-left"
-				class:is-loading={uploading}
+				class={['button is-icon-left', { 'is-loading': uploading }]}
 				disabled={!selectedFile || uploading}
 				onclick={upload}
 			>

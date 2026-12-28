@@ -40,7 +40,7 @@
 			width = entries[0].contentRect.width
 		})
 		ro.observe(node)
-		return { destroy: () => ro.disconnect() }
+		return () => ro.disconnect()
 	}
 
 	// Shared, sorted bucket x-positions across every result series.
@@ -159,7 +159,7 @@
 	}
 </script>
 
-<div class="chart" style:height={`${height}px`} use:track>
+<div class="chart" style:height={`${height}px`} {@attach track}>
 	{#if width > 0}
 		<svg
 			bind:this={svgEl}
@@ -175,7 +175,7 @@
 			onpointerleave={() => (hover = null)}>
 			<!-- gridlines + y labels -->
 			{#each yInfo.ticks as t (t)}
-				{@const gy = yScale(t)}
+				{const gy = $derived(yScale(t))}
 				<line class="grid" x1={plot.x0} x2={plot.x1} y1={gy} y2={gy} />
 				<text class="axis-label" x={plot.x0 - 8} y={gy} text-anchor="end" dominant-baseline="middle">{formatY(t)}</text>
 			{/each}
@@ -188,7 +188,7 @@
 			<!-- stacked columns; parent <g> animates once on mount -->
 			<g class="cols">
 				{#each columns as col (col.x)}
-					<g class="col" class:is-dim={hover != null && hover !== col.xi}>
+					<g class={['col', { 'is-dim': hover != null && hover !== col.xi }]}>
 						{#each col.segs as seg (seg.result)}
 							{#if seg.h > 0}
 								<rect x={col.cx - colW / 2} y={seg.y} width={colW} height={seg.h} rx="1" style:fill={seg.color} />

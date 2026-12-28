@@ -326,8 +326,7 @@
 				{#snippet action()}
 					<button
 						type="button"
-						class="button is-variant-secondary is-size-small"
-						class:is-loading={loading}
+						class={['button is-variant-secondary is-size-small', { 'is-loading': loading }]}
 						onclick={loadIssues}>
 						Try again
 					</button>

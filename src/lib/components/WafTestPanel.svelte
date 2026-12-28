@@ -134,7 +134,7 @@
 				{/if}
 			</p>
 		</div>
-		<i class="fa-solid fa-chevron-down transition-transform" class:rotate-180={open}></i>
+		<i class={['fa-solid fa-chevron-down transition-transform', { 'rotate-180': open }]}></i>
 	</button>
 
 	{#if open}

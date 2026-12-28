@@ -48,7 +48,7 @@
 			width = entries[0].contentRect.width
 		})
 		ro.observe(node)
-		return { destroy: () => ro.disconnect() }
+		return () => ro.disconnect()
 	}
 
 	const colorOf = (s: LineSeries, i: number): string =>
@@ -181,7 +181,7 @@
 	}
 </script>
 
-<div class="chart" style:height={`${height}px`} use:track>
+<div class="chart" style:height={`${height}px`} {@attach track}>
 	{#if width > 0}
 		<svg
 			bind:this={svgEl}
@@ -208,7 +208,7 @@
 
 			<!-- horizontal gridlines + y labels -->
 			{#each yScaleInfo.ticks as t (t)}
-				{@const gy = yScale(t)}
+				{const gy = $derived(yScale(t))}
 				<line class="grid" x1={plot.x0} x2={plot.x1} y1={gy} y2={gy} />
 				<text class="axis-label" x={plot.x0 - 8} y={gy} text-anchor="end" dominant-baseline="middle">{formatY(t)}</text>
 			{/each}
@@ -226,9 +226,7 @@
 			{/each}
 			{#each drawn as d (d.name)}
 				<path
-					class="line"
-					class:is-dashed={d.dashed}
-					class:is-solid={!d.dashed}
+					class={['line', { 'is-dashed': d.dashed, 'is-solid': !d.dashed }]}
 					d={d.line}
 					style:stroke={d.color}
 					pathLength={d.dashed ? undefined : 1} />
@@ -238,7 +236,7 @@
 			{#if tip}
 				<line class="crosshair" x1={tip.px} x2={tip.px} y1={plot.y0} y2={plot.y1} />
 				{#each drawn as d (d.name)}
-					{@const yv = d.byX.get(frame[hover as number].x)}
+					{const yv = $derived(d.byX.get(frame[hover as number].x))}
 					{#if yv != null}
 						<circle class="marker" cx={tip.px} cy={yScale(yv)} r="3.5" style:fill={d.color} />
 					{/if}
@@ -269,7 +267,7 @@
 	<div class="legend">
 		{#each series as s, i (s.name)}
 			<span class="legend-item">
-				<span class="legend-dot" class:is-dashed={s.dashed} style:background={colorOf(s, i)}></span>
+				<span class={['legend-dot', { 'is-dashed': s.dashed }]} style:background={colorOf(s, i)}></span>
 				{s.name}
 			</span>
 		{/each}

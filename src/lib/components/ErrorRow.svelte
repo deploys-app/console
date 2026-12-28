@@ -39,8 +39,7 @@
 					<p class="text-content/70">Something went wrong while loading this data. Please try again later.</p>
 					<button
 						type="button"
-						class="button is-variant-secondary is-size-small"
-						class:is-loading={retrying}
+						class={['button is-variant-secondary is-size-small', { 'is-loading': retrying }]}
 						onclick={retry}>
 						Try again
 					</button>
