@@ -15,7 +15,7 @@
 	let inputEl = $state<HTMLInputElement | undefined>()
 
 	// Commit the current draft as a chip: trim, ignore empties, de-dupe.
-	function commit () {
+	function commit() {
 		const v = draft.trim()
 		draft = ''
 		if (!v) return
@@ -23,12 +23,12 @@
 		tags = [...tags, v]
 	}
 
-	function remove (i: number) {
+	function remove(i: number) {
 		tags = tags.filter((_, idx) => idx !== i)
 		inputEl?.focus()
 	}
 
-	function onkeydown (e: KeyboardEvent) {
+	function onkeydown(e: KeyboardEvent) {
 		if (e.key === 'Enter') {
 			e.preventDefault()
 			commit()
@@ -45,7 +45,15 @@
 	{#each tags as tag, i (tag)}
 		<span class="chip">
 			<span class="chip-label">{tag}</span>
-			<button type="button" class="chip-remove" aria-label={`Remove ${tag}`} onclick={(e) => { e.stopPropagation(); remove(i) }}>
+			<button
+				type="button"
+				class="chip-remove"
+				aria-label={`Remove ${tag}`}
+				onclick={(e) => {
+					e.stopPropagation()
+					remove(i)
+				}}
+			>
 				<i class="fa-solid fa-xmark"></i>
 			</button>
 		</span>
@@ -57,7 +65,8 @@
 		bind:value={draft}
 		placeholder={tags.length === 0 ? placeholder : ''}
 		{onkeydown}
-		onblur={commit}>
+		onblur={commit}
+	/>
 </div>
 
 <style>
@@ -101,7 +110,9 @@
 		font-size: 0.6875rem;
 		color: hsl(var(--hsl-content) / 0.6);
 		cursor: pointer;
-		transition: background-color var(--timing-faster) ease, color var(--timing-faster) ease;
+		transition:
+			background-color var(--timing-faster) ease,
+			color var(--timing-faster) ease;
 	}
 
 	.chip-remove:hover {

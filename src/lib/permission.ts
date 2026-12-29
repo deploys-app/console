@@ -11,7 +11,7 @@ import { getContext, setContext } from 'svelte'
  * @param permissions effective grants (may include '*' and '<resource>.*')
  * @param permission e.g. 'deployment.deploy'
  */
-export function hasPermission (permissions: string[] | undefined, admin: boolean, permission: string): boolean {
+export function hasPermission(permissions: string[] | undefined, admin: boolean, permission: string): boolean {
 	if (admin) return true
 	if (!permissions || permissions.length === 0) return false
 	if (permissions.includes('*')) return true
@@ -28,8 +28,8 @@ export function hasPermission (permissions: string[] | undefined, admin: boolean
  * Default tooltip shown on a denied action control.
  * @param permission the missing permission, e.g. 'deployment.deploy'
  */
-export function denyTooltip (permission: string | undefined): string {
-	if (!permission) return 'You don\'t have permission to do this.'
+export function denyTooltip(permission: string | undefined): string {
+	if (!permission) return "You don't have permission to do this."
 	return `You don't have permission to do this (requires ${permission}).`
 }
 
@@ -42,10 +42,10 @@ export interface PermissionContext {
 
 const PERMISSION_KEY = Symbol('permission')
 
-export function setPermissionContext (ctx: PermissionContext): void {
+export function setPermissionContext(ctx: PermissionContext): void {
 	setContext(PERMISSION_KEY, ctx)
 }
 
-export function getPermissionContext (): PermissionContext {
+export function getPermissionContext(): PermissionContext {
 	return getContext(PERMISSION_KEY)
 }

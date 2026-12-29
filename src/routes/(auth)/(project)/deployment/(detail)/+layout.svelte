@@ -7,7 +7,7 @@
 	import type { LayoutData } from './$types'
 	import type { Snippet } from 'svelte'
 
-	const { data, children }: { data: LayoutData, children: Snippet } = $props()
+	const { data, children }: { data: LayoutData; children: Snippet } = $props()
 
 	const project = $derived(data.project)
 	const deployment = $derived(data.deployment)
@@ -30,25 +30,27 @@
 		...(deployment.type === 'Static'
 			? []
 			: [
-				{ label: 'Logs', path: '/deployment/logs' },
-				{ label: 'Errors', path: '/deployment/errors' },
-				{ label: 'Events', path: '/deployment/events' }
-			])
+					{ label: 'Logs', path: '/deployment/logs' },
+					{ label: 'Errors', path: '/deployment/errors' },
+					{ label: 'Events', path: '/deployment/events' }
+				])
 	])
 
-	function tabHref (path: string): string {
+	function tabHref(path: string): string {
 		return `${path}?project=${project}&location=${deployment.location}&name=${deployment.name}`
 	}
 
 	let lastReload = Date.now()
 
-	onMount(() => api.intervalInvalidate(async () => {
-		if (deployment.status !== 'pending' && Date.now() - lastReload < 120000) {
-			return
-		}
-		await api.invalidate('deployment.get')
-		lastReload = Date.now()
-	}, 4000))
+	onMount(() =>
+		api.intervalInvalidate(async () => {
+			if (deployment.status !== 'pending' && Date.now() - lastReload < 120000) {
+				return
+			}
+			await api.invalidate('deployment.get')
+			lastReload = Date.now()
+		}, 4000)
+	)
 </script>
 
 <div class="breadcrumb">
@@ -60,7 +62,7 @@
 	</div>
 </div>
 
-<br>
+<br />
 
 <Header {deployment} invalidate={() => api.invalidate('deployment.get')} />
 

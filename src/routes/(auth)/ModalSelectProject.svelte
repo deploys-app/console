@@ -33,7 +33,7 @@
 		rowEls[highlighted]?.scrollIntoView({ block: 'nearest' })
 	})
 
-	function setProject (sid: string) {
+	function setProject(sid: string) {
 		close()
 
 		const q = new SvelteURLSearchParams(page.url.search)
@@ -47,7 +47,7 @@
 		goto(`/?${q.toString()}`)
 	}
 
-	export async function open () {
+	export async function open() {
 		search = ''
 		highlighted = 0
 		isActive = true
@@ -55,7 +55,7 @@
 		elSearch?.focus()
 	}
 
-	function close () {
+	function close() {
 		isActive = false
 		// Release focus so a page-level shortcut (e.g. "/") can reopen the modal,
 		// and the search field isn't left focused while hidden.
@@ -67,14 +67,14 @@
 	 * the panel bubbles up — otherwise interacting with the search would dismiss
 	 * the modal.
 	 */
-	function onBackdrop (e: MouseEvent) {
+	function onBackdrop(e: MouseEvent) {
 		if (e.target === e.currentTarget) close()
 	}
 
 	/**
 	 * Arrow Up/Down move the highlighted row; Enter selects it.
 	 */
-	function onSearchKeydown (e: KeyboardEvent) {
+	function onSearchKeydown(e: KeyboardEvent) {
 		if (e.key === 'Escape') {
 			close()
 			return
@@ -103,11 +103,11 @@
 				bind:this={elSearch}
 				bind:value={search}
 				onkeydown={onSearchKeydown}
-				oninput={() => highlighted = 0}
+				oninput={() => (highlighted = 0)}
 				type="text"
 				placeholder="Search projects…"
 				autocomplete="off"
-			>
+			/>
 		</div>
 
 		<div class="table-container mt-4">
@@ -121,22 +121,30 @@
 				</thead>
 				<tbody>
 					{#each filtered as it, i (it.project)}
-					<tr bind:this={rowEls[i]} class={{ 'is-highlighted': i === highlighted }} onmouseenter={() => highlighted = i}>
-						<td>
-							{#if project === it.project}
-								<i class="fas fa-check text-primary text-xl"></i>
-							{/if}
-						</td>
-						<td>
-							<div onclick={() => setProject(it.project)} onkeypress={() => setProject(it.project)}
-								tabindex="0" role="link"
-								class="underline cursor-pointer hover:text-primary"
-								style="font-weight: 500">
-								{it.name}
-							</div>
-						</td>
-						<td>{it.project}</td>
-					</tr>
+						<tr
+							bind:this={rowEls[i]}
+							class={{ 'is-highlighted': i === highlighted }}
+							onmouseenter={() => (highlighted = i)}
+						>
+							<td>
+								{#if project === it.project}
+									<i class="fas fa-check text-primary text-xl"></i>
+								{/if}
+							</td>
+							<td>
+								<div
+									onclick={() => setProject(it.project)}
+									onkeypress={() => setProject(it.project)}
+									tabindex="0"
+									role="link"
+									class="underline cursor-pointer hover:text-primary"
+									style="font-weight: 500"
+								>
+									{it.name}
+								</div>
+							</td>
+							<td>{it.project}</td>
+						</tr>
 					{/each}
 					<NoDataRow span={3} list={filtered} icon="fa-magnifying-glass" message="No projects match your search" />
 				</tbody>

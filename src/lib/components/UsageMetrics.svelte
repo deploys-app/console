@@ -33,7 +33,7 @@
 	let egress = $state<MetricSeries[]>([])
 	let storage = $state<MetricSeries[]>([])
 
-	async function fetchMetrics (clear = false) {
+	async function fetchMetrics(clear = false) {
 		// `range` is read untracked so the project-keyed effect below isn't also
 		// triggered by range changes — those refresh via the Select's onchange.
 		const range = untrack(() => filter.range)
@@ -54,7 +54,7 @@
 
 	// Persist the selected range in the URL so it survives reloads and is
 	// shareable, then refetch. Mirrors the cache/WAF metrics pages.
-	function selectRange () {
+	function selectRange() {
 		const u = new URL(page.url.href)
 		u.searchParams.set('range', filter.range)
 		goto(u, { shallow: true, replace: true })
@@ -73,10 +73,7 @@
 </script>
 
 <div class="w-44 max-w-full">
-	<Select
-		bind:value={filter.range}
-		options={rangeOptions}
-		onchange={selectRange} />
+	<Select bind:value={filter.range} options={rangeOptions} onchange={selectRange} />
 </div>
 
 <div class="grid gap-4 mt-4 lg:grid-cols-2">

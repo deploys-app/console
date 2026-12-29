@@ -4,7 +4,7 @@ import { test, expect, setMocks, getRequestLog } from './helpers.js'
 // draft mode) and the rule/limit editors (expression mode).
 
 /** Build a WAF zone fixture. */
-function wafZone (overrides = {}) {
+function wafZone(overrides = {}) {
 	return {
 		project: 'test-project',
 		location: 'gke',
@@ -20,7 +20,7 @@ function wafZone (overrides = {}) {
 }
 
 /** Build a WAF rule fixture. */
-function wafRule (overrides = {}) {
+function wafRule(overrides = {}) {
 	return {
 		id: 'rule-aaaaaa',
 		description: '',
@@ -32,7 +32,7 @@ function wafRule (overrides = {}) {
 }
 
 /** Build a waf.test result fixture. */
-function wafTestResult (overrides = {}) {
+function wafTestResult(overrides = {}) {
 	return {
 		outcome: 'pass',
 		winningRuleId: '',
@@ -46,7 +46,7 @@ function wafTestResult (overrides = {}) {
 }
 
 /** Open the collapsed test panel (its toggle carries the dry-run subtitle). */
-async function openTestPanel (page) {
+async function openTestPanel(page) {
 	await page.getByRole('button', { name: /Dry-run/ }).click()
 }
 
@@ -57,12 +57,17 @@ test.describe('waf test panel — manage page (zone draft mode)', () => {
 				ok: true,
 				result: wafZone({
 					rules: [
-						wafRule({ id: 'rule-block1', expression: 'request.path.startsWith("/admin")', action: 'block', status: 403, message: 'Forbidden', priority: 0 }),
+						wafRule({
+							id: 'rule-block1',
+							expression: 'request.path.startsWith("/admin")',
+							action: 'block',
+							status: 403,
+							message: 'Forbidden',
+							priority: 0
+						}),
 						wafRule({ id: 'rule-log1', expression: 'request.method == "GET"', action: 'log', priority: 1 })
 					],
-					limits: [
-						{ id: 'per-ip', description: '', key: ['ip'], rate: 100, window: '1m', mode: 'enforce', filter: '' }
-					]
+					limits: [{ id: 'per-ip', description: '', key: ['ip'], rate: 100, window: '1m', mode: 'enforce', filter: '' }]
 				})
 			},
 			'waf.test': {
@@ -73,12 +78,18 @@ test.describe('waf test panel — manage page (zone draft mode)', () => {
 					status: 403,
 					message: 'Forbidden',
 					rules: [
-						{ id: 'rule-block1', action: 'block', priority: 0, matched: true, evaluated: true, terminal: true, error: '' },
+						{
+							id: 'rule-block1',
+							action: 'block',
+							priority: 0,
+							matched: true,
+							evaluated: true,
+							terminal: true,
+							error: ''
+						},
 						{ id: 'rule-log1', action: 'log', priority: 1, matched: true, evaluated: false, terminal: false, error: '' }
 					],
-					limits: [
-						{ id: 'per-ip', mode: 'enforce', filterMatched: true, counted: false, error: '' }
-					]
+					limits: [{ id: 'per-ip', mode: 'enforce', filterMatched: true, counted: false, error: '' }]
 				})
 			}
 		})
@@ -97,7 +108,9 @@ test.describe('waf test panel — manage page (zone draft mode)', () => {
 		await expect(page.getByText('Decided the outcome', { exact: true })).toBeVisible()
 		// The limit's filter selects the request, but a blocked request is
 		// never counted against the limit.
-		await expect(page.getByText('Matches the filter — not counted (request blocked by rule rule-block1).')).toBeVisible()
+		await expect(
+			page.getByText('Matches the filter — not counted (request blocked by rule rule-block1).')
+		).toBeVisible()
 
 		// The payload is a zone draft (rules + limits, no expression) carrying
 		// the sample request.
@@ -122,7 +135,15 @@ test.describe('waf test panel — manage page (zone draft mode)', () => {
 				ok: true,
 				result: wafTestResult({
 					rules: [
-						{ id: 'rule-bad', action: 'log', priority: 0, matched: false, evaluated: true, terminal: false, error: 'compile error: unexpected token' }
+						{
+							id: 'rule-bad',
+							action: 'log',
+							priority: 0,
+							matched: false,
+							evaluated: true,
+							terminal: false,
+							error: 'compile error: unexpected token'
+						}
 					],
 					valid: false
 				})
@@ -136,7 +157,9 @@ test.describe('waf test panel — manage page (zone draft mode)', () => {
 		await expect(page.getByText('Passed — no rule terminated this request')).toBeVisible()
 		await expect(page.getByText('Error', { exact: true })).toBeVisible()
 		await expect(page.getByText('compile error: unexpected token')).toBeVisible()
-		await expect(page.getByText('Some expressions failed to compile — this draft would be rejected on save.')).toBeVisible()
+		await expect(
+			page.getByText('Some expressions failed to compile — this draft would be rejected on save.')
+		).toBeVisible()
 	})
 
 	test('renders per-item validate errors when the RPC rejects the run', async ({ page }) => {

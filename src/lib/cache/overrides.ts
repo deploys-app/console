@@ -41,7 +41,7 @@ export const modeLabels: Record<string, string> = {
 // TTL presets covering the API's allowed 1s..720h range. Zones loaded with a
 // ttl outside this list still render — the edit page appends the loaded value
 // as an extra option.
-export const ttlOptions: { value: string, label: string }[] = [
+export const ttlOptions: { value: string; label: string }[] = [
 	{ value: '1m', label: '1 minute' },
 	{ value: '5m', label: '5 minutes' },
 	{ value: '1h', label: '1 hour' },
@@ -50,7 +50,7 @@ export const ttlOptions: { value: string, label: string }[] = [
 	{ value: '168h', label: '7 days' }
 ]
 
-export function overrideForm (override?: Api.CacheOverride): OverrideForm {
+export function overrideForm(override?: Api.CacheOverride): OverrideForm {
 	return {
 		id: override?.id ?? '',
 		description: override?.description ?? '',
@@ -72,7 +72,7 @@ export const genId = makeGenId('override-')
 
 // Map API overrides to form rows: order by priority (lower matches first) so
 // the visible order is the match order, and give every row a unique id.
-export function normalizeOverrides (apiOverrides?: Api.CacheOverride[]): OverrideForm[] {
+export function normalizeOverrides(apiOverrides?: Api.CacheOverride[]): OverrideForm[] {
 	const sorted = [...(apiOverrides ?? [])].sort((a, b) => (a.priority ?? 0) - (b.priority ?? 0))
 	return withStableIds(sorted, overrideForm, genId)
 }
@@ -81,7 +81,7 @@ export function normalizeOverrides (apiOverrides?: Api.CacheOverride[]): Overrid
 // the top override matches first. For action 'bypass' the API rejects
 // ttl/policy/status/stale_*, so those are OMITTED; for action 'cache' they
 // are included.
-export function toApiOverrides (overrides: OverrideForm[]): Api.CacheOverride[] {
+export function toApiOverrides(overrides: OverrideForm[]): Api.CacheOverride[] {
 	return overrides.map((o, i) => {
 		const base: Api.CacheOverride = {
 			id: o.id,
@@ -96,9 +96,7 @@ export function toApiOverrides (overrides: OverrideForm[]): Api.CacheOverride[] 
 			// meaningless and rejected by the API, so omit them.
 			return base
 		}
-		const status: number[] = (o.status ?? [])
-			.map((s) => Number(s))
-			.filter((s) => Number.isInteger(s) && s > 0)
+		const status: number[] = (o.status ?? []).map((s) => Number(s)).filter((s) => Number.isInteger(s) && s > 0)
 		return {
 			...base,
 			ttl: o.ttl,
@@ -114,7 +112,7 @@ export function toApiOverrides (overrides: OverrideForm[]): Api.CacheOverride[] 
  * Human summary of an override for the manage table, e.g. "Cache 1h (balanced)"
  * or "Bypass".
  */
-export function describeOverride (o: OverrideForm): string {
+export function describeOverride(o: OverrideForm): string {
 	if (o.action === 'bypass') return 'Bypass'
 	const policy = policyLabels[o.policy] ?? o.policy
 	return `Cache ${o.ttl} (${(policy ?? '').toLowerCase()})`

@@ -12,15 +12,19 @@
 	const domains = $derived(data.domains)
 	const error = $derived(data.error)
 
-	function deleteDomain (domain: Api.Domain) {
+	function deleteDomain(domain: Api.Domain) {
 		modal.confirm({
 			title: `Delete domain "${domain.domain}"?`,
 			yes: 'Delete',
 			callback: async () => {
-				const resp = await api.invoke('domain.delete', {
-					project,
-					domain: domain.domain
-				}, fetch)
+				const resp = await api.invoke(
+					'domain.delete',
+					{
+						project,
+						domain: domain.domain
+					},
+					fetch
+				)
 				if (!resp.ok) {
 					modal.error({ error: resp.error })
 					return
@@ -40,7 +44,8 @@
 	createHref={`/domain/create?project=${project}`}
 	columns={['Domain', 'Location']}
 	actions
-	key={(it) => `${it.domain}-${it.location}`}>
+	key={(it) => `${it.domain}-${it.location}`}
+>
 	{#snippet row(it)}
 		{const dnsHasErrors = $derived((it.verification?.dns?.errors?.length ?? 0) > 0)}
 		<td>
@@ -52,15 +57,22 @@
 				</span>
 			{/if}
 			{#if dnsHasErrors}
-				<i class="fa-solid fa-triangle-exclamation text-warning ml-2"
-					title="DNS verification is failing. Open the domain to see details."></i>
+				<i
+					class="fa-solid fa-triangle-exclamation text-warning ml-2"
+					title="DNS verification is failing. Open the domain to see details."
+				></i>
 			{/if}
 		</td>
 		<td>
 			<span class="loc-chip"><i class="fa-solid fa-location-dot" aria-hidden="true"></i>{it.location}</span>
 		</td>
 		<td>
-			<GuardedButton permission="domain.delete" class="icon-button" aria-label="Remove" onclick={() => deleteDomain(it)}>
+			<GuardedButton
+				permission="domain.delete"
+				class="icon-button"
+				aria-label="Remove"
+				onclick={() => deleteDomain(it)}
+			>
 				<i class="fa-solid fa-trash-alt"></i>
 			</GuardedButton>
 		</td>

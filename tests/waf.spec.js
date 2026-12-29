@@ -5,7 +5,7 @@ import { defaultLocation } from './fixtures/mocks.js'
 const wafLocation = { ...defaultLocation, id: 'gke', features: { waf: true } }
 
 /** Build a WAF zone fixture. */
-function wafZone (overrides = {}) {
+function wafZone(overrides = {}) {
 	return {
 		project: 'test-project',
 		location: 'gke',
@@ -21,7 +21,7 @@ function wafZone (overrides = {}) {
 }
 
 /** Build a WAF rule fixture. */
-function wafRule (overrides = {}) {
+function wafRule(overrides = {}) {
 	return {
 		id: 'rule-aaaaaa',
 		description: '',
@@ -60,8 +60,10 @@ test.describe('firewall list', () => {
 		await expect(main.getByText('Active')).toBeVisible()
 		await expect(main.getByText('Deploying')).toBeVisible()
 		// Manage shortcut points at the per-location manage page.
-		await expect(main.getByRole('link', { name: 'Manage' }).first())
-			.toHaveAttribute('href', /\/waf\/manage\?project=test-project&location=gke/)
+		await expect(main.getByRole('link', { name: 'Manage' }).first()).toHaveAttribute(
+			'href',
+			/\/waf\/manage\?project=test-project&location=gke/
+		)
 	})
 
 	test('shows the empty state when there are no zones', async ({ page }) => {
@@ -94,10 +96,12 @@ test.describe('firewall create', () => {
 		await page.getByRole('button', { name: 'Save' }).click()
 
 		// The page persists the new zone via waf.set with an empty rule list.
-		await expect.poll(async () => {
-			const log = await getRequestLog()
-			return log.some((r) => r.path === '/waf.set')
-		}).toBe(true)
+		await expect
+			.poll(async () => {
+				const log = await getRequestLog()
+				return log.some((r) => r.path === '/waf.set')
+			})
+			.toBe(true)
 
 		const setReq = (await getRequestLog()).find((r) => r.path === '/waf.set')
 		const body = JSON.parse(setReq?.body ?? '{}')
@@ -140,20 +144,22 @@ test.describe('firewall copy', () => {
 	const osaka = { ...defaultLocation, id: 'osaka', features: {} } // no waf
 
 	/** The source zone used across the copy tests: one rule + one rate limit. */
-	function sourceZone () {
+	function sourceZone() {
 		return wafZone({
 			location: 'gke',
 			description: 'prod edge',
 			rules: [wafRule({ id: 'rule-aaaaaa' })],
-			limits: [{
-				id: 'lim-bbbbbb',
-				description: '',
-				key: ['ip'],
-				rate: 100,
-				window: '1m',
-				algorithm: 'sliding',
-				mode: 'enforce'
-			}]
+			limits: [
+				{
+					id: 'lim-bbbbbb',
+					description: '',
+					key: ['ip'],
+					rate: 100,
+					window: '1m',
+					algorithm: 'sliding',
+					mode: 'enforce'
+				}
+			]
 		})
 	}
 
@@ -184,10 +190,12 @@ test.describe('firewall copy', () => {
 
 		await panel.getByRole('button', { name: 'Copy firewall', exact: true }).click()
 
-		await expect.poll(async () => {
-			const log = await getRequestLog()
-			return log.some((r) => r.path === '/waf.set')
-		}).toBe(true)
+		await expect
+			.poll(async () => {
+				const log = await getRequestLog()
+				return log.some((r) => r.path === '/waf.set')
+			})
+			.toBe(true)
 
 		const setReq = (await getRequestLog()).find((r) => r.path === '/waf.set')
 		const body = JSON.parse(setReq?.body ?? '{}')
@@ -234,10 +242,12 @@ test.describe('firewall copy', () => {
 		await pickSelect(page, 'copy-target-location', 'sgp')
 		await page.getByRole('button', { name: 'Copy firewall', exact: true }).click()
 
-		await expect.poll(async () => {
-			const log = await getRequestLog()
-			return log.some((r) => r.path === '/waf.set')
-		}).toBe(true)
+		await expect
+			.poll(async () => {
+				const log = await getRequestLog()
+				return log.some((r) => r.path === '/waf.set')
+			})
+			.toBe(true)
 
 		const setReq = (await getRequestLog()).find((r) => r.path === '/waf.set')
 		expect(JSON.parse(setReq?.body ?? '{}').location).toBe('sgp')
@@ -256,8 +266,10 @@ test.describe('firewall copy', () => {
 		const copyButton = page.getByRole('button', { name: 'Copy firewall in gke' })
 		await expect(copyButton).toBeDisabled()
 		// The wrapping span carries the deny tooltip naming the missing grant.
-		await expect(page.locator('span.inline-flex', { has: copyButton }))
-			.toHaveAttribute('title', "You don't have permission to do this (requires waf.set).")
+		await expect(page.locator('span.inline-flex', { has: copyButton })).toHaveAttribute(
+			'title',
+			"You don't have permission to do this (requires waf.set)."
+		)
 
 		// A click never opens the modal.
 		await copyButton.click({ force: true })
@@ -314,8 +326,21 @@ test.describe('firewall manage', () => {
 					location: 'gke',
 					description: 'prod edge',
 					rules: [
-						wafRule({ id: 'rule-block1', description: 'block admin', action: 'block', status: 403, message: 'Forbidden', priority: 0 }),
-						wafRule({ id: 'rule-log1', description: '', expression: 'request.method == "POST"', action: 'log', priority: 1 })
+						wafRule({
+							id: 'rule-block1',
+							description: 'block admin',
+							action: 'block',
+							status: 403,
+							message: 'Forbidden',
+							priority: 0
+						}),
+						wafRule({
+							id: 'rule-log1',
+							description: '',
+							expression: 'request.method == "POST"',
+							action: 'log',
+							priority: 1
+						})
 					]
 				})
 			}
@@ -344,10 +369,12 @@ test.describe('firewall manage', () => {
 		// Confirm in the dialog.
 		await page.locator('#app-modal-confirm').click()
 
-		await expect.poll(async () => {
-			const log = await getRequestLog()
-			return log.some((r) => r.path === '/waf.delete')
-		}).toBe(true)
+		await expect
+			.poll(async () => {
+				const log = await getRequestLog()
+				return log.some((r) => r.path === '/waf.delete')
+			})
+			.toBe(true)
 
 		const delReq = (await getRequestLog()).find((r) => r.path === '/waf.delete')
 		expect(JSON.parse(delReq?.body ?? '{}').location).toBe('gke')
@@ -403,10 +430,12 @@ test.describe('firewall rule builder', () => {
 
 		// The whole zone is written via waf.set; the new rule carries the
 		// generated CEL expression.
-		await expect.poll(async () => {
-			const log = await getRequestLog()
-			return log.some((r) => r.path === '/waf.set')
-		}).toBe(true)
+		await expect
+			.poll(async () => {
+				const log = await getRequestLog()
+				return log.some((r) => r.path === '/waf.set')
+			})
+			.toBe(true)
 
 		const setReq = (await getRequestLog()).find((r) => r.path === '/waf.set')
 		const body = JSON.parse(setReq?.body ?? '{}')

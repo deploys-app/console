@@ -7,10 +7,7 @@ test.describe('project list', () => {
 			'project.list': {
 				ok: true,
 				result: {
-					items: [
-						defaultProject,
-						{ ...defaultProject, id: '2', project: 'another', name: 'Another' }
-					]
+					items: [defaultProject, { ...defaultProject, id: '2', project: 'another', name: 'Another' }]
 				}
 			}
 		})
@@ -46,10 +43,7 @@ test.describe('project list', () => {
 			'project.list': {
 				ok: true,
 				result: {
-					items: [
-						defaultProject,
-						{ ...defaultProject, id: '2', project: 'another', name: 'Another' }
-					]
+					items: [defaultProject, { ...defaultProject, id: '2', project: 'another', name: 'Another' }]
 				}
 			}
 		})
@@ -112,9 +106,7 @@ test.describe('project delete (type-to-confirm)', () => {
 		await expect(confirm).toBeEnabled()
 		await confirm.click()
 
-		await expect.poll(async () =>
-			(await getRequestLog()).some((r) => r.path === '/project.delete')
-		).toBe(true)
+		await expect.poll(async () => (await getRequestLog()).some((r) => r.path === '/project.delete')).toBe(true)
 	})
 
 	test('Cancel dismisses the Delete prompt without deleting', async ({ page }) => {
@@ -136,12 +128,12 @@ test.describe('project delete (type-to-confirm)', () => {
 // Issue date is the 1st UTC of a month relative to now. Due date is the 1st of
 // the following month, so monthsAgo 0 is still awaiting payment, monthsAgo 1+
 // is overdue, and monthsAgo 7 has been overdue for 6 months.
-function issuedMonthsAgo (monthsAgo) {
+function issuedMonthsAgo(monthsAgo) {
 	const now = new Date()
 	return new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() - monthsAgo, 1)).toISOString()
 }
 
-function invoiceItem ({ id, status, monthsAgo }) {
+function invoiceItem({ id, status, monthsAgo }) {
 	const issuedAt = issuedMonthsAgo(monthsAgo)
 	return {
 		id,
@@ -187,7 +179,10 @@ test.describe('project dashboard', () => {
 		await expect(notice).not.toContainText('has been overdue for 6 months')
 		await expect(main.getByRole('alert')).toHaveCount(0)
 		await expect(notice.getByRole('link', { name: 'Pay now' })).toHaveAttribute('href', '/billing/invoice?id=inv-new')
-		await expect(notice.getByRole('link', { name: 'View invoices' })).toHaveAttribute('href', '/billing/invoices?id=ba-1')
+		await expect(notice.getByRole('link', { name: 'View invoices' })).toHaveAttribute(
+			'href',
+			'/billing/invoices?id=ba-1'
+		)
 	})
 
 	test('warns for up to three overdue invoices and links the oldest', async ({ page }) => {
@@ -211,7 +206,10 @@ test.describe('project dashboard', () => {
 		await expect(notice).toContainText('3 invoices are overdue')
 		await expect(notice).toContainText('1 invoice is still awaiting payment.')
 		await expect(notice).toContainText('An invoice overdue for 6 months will pause this project.')
-		await expect(notice.getByRole('link', { name: 'Pay now' })).toHaveAttribute('href', '/billing/invoice?id=inv-oldest')
+		await expect(notice.getByRole('link', { name: 'Pay now' })).toHaveAttribute(
+			'href',
+			'/billing/invoice?id=inv-oldest'
+		)
 		await expect(main.getByRole('alert')).toHaveCount(0)
 	})
 

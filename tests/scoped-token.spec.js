@@ -2,7 +2,7 @@ import { test, expect, setMocks, getRequestLog } from './helpers.js'
 import { sampleScopedToken } from './fixtures/mocks.js'
 
 test.describe('scoped tokens', () => {
-	test('lists the caller\'s active scoped tokens', async ({ page }) => {
+	test("lists the caller's active scoped tokens", async ({ page }) => {
 		await setMocks({
 			'me.listTokens': { ok: true, result: { items: [sampleScopedToken] } }
 		})
@@ -77,10 +77,12 @@ test.describe('scoped tokens', () => {
 		await main.getByRole('button', { name: 'Revoke' }).click()
 		await page.locator('#app-modal-confirm').click()
 
-		await expect.poll(async () => {
-			const log = await getRequestLog()
-			return log.some((r) => r.path === '/me.revokeToken' && JSON.parse(r.body || '{}').id === 'tok_test123')
-		}).toBe(true)
+		await expect
+			.poll(async () => {
+				const log = await getRequestLog()
+				return log.some((r) => r.path === '/me.revokeToken' && JSON.parse(r.body || '{}').id === 'tok_test123')
+			})
+			.toBe(true)
 
 		await expect(main.getByText('No active scoped tokens')).toBeVisible()
 	})

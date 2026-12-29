@@ -7,16 +7,19 @@ export const POST: RequestHandler = async ({ locals, request, url }) => {
 	const ttl = url.searchParams.get('ttl') ?? ''
 
 	if (!token || !project) {
-		return new Response(JSON.stringify({
-			ok: false,
-			error: {
-				message: 'api: unauthorized'
+		return new Response(
+			JSON.stringify({
+				ok: false,
+				error: {
+					message: 'api: unauthorized'
+				}
+			}),
+			{
+				headers: {
+					'content-type': 'application/json'
+				}
 			}
-		}), {
-			headers: {
-				'content-type': 'application/json'
-			}
-		})
+		)
 	}
 
 	const headers: Record<string, string> = {

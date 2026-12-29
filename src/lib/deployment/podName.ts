@@ -7,7 +7,7 @@
 // helpers strip that prefix wherever it appears, leaving just the pod-specific
 // suffix (`<replicaSetHash>-<podHash>`).
 
-function escapeRegExp (s: string): string {
+function escapeRegExp(s: string): string {
 	return s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
 }
 
@@ -16,7 +16,7 @@ function escapeRegExp (s: string): string {
  * from any text — a bare pod name (logs) or pod references embedded in free-text
  * event messages.
  */
-export function podPrefixStripper (deployment?: { internalAddress?: string }): (text?: string) => string {
+export function podPrefixStripper(deployment?: { internalAddress?: string }): (text?: string) => string {
 	const addr = (deployment?.internalAddress ?? '').trim()
 	const alts: string[] = []
 	// Primary: the exact service name (`<kubeName>-<projectID>`). Guard against

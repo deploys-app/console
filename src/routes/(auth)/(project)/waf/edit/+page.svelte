@@ -9,14 +9,7 @@
 	import WafConditionBuilder from '#lib/components/WafConditionBuilder.svelte'
 	import WafTestPanel from '#lib/components/WafTestPanel.svelte'
 	import { parseExpression } from '#lib/waf/expression.ts'
-	import {
-		DEFAULT_STATUS,
-		DEFAULT_MESSAGE,
-		ruleForm,
-		genId,
-		normalizeRules,
-		toApiRules
-	} from '#lib/waf/rules.ts'
+	import { DEFAULT_STATUS, DEFAULT_MESSAGE, ruleForm, genId, normalizeRules, toApiRules } from '#lib/waf/rules.ts'
 	import { normalizeLimits, toApiLimits } from '#lib/waf/limits.ts'
 
 	const { data }: { data: PageData } = $props()
@@ -42,13 +35,15 @@
 	const isCreate = editIndex === -1
 
 	// Working-copy draft — Cancel discards it without touching the server.
-	const draft = $state(untrack(() => {
-		if (isCreate) {
-			const taken = rules.map((r) => r.id)
-			return { ...ruleForm(), id: genId(taken) }
-		}
-		return { ...rules[editIndex] }
-	}))
+	const draft = $state(
+		untrack(() => {
+			if (isCreate) {
+				const taken = rules.map((r) => r.id)
+				return { ...ruleForm(), id: genId(taken) }
+			}
+			return { ...rules[editIndex] }
+		})
+	)
 
 	let saving = $state(false)
 
@@ -66,9 +61,7 @@
 	// CEL textarea). Both edit the same `draft.expression` string, so switching
 	// preserves whatever is there. Start in Visual only when the seed expression
 	// is representable; otherwise open straight into raw/Expression mode.
-	let mode = $state<'visual' | 'raw'>(
-		untrack(() => (parseExpression(draft.expression) !== null ? 'visual' : 'raw'))
-	)
+	let mode = $state<'visual' | 'raw'>(untrack(() => (parseExpression(draft.expression) !== null ? 'visual' : 'raw')))
 
 	// If we're in Visual but the expression becomes non-representable, fall back
 	// to raw so the disabled Visual tab can't show stale rows. (Visual edits stay
@@ -77,18 +70,18 @@
 		if (mode === 'visual' && !canUseVisual) mode = 'raw'
 	})
 
-	let builder = $state<{ clearExpression:() => void }>()
+	let builder = $state<{ clearExpression: () => void }>()
 
-	function clearExpression () {
+	function clearExpression() {
 		if (mode === 'visual' && builder) builder.clearExpression()
 		else draft.expression = ''
 	}
 
-	function backToManage () {
+	function backToManage() {
 		return goto(`/waf/manage?project=${project}&location=${encodeURIComponent(location)}`)
 	}
 
-	async function save (e: Event) {
+	async function save(e: Event) {
 		e.preventDefault()
 		if (saving || !hasCondition) return
 
@@ -103,13 +96,17 @@
 				nextRules = rules.map((r) => (r.id === draft.id ? { ...draft } : r))
 			}
 
-			const resp = await api.invoke('waf.set', {
-				project,
-				location,
-				description,
-				rules: toApiRules(nextRules),
-				limits: toApiLimits(limits)
-			}, fetch)
+			const resp = await api.invoke(
+				'waf.set',
+				{
+					project,
+					location,
+					description,
+					rules: toApiRules(nextRules),
+					limits: toApiLimits(limits)
+				},
+				fetch
+			)
 			if (!resp.ok) {
 				modal.error({ error: resp.error })
 				return
@@ -120,7 +117,7 @@
 		}
 	}
 
-	function cancel () {
+	function cancel() {
 		backToManage()
 	}
 
@@ -129,8 +126,8 @@
 	// value widgets it means "pick/add this value", elsewhere nothing. Saving is
 	// deliberate, via the Save button. Enter still works on the button itself
 	// (a <button>, not an <input>) and in the raw-CEL <textarea>.
-	function blockEnterSubmit (node: HTMLFormElement) {
-		function onKeydown (e: KeyboardEvent) {
+	function blockEnterSubmit(node: HTMLFormElement) {
+		function onKeydown(e: KeyboardEvent) {
 			if (e.key === 'Enter' && e.target instanceof HTMLInputElement) e.preventDefault()
 		}
 		node.addEventListener('keydown', onKeydown)
@@ -143,14 +140,16 @@
 		<a href={`/waf?project=${project}`} class="link"><h6>Firewall</h6></a>
 	</div>
 	<div class="breadcrumb-item">
-		<a href={`/waf/manage?project=${project}&location=${encodeURIComponent(location)}`} class="link"><h6 class="font-mono">{location}</h6></a>
+		<a href={`/waf/manage?project=${project}&location=${encodeURIComponent(location)}`} class="link"
+			><h6 class="font-mono">{location}</h6></a
+		>
 	</div>
 	<div class="breadcrumb-item">
 		<h6>{isCreate ? 'Add rule' : 'Edit rule'}</h6>
 	</div>
 </div>
 
-<br>
+<br />
 <div class="panel is-level-300 grid gap-6">
 	<div class="grid grid-cols-1 gap-3">
 		<div class="flex items-center">
@@ -159,17 +158,17 @@
 		<p class="page-sub">Rule in <span class="font-mono">{location}</span></p>
 	</div>
 
-	<hr>
+	<hr />
 
 	<form class="grid gap-6 w-full" onsubmit={save} {@attach blockEnterSubmit}>
 		<div class="field">
 			<label for="rule-description">Description</label>
 			<div class="input">
-				<input id="rule-description" bind:value={draft.description} placeholder="Optional description">
+				<input id="rule-description" bind:value={draft.description} placeholder="Optional description" />
 			</div>
 		</div>
 
-		<hr>
+		<hr />
 
 		<div class="grid gap-4">
 			<div class="flex flex-wrap items-start justify-between gap-3">
@@ -182,24 +181,37 @@
 				<div class="flex flex-col items-end gap-1">
 					<div class="flex items-center gap-2">
 						<div class="tabs is-variant-underline" role="tablist">
-							<button type="button" class={['tab-button', { 'is-active': mode === 'visual' }]}
-								role="tab" aria-selected={mode === 'visual'}
+							<button
+								type="button"
+								class={['tab-button', { 'is-active': mode === 'visual' }]}
+								role="tab"
+								aria-selected={mode === 'visual'}
 								disabled={!canUseVisual}
 								title={canUseVisual ? undefined : 'This expression can’t be shown in the visual editor'}
-								onclick={() => { if (canUseVisual) mode = 'visual' }}>
+								onclick={() => {
+									if (canUseVisual) mode = 'visual'
+								}}
+							>
 								<i class="fa-solid fa-sliders mr-2"></i>
 								<span>Visual</span>
 							</button>
-							<button type="button" class={['tab-button', { 'is-active': mode === 'raw' }]}
-								role="tab" aria-selected={mode === 'raw'}
-								onclick={() => (mode = 'raw')}>
+							<button
+								type="button"
+								class={['tab-button', { 'is-active': mode === 'raw' }]}
+								role="tab"
+								aria-selected={mode === 'raw'}
+								onclick={() => (mode = 'raw')}
+							>
 								<i class="fa-solid fa-code mr-2"></i>
 								<span>Expression</span>
 							</button>
 						</div>
-						<button type="button" class="button is-variant-tertiary is-size-small"
+						<button
+							type="button"
+							class="button is-variant-tertiary is-size-small"
 							disabled={!draft.expression}
-							onclick={clearExpression}>
+							onclick={clearExpression}
+						>
 							<i class="fa-solid fa-eraser mr-2"></i>
 							<span>Clear</span>
 						</button>
@@ -237,21 +249,24 @@
 				<div class="field">
 					<label for="rule-expression-raw">Expression (CEL)</label>
 					<div class="textarea">
-						<textarea id="rule-expression-raw" class="font-mono" rows="5" bind:value={draft.expression}
-							placeholder="e.g. request.path.startsWith(&quot;/admin&quot;) && request.method == &quot;POST&quot;"></textarea>
+						<textarea
+							id="rule-expression-raw"
+							class="font-mono"
+							rows="5"
+							bind:value={draft.expression}
+							placeholder="e.g. request.path.startsWith(&quot;/admin&quot;) && request.method == &quot;POST&quot;"
+						></textarea>
 					</div>
 				</div>
 			{/if}
 		</div>
 
-		<hr>
+		<hr />
 
 		<div class="grid gap-4">
 			<div>
 				<h6><strong>Then take action</strong></h6>
-				<p class="text-content/50 text-sm mt-1">
-					Choose what happens to requests that match the condition above.
-				</p>
+				<p class="text-content/50 text-sm mt-1">Choose what happens to requests that match the condition above.</p>
 			</div>
 
 			<div class="grid gap-4 sm:grid-cols-2">
@@ -266,24 +281,29 @@
 					<div class="field">
 						<label for="rule-status">Response status</label>
 						<div class="input">
-							<input id="rule-status" type="number" bind:value={draft.status} placeholder={String(DEFAULT_STATUS)}>
+							<input id="rule-status" type="number" bind:value={draft.status} placeholder={String(DEFAULT_STATUS)} />
 						</div>
 					</div>
 					<div class="field">
 						<label for="rule-message">Response message</label>
 						<div class="input">
-							<input id="rule-message" bind:value={draft.message} placeholder={DEFAULT_MESSAGE}>
+							<input id="rule-message" bind:value={draft.message} placeholder={DEFAULT_MESSAGE} />
 						</div>
 					</div>
 				</div>
 			{/if}
 		</div>
 
-		<hr>
+		<hr />
 
 		<div class="flex items-center gap-3">
-			<GuardedButton permission="waf.set" type="submit" loading={saving} disabled={saving || !hasCondition}
-				title={hasCondition ? undefined : 'Add at least one condition before saving'}>Save</GuardedButton>
+			<GuardedButton
+				permission="waf.set"
+				type="submit"
+				loading={saving}
+				disabled={saving || !hasCondition}
+				title={hasCondition ? undefined : 'Add at least one condition before saving'}>Save</GuardedButton
+			>
 			<button type="button" class="button is-variant-secondary" onclick={cancel}>Cancel</button>
 			{#if !hasCondition}
 				<p class="text-content/50 text-sm">Configure at least one condition to save this rule.</p>
@@ -291,7 +311,7 @@
 		</div>
 	</form>
 
-	<hr>
+	<hr />
 
 	<!-- Test the draft's expression BEFORE saving — the headline UX win. -->
 	<WafTestPanel {project} {location} expression={draft.expression} />

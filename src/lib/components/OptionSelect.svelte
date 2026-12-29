@@ -53,7 +53,7 @@
 	}: Props = $props()
 
 	/** Resting/chip label for a stored value (falls back to the bare value). */
-	function labelOf (v: string) {
+	function labelOf(v: string) {
 		return options.find((o) => o.value === v)?.label ?? v
 	}
 
@@ -71,19 +71,19 @@
 	// In single mode the resting input text is the selected label; treat it as an
 	// empty query so opening the menu shows the whole list rather than filtering
 	// to the one current pick. Once the user edits the text it filters normally.
-	const effectiveQuery = $derived(
-		!multi && query === labelOf(value) ? '' : query
-	)
+	const effectiveQuery = $derived(!multi && query === labelOf(value) ? '' : query)
 
 	const matches = $derived.by(() => {
 		const q = effectiveQuery.trim().toLowerCase()
 		return options.filter((o) => {
 			if (multi && tags.includes(o.value)) return false
 			if (!q) return true
-			return o.value.toLowerCase().includes(q) ||
+			return (
+				o.value.toLowerCase().includes(q) ||
 				o.label.toLowerCase().includes(q) ||
 				(o.code?.toLowerCase().includes(q) ?? false) ||
 				(o.name?.toLowerCase().includes(q) ?? false)
+			)
 		})
 	})
 
@@ -115,7 +115,7 @@
 		})
 	})
 
-	function commit (o: Option) {
+	function commit(o: Option) {
 		if (multi) {
 			if (!tags.includes(o.value)) tags = [...tags, o.value]
 			query = ''
@@ -136,7 +136,7 @@
 	}
 
 	// Commit the typed text as a brand-new value (creatable mode).
-	function commitCustom () {
+	function commitCustom() {
 		const v = effectiveQuery.trim()
 		if (!v) return
 		if (multi) {
@@ -156,34 +156,34 @@
 		onchange?.(v)
 	}
 
-	function removeTag (i: number) {
+	function removeTag(i: number) {
 		tags = tags.filter((_, idx) => idx !== i)
 		inputEl?.focus()
 	}
 
-	function openMenu () {
+	function openMenu() {
 		open = true
 		activeIndex = matches.length > 0 ? 0 : -1
 	}
 
-	function close () {
+	function close() {
 		open = false
 		// Single mode: drop any uncommitted typing and restore the selected label
 		// so the control never shows orphaned search text.
 		if (!multi) query = labelOf(value)
 	}
 
-	function onFocus () {
+	function onFocus() {
 		openMenu()
 		if (!multi) inputEl?.select()
 	}
 
-	function onInput () {
+	function onInput() {
 		open = true
 		activeIndex = matches.length > 0 ? 0 : -1
 	}
 
-	function moveActive (dir: number) {
+	function moveActive(dir: number) {
 		if (matches.length === 0) return
 		let i = activeIndex + dir
 		if (i < 0) i = matches.length - 1
@@ -191,46 +191,49 @@
 		activeIndex = i
 	}
 
-	function onKeydown (e: KeyboardEvent) {
+	function onKeydown(e: KeyboardEvent) {
 		switch (e.key) {
-		case 'ArrowDown':
-			e.preventDefault()
-			open ? moveActive(1) : openMenu()
-			break
-		case 'ArrowUp':
-			e.preventDefault()
-			open ? moveActive(-1) : openMenu()
-			break
-		case 'Enter':
-			// While the menu is open, Enter belongs to the combobox — never let it
-			// submit a surrounding form. Commit a highlighted option or the typed
-			// custom value if there is one; otherwise just swallow it.
-			if (open) {
+			case 'ArrowDown':
 				e.preventDefault()
-				if (activeIndex >= 0 && matches[activeIndex]) commit(matches[activeIndex])
-				else if (customValue) commitCustom()
-			}
-			break
-		case 'Escape':
-			if (open) { e.preventDefault(); close() }
-			break
-		case 'Tab':
-			if (open) close()
-			break
-		case 'Backspace':
-			if (multi && query === '' && tags.length > 0) {
+				open ? moveActive(1) : openMenu()
+				break
+			case 'ArrowUp':
 				e.preventDefault()
-				tags = tags.slice(0, -1)
-			}
-			break
+				open ? moveActive(-1) : openMenu()
+				break
+			case 'Enter':
+				// While the menu is open, Enter belongs to the combobox — never let it
+				// submit a surrounding form. Commit a highlighted option or the typed
+				// custom value if there is one; otherwise just swallow it.
+				if (open) {
+					e.preventDefault()
+					if (activeIndex >= 0 && matches[activeIndex]) commit(matches[activeIndex])
+					else if (customValue) commitCustom()
+				}
+				break
+			case 'Escape':
+				if (open) {
+					e.preventDefault()
+					close()
+				}
+				break
+			case 'Tab':
+				if (open) close()
+				break
+			case 'Backspace':
+				if (multi && query === '' && tags.length > 0) {
+					e.preventDefault()
+					tags = tags.slice(0, -1)
+				}
+				break
 		}
 	}
 
 	const optionId = (i: number) => `${id ?? 'opt'}-opt-${i}`
 
-	function clickOutside (handler: () => void) {
+	function clickOutside(handler: () => void) {
 		return (node: HTMLElement) => {
-			function onDown (e: MouseEvent) {
+			function onDown(e: MouseEvent) {
 				if (e.target instanceof Node && !node.contains(e.target)) handler()
 			}
 			document.addEventListener('mousedown', onDown)
@@ -253,8 +256,15 @@
 			{#each tags as tag, i (tag)}
 				<span class="chip">
 					<span class="chip-label">{labelOf(tag)}</span>
-					<button type="button" class="chip-remove" aria-label={`Remove ${labelOf(tag)}`}
-						onclick={(e) => { e.stopPropagation(); removeTag(i) }}>
+					<button
+						type="button"
+						class="chip-remove"
+						aria-label={`Remove ${labelOf(tag)}`}
+						onclick={(e) => {
+							e.stopPropagation()
+							removeTag(i)
+						}}
+					>
 						<i class="fa-solid fa-xmark"></i>
 					</button>
 				</span>
@@ -275,7 +285,8 @@
 			placeholder={multi && tags.length > 0 ? '' : placeholder}
 			onfocus={onFocus}
 			oninput={onInput}
-			onkeydown={onKeydown}>
+			onkeydown={onKeydown}
+		/>
 		<i class={['fa-solid fa-chevron-down os-chevron', { 'is-open': open }]}></i>
 	</div>
 
@@ -289,7 +300,11 @@
 					aria-selected={!multi && value === o.value}
 					class={['os-option', { 'is-active': i === activeIndex, 'is-selected': !multi && value === o.value }]}
 					onmouseenter={() => (activeIndex = i)}
-					onmousedown={(e) => { e.preventDefault(); commit(o) }}>
+					onmousedown={(e) => {
+						e.preventDefault()
+						commit(o)
+					}}
+				>
 					<span class="truncate">
 						{#if o.code}<span class="os-code font-mono">{o.code}</span> {o.name ?? ''}{:else}{o.label}{/if}
 					</span>
@@ -304,7 +319,11 @@
 					tabindex="-1"
 					aria-selected="false"
 					class="os-option os-custom"
-					onmousedown={(e) => { e.preventDefault(); commitCustom() }}>
+					onmousedown={(e) => {
+						e.preventDefault()
+						commitCustom()
+					}}
+				>
 					<span class="truncate">Add “<span class="font-mono">{customValue}</span>”</span>
 					<i class="fa-solid fa-plus os-add"></i>
 				</div>
@@ -390,7 +409,9 @@
 		font-size: 0.6875rem;
 		color: hsl(var(--hsl-content) / 0.6);
 		cursor: pointer;
-		transition: background-color var(--timing-faster) ease, color var(--timing-faster) ease;
+		transition:
+			background-color var(--timing-faster) ease,
+			color var(--timing-faster) ease;
 	}
 
 	.chip-remove:hover {

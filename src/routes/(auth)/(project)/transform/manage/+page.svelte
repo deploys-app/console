@@ -7,13 +7,7 @@
 	import api from '#lib/api/index.ts'
 	import DangerZone from '#lib/components/DangerZone.svelte'
 	import GuardedButton from '#lib/components/GuardedButton.svelte'
-	import {
-		phaseLabels,
-		modeLabels,
-		describeRule,
-		normalizeRules,
-		toApiRules
-	} from '#lib/transform/rules.ts'
+	import { phaseLabels, modeLabels, describeRule, normalizeRules, toApiRules } from '#lib/transform/rules.ts'
 
 	const { data }: { data: PageData } = $props()
 
@@ -43,7 +37,7 @@
 
 	let savingDescription = $state(false)
 
-	async function reloadZone () {
+	async function reloadZone() {
 		const resp = await api.invoke<Api.TransformZone>('transform.get', { project, location }, fetch)
 		if (!resp.ok) {
 			if (resp.error?.notFound) {
@@ -62,13 +56,17 @@
 	// Persist the whole zone (priority follows row order). transform.set replaces
 	// the entire zone, so every rule must always travel together. On error,
 	// surface it and reload from the server so the UI matches reality.
-	async function persistZone (nextRules: RuleForm[]) {
-		const resp = await api.invoke('transform.set', {
-			project,
-			location,
-			description,
-			transforms: toApiRules(nextRules)
-		}, fetch)
+	async function persistZone(nextRules: RuleForm[]) {
+		const resp = await api.invoke(
+			'transform.set',
+			{
+				project,
+				location,
+				description,
+				transforms: toApiRules(nextRules)
+			},
+			fetch
+		)
 		if (!resp.ok) {
 			modal.error({ error: resp.error })
 			await reloadZone()
@@ -77,7 +75,7 @@
 		return true
 	}
 
-	async function moveRule (i: number, dir: -1 | 1) {
+	async function moveRule(i: number, dir: -1 | 1) {
 		const j = i + dir
 		if (j < 0 || j >= rules.length) return
 		const next = [...rules]
@@ -86,7 +84,7 @@
 		await persistZone(next)
 	}
 
-	function removeRule (i: number) {
+	function removeRule(i: number) {
 		const rule = rules[i]
 		if (!rule) return
 		modal.confirm({
@@ -100,15 +98,17 @@
 		})
 	}
 
-	function editRule (rule: RuleForm) {
-		goto(`/transform/edit?project=${project}&location=${encodeURIComponent(location)}&rule=${encodeURIComponent(rule.id)}`)
+	function editRule(rule: RuleForm) {
+		goto(
+			`/transform/edit?project=${project}&location=${encodeURIComponent(location)}&rule=${encodeURIComponent(rule.id)}`
+		)
 	}
 
-	function addRule () {
+	function addRule() {
 		goto(`/transform/edit?project=${project}&location=${encodeURIComponent(location)}`)
 	}
 
-	async function saveDescription () {
+	async function saveDescription() {
 		if (savingDescription) return
 		savingDescription = true
 		try {
@@ -118,7 +118,7 @@
 		}
 	}
 
-	function deleteZone () {
+	function deleteZone() {
 		modal.confirm({
 			title: `Disable transform in ${location}? All rules will be removed.`,
 			yes: 'Disable',
@@ -146,7 +146,7 @@
 	</div>
 </div>
 
-<br>
+<br />
 
 <div class="page-head">
 	<div>
@@ -162,35 +162,38 @@
 		<div class="field">
 			<label for="input-location">Location</label>
 			<div class="input">
-				<input id="input-location" class="font-mono" value={location} readonly>
+				<input id="input-location" class="font-mono" value={location} readonly />
 			</div>
 		</div>
 
 		<div class="field">
 			<label for="input-description">Description</label>
 			<div class="input">
-				<input id="input-description" bind:value={description} placeholder="Optional description">
+				<input id="input-description" bind:value={description} placeholder="Optional description" />
 			</div>
 			<div class="flex justify-self-start mt-2">
-				<GuardedButton permission="transform.set" class="button is-variant-secondary is-size-small"
-					loading={savingDescription} onclick={saveDescription}>
+				<GuardedButton
+					permission="transform.set"
+					class="button is-variant-secondary is-size-small"
+					loading={savingDescription}
+					onclick={saveDescription}
+				>
 					Save
 				</GuardedButton>
 			</div>
 		</div>
 
-		<br>
-		<hr>
-		<br>
+		<br />
+		<hr />
+		<br />
 
 		<div class="flex items-center justify-between">
 			<div>
 				<h6><strong>Rules</strong></h6>
 				<p class="text-content/50 text-sm mt-1">
-					Within a phase, rules run top to bottom (lower priority first); across
-					phases there is no global order — request rules run at request time,
-					response rules at response time. Use <strong>Edit</strong> to change a
-					rule's phase, condition, and operations.
+					Within a phase, rules run top to bottom (lower priority first); across phases there is no global order —
+					request rules run at request time, response rules at response time. Use <strong>Edit</strong> to change a rule's
+					phase, condition, and operations.
 				</p>
 			</div>
 		</div>
@@ -240,20 +243,38 @@
 							</td>
 							<td>
 								<div class="flex gap-1 justify-end">
-									<GuardedButton permission="transform.set" class="icon-button" aria-label="Edit rule"
-										onclick={() => editRule(rule)}>
+									<GuardedButton
+										permission="transform.set"
+										class="icon-button"
+										aria-label="Edit rule"
+										onclick={() => editRule(rule)}
+									>
 										<i class="fa-solid fa-pencil"></i>
 									</GuardedButton>
-									<GuardedButton permission="transform.set" class="icon-button" aria-label="Move rule up"
-										disabled={i === 0} onclick={() => moveRule(i, -1)}>
+									<GuardedButton
+										permission="transform.set"
+										class="icon-button"
+										aria-label="Move rule up"
+										disabled={i === 0}
+										onclick={() => moveRule(i, -1)}
+									>
 										<i class="fa-solid fa-chevron-up"></i>
 									</GuardedButton>
-									<GuardedButton permission="transform.set" class="icon-button" aria-label="Move rule down"
-										disabled={i === rules.length - 1} onclick={() => moveRule(i, 1)}>
+									<GuardedButton
+										permission="transform.set"
+										class="icon-button"
+										aria-label="Move rule down"
+										disabled={i === rules.length - 1}
+										onclick={() => moveRule(i, 1)}
+									>
 										<i class="fa-solid fa-chevron-down"></i>
 									</GuardedButton>
-									<GuardedButton permission="transform.set" class="icon-button" aria-label="Remove rule"
-										onclick={() => removeRule(i)}>
+									<GuardedButton
+										permission="transform.set"
+										class="icon-button"
+										aria-label="Remove rule"
+										onclick={() => removeRule(i)}
+									>
 										<i class="fa-solid fa-trash-alt"></i>
 									</GuardedButton>
 								</div>
@@ -271,8 +292,11 @@
 				<tfoot>
 					<tr>
 						<td colspan="6">
-							<GuardedButton permission="transform.set" class="button is-variant-secondary flex m-auto"
-								onclick={addRule}>
+							<GuardedButton
+								permission="transform.set"
+								class="button is-variant-secondary flex m-auto"
+								onclick={addRule}
+							>
 								<i class="fa-solid fa-plus mr-3"></i>
 								<span>Add rule</span>
 							</GuardedButton>
@@ -283,7 +307,9 @@
 		</div>
 
 		<DangerZone description="Disable transform in this location and permanently remove all of its rules.">
-			<GuardedButton permission="transform.delete" class="button is-variant-negative" onclick={deleteZone}>Disable transform</GuardedButton>
+			<GuardedButton permission="transform.delete" class="button is-variant-negative" onclick={deleteZone}
+				>Disable transform</GuardedButton
+			>
 		</DangerZone>
 	</div>
 </div>

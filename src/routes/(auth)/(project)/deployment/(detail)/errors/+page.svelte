@@ -57,20 +57,22 @@
 	const visibleIssues = $derived.by(() => {
 		const q = query.trim().toLowerCase()
 		if (!q) return issues
-		return issues.filter((it) =>
-			it.title.toLowerCase().includes(q) ||
-			it.kind.toLowerCase().includes(q) ||
-			it.samplePod.toLowerCase().includes(q))
+		return issues.filter(
+			(it) =>
+				it.title.toLowerCase().includes(q) ||
+				it.kind.toLowerCase().includes(q) ||
+				it.samplePod.toLowerCase().includes(q)
+		)
 	})
 
-	function classifyError (resp: Api.Response<unknown>): void {
+	function classifyError(resp: Api.Response<unknown>): void {
 		const c = classifyListError(resp)
 		forbidden = c.kind === 'forbidden'
 		unavailable = c.kind === 'unavailable'
 		errorMessage = c.kind === 'error' ? c.message : ''
 	}
 
-	async function loadIssues (): Promise<void> {
+	async function loadIssues(): Promise<void> {
 		loading = true
 		// Reset terminal states on each fresh load so a filter change after a
 		// forbidden/unavailable response can recover.
@@ -83,13 +85,17 @@
 		// new filter.
 		expandedId = null
 		detail = null
-		const resp = await api.invoke<Api.ErrorListResult>('error.list', {
-			project: deployment.project,
-			location: deployment.location,
-			name: deployment.name,
-			status,
-			sort
-		}, fetch)
+		const resp = await api.invoke<Api.ErrorListResult>(
+			'error.list',
+			{
+				project: deployment.project,
+				location: deployment.location,
+				name: deployment.name,
+				status,
+				sort
+			},
+			fetch
+		)
 		if (resp.ok) {
 			issues = resp.result.issues ?? []
 			nextCursor = resp.result.nextCursor || undefined
@@ -102,18 +108,22 @@
 		loading = false
 	}
 
-	async function loadMore (): Promise<void> {
+	async function loadMore(): Promise<void> {
 		if (!nextCursor || loadingMore) return
 		loadingMore = true
 		loadMoreError = false
-		const resp = await api.invoke<Api.ErrorListResult>('error.list', {
-			project: deployment.project,
-			location: deployment.location,
-			name: deployment.name,
-			status,
-			sort,
-			cursor: nextCursor
-		}, fetch)
+		const resp = await api.invoke<Api.ErrorListResult>(
+			'error.list',
+			{
+				project: deployment.project,
+				location: deployment.location,
+				name: deployment.name,
+				status,
+				sort,
+				cursor: nextCursor
+			},
+			fetch
+		)
 		if (resp.ok) {
 			issues = [...issues, ...(resp.result.issues ?? [])]
 			nextCursor = resp.result.nextCursor || undefined
@@ -125,16 +135,20 @@
 
 	// Fetch and show the detail for an already-expanded issue id. Split out of
 	// toggleExpand so the deep-link open and the detail "Try again" can reuse it.
-	async function loadDetail (id: string): Promise<void> {
+	async function loadDetail(id: string): Promise<void> {
 		detail = null
 		detailError = ''
 		detailLoading = true
-		const resp = await api.invoke<Api.ErrorGetResult>('error.get', {
-			project: deployment.project,
-			location: deployment.location,
-			name: deployment.name,
-			id
-		}, fetch)
+		const resp = await api.invoke<Api.ErrorGetResult>(
+			'error.get',
+			{
+				project: deployment.project,
+				location: deployment.location,
+				name: deployment.name,
+				id
+			},
+			fetch
+		)
 		// A different row may have been expanded while this was in flight; only
 		// apply the result if it's still the active one.
 		if (expandedId !== id) return
@@ -146,7 +160,7 @@
 		detailLoading = false
 	}
 
-	async function toggleExpand (issue: Api.ErrorIssue): Promise<void> {
+	async function toggleExpand(issue: Api.ErrorIssue): Promise<void> {
 		if (expandedId === issue.id) {
 			expandedId = null
 			detail = null
@@ -160,22 +174,26 @@
 		await loadDetail(issue.id)
 	}
 
-	function triageMessage (next: Api.ErrorStatus): string {
+	function triageMessage(next: Api.ErrorStatus): string {
 		if (next === 'resolved') return 'Issue resolved.'
 		if (next === 'muted') return 'Issue muted.'
 		if (next === 'open') return 'Issue reopened.'
 		return 'Issue updated.'
 	}
 
-	async function updateStatus (issue: Api.ErrorIssue, next: Api.ErrorStatus): Promise<void> {
+	async function updateStatus(issue: Api.ErrorIssue, next: Api.ErrorStatus): Promise<void> {
 		updatingId = issue.id
-		const resp = await api.invoke('error.update', {
-			project: deployment.project,
-			location: deployment.location,
-			name: deployment.name,
-			id: issue.id,
-			status: next
-		}, fetch)
+		const resp = await api.invoke(
+			'error.update',
+			{
+				project: deployment.project,
+				location: deployment.location,
+				name: deployment.name,
+				id: issue.id,
+				status: next
+			},
+			fetch
+		)
 		updatingId = null
 		if (!resp.ok) {
 			// Surface failure in a modal — the detail panel it lives in may collapse
@@ -208,10 +226,13 @@
 				expandedId = initialIssueId
 				loadDetail(initialIssueId)
 				requestAnimationFrame(() =>
-					document.getElementById(`issue-${initialIssueId}`)?.scrollIntoView({ block: 'nearest' }))
+					document.getElementById(`issue-${initialIssueId}`)?.scrollIntoView({ block: 'nearest' })
+				)
 			}
 		})
-		const ticker = setInterval(() => { now = Date.now() }, 1000)
+		const ticker = setInterval(() => {
+			now = Date.now()
+		}, 1000)
 		return () => clearInterval(ticker)
 	})
 
@@ -226,6 +247,167 @@
 		if (!first) loadIssues()
 	})
 </script>
+
+<div class="errors-shell">
+	<ErrorsRail
+		bind:status
+		bind:sort
+		bind:query
+		count={loaded && !forbidden && !unavailable && !errorMessage ? countLabel : null}
+		onRefresh={loadIssues}
+		refreshing={loading}
+	/>
+
+	<main class="errors-surface">
+		{#if loading && !issues.length}
+			<StatePane title="Loading errors…" />
+		{:else if forbidden}
+			<StatePane
+				icon="lock"
+				title="You don't have access to errors"
+				hint={`Viewing application errors requires the ${READ_PERMISSION} permission.`}
+			/>
+		{:else if unavailable}
+			<StatePane
+				icon="alert"
+				title="Error detection isn't available for this location yet."
+				hint="This deployment's location has no log capture, so application errors can't be detected here."
+			/>
+		{:else if errorMessage}
+			<StatePane icon="alert" title="Couldn't load errors" hint={errorMessage}>
+				{#snippet action()}
+					<button
+						type="button"
+						class={['button is-variant-secondary is-size-small', { 'is-loading': loading }]}
+						onclick={loadIssues}
+					>
+						Try again
+					</button>
+				{/snippet}
+			</StatePane>
+		{:else if visibleIssues.length === 0}
+			<StatePane
+				icon="check"
+				title={query.trim() ? 'No issues match your filter.' : 'No application errors detected.'}
+				hint={query.trim()
+					? undefined
+					: 'Stack traces and unhandled exceptions printed by this app would show up here.'}
+			/>
+		{:else}
+			<ul class="issue-list">
+				{#each visibleIssues as issue (issue.id)}
+					{const meta = $derived(kindMeta(issue.kind))}
+					<li class="issue-item" id={`issue-${issue.id}`} data-expanded={expandedId === issue.id}>
+						<button
+							type="button"
+							class="issue-row"
+							aria-expanded={expandedId === issue.id}
+							aria-controls={expandedId === issue.id ? `detail-${issue.id}` : undefined}
+							onclick={() => toggleExpand(issue)}
+						>
+							<KindBadge kind={issue.kind} />
+							<span class="issue-title">
+								<span class="issue-title__text" title={issue.title}>{issue.title}</span>
+								<span class="issue-title__pod" style={`--pod-hue: ${hashHue(issue.samplePod)}`} title={issue.samplePod}
+									>{issue.samplePod}</span
+								>
+							</span>
+							<span class="issue-count" title={`${issue.count} occurrences`}>
+								{issue.count.toLocaleString()}<span class="issue-count__unit">×</span>
+							</span>
+							<span class="issue-time" title={issue.lastSeen}>{relTime(issue.lastSeen, now)}</span>
+							<StatusChip status={issue.status} />
+						</button>
+
+						{#if expandedId === issue.id}
+							<div
+								class="issue-detail"
+								id={`detail-${issue.id}`}
+								role="region"
+								aria-label={`Details for ${issue.title}`}
+								tabindex="-1"
+							>
+								<div class="detail-actions">
+									{#if issue.status !== 'resolved'}
+										<GuardedButton
+											permission={TRIAGE_PERMISSION}
+											class="button is-variant-secondary is-size-small"
+											loading={updatingId === issue.id}
+											onclick={() => updateStatus(issue, 'resolved')}
+										>
+											Resolve
+										</GuardedButton>
+									{/if}
+									{#if issue.status === 'open'}
+										<GuardedButton
+											permission={TRIAGE_PERMISSION}
+											class="button is-variant-tertiary is-size-small"
+											loading={updatingId === issue.id}
+											onclick={() => updateStatus(issue, 'muted')}
+										>
+											Mute
+										</GuardedButton>
+									{/if}
+									{#if issue.status !== 'open'}
+										<GuardedButton
+											permission={TRIAGE_PERMISSION}
+											class="button is-variant-tertiary is-size-small"
+											loading={updatingId === issue.id}
+											onclick={() => updateStatus(issue, 'open')}
+										>
+											Reopen
+										</GuardedButton>
+									{/if}
+
+									<div class="detail-meta">
+										<span>kind <strong>{meta.label}</strong></span>
+										<span>first seen <strong title={issue.firstSeen}>{relTime(issue.firstSeen, now)} ago</strong></span>
+										<span>last seen <strong title={issue.lastSeen}>{relTime(issue.lastSeen, now)} ago</strong></span>
+									</div>
+								</div>
+
+								{#if detailLoading}
+									<div class="detail-loading">Loading issue…</div>
+								{:else if detailError}
+									<div class="detail-error">
+										<span>{detailError}</span>
+										<button
+											type="button"
+											class="button is-variant-secondary is-size-small"
+											onclick={() => {
+												if (expandedId) loadDetail(expandedId)
+											}}
+										>
+											Try again
+										</button>
+									</div>
+								{:else if detail}
+									<p class="detail-section-label">Sample stack trace</p>
+									<pre class="stack-surface">{detail.sampleMessage}</pre>
+
+									{#if detail.recentEvents.length > 0}
+										<p class="detail-section-label">Recent occurrences</p>
+										<ul class="occ-list">
+											{#each detail.recentEvents as occ, i (i)}
+												<li class="occ-row">
+													<span class="occ-pod" style={`--pod-hue: ${hashHue(occ.pod)}`} title={occ.pod}>{occ.pod}</span
+													>
+													<span class="occ-time" title={occ.timestamp}>{relTime(occ.timestamp, now)} ago</span>
+												</li>
+											{/each}
+										</ul>
+									{/if}
+								{/if}
+							</div>
+						{/if}
+					</li>
+				{/each}
+			</ul>
+
+			<LoadMoreBar {nextCursor} {query} {loadingMore} {loadMoreError} onLoadMore={loadMore} />
+		{/if}
+	</main>
+</div>
 
 <style>
 	.errors-shell {
@@ -256,8 +438,12 @@
 		padding: 0;
 	}
 
-	.issue-item { border-bottom: 1px solid hsl(var(--hsl-content) / 0.05); }
-	.issue-item:last-child { border-bottom: none; }
+	.issue-item {
+		border-bottom: 1px solid hsl(var(--hsl-content) / 0.05);
+	}
+	.issue-item:last-child {
+		border-bottom: none;
+	}
 
 	.issue-row {
 		display: grid;
@@ -273,8 +459,12 @@
 		font-family: var(--ffml-primary);
 		transition: background-color 0.12s ease;
 	}
-	.issue-row:hover { background: hsl(var(--hsl-content) / 0.035); }
-	.issue-item[data-expanded='true'] .issue-row { background: hsl(var(--hsl-content) / 0.045); }
+	.issue-row:hover {
+		background: hsl(var(--hsl-content) / 0.035);
+	}
+	.issue-item[data-expanded='true'] .issue-row {
+		background: hsl(var(--hsl-content) / 0.045);
+	}
 
 	.issue-title {
 		grid-column: title;
@@ -303,7 +493,9 @@
 		overflow: hidden;
 		text-overflow: ellipsis;
 	}
-	:global(.dark) .issue-title__pod { color: hsl(var(--pod-hue) 65% 68%); }
+	:global(.dark) .issue-title__pod {
+		color: hsl(var(--pod-hue) 65% 68%);
+	}
 
 	.issue-count {
 		grid-column: count;
@@ -317,7 +509,11 @@
 		align-items: baseline;
 		gap: 0.25rem;
 	}
-	.issue-count__unit { font-size: 0.625rem; font-weight: 500; color: hsl(var(--hsl-content) / 0.4); }
+	.issue-count__unit {
+		font-size: 0.625rem;
+		font-weight: 500;
+		color: hsl(var(--hsl-content) / 0.4);
+	}
 
 	.issue-time {
 		grid-column: time;
@@ -336,7 +532,9 @@
 	}
 	/* The panel takes focus on open only to move the reading cursor here; it's a
 	   region, not a control, so suppress the ring (its buttons keep their own). */
-	.issue-detail:focus { outline: none; }
+	.issue-detail:focus {
+		outline: none;
+	}
 
 	.detail-actions {
 		display: flex;
@@ -355,7 +553,10 @@
 		font-family: var(--ffml-primary);
 		flex-wrap: wrap;
 	}
-	.detail-meta strong { color: hsl(var(--hsl-content) / 0.75); font-weight: 600; }
+	.detail-meta strong {
+		color: hsl(var(--hsl-content) / 0.75);
+		font-weight: 600;
+	}
 
 	.detail-section-label {
 		text-transform: uppercase;
@@ -402,8 +603,14 @@
 		color: hsl(var(--pod-hue) 55% 45%);
 		font-weight: 600;
 	}
-	:global(.dark) .occ-pod { color: hsl(var(--pod-hue) 65% 68%); }
-	.occ-time { color: hsl(var(--hsl-content) / 0.45); font-variant-numeric: tabular-nums; cursor: help; }
+	:global(.dark) .occ-pod {
+		color: hsl(var(--pod-hue) 65% 68%);
+	}
+	.occ-time {
+		color: hsl(var(--hsl-content) / 0.45);
+		font-variant-numeric: tabular-nums;
+		cursor: help;
+	}
 
 	.detail-error {
 		display: flex;
@@ -414,157 +621,23 @@
 		color: hsl(var(--hsl-negative));
 		padding: 0.5rem 0;
 	}
-	.detail-loading { padding: 0.85rem 0; font-size: 0.8125rem; color: hsl(var(--hsl-content) / 0.5); }
+	.detail-loading {
+		padding: 0.85rem 0;
+		font-size: 0.8125rem;
+		color: hsl(var(--hsl-content) / 0.5);
+	}
 
 	@media (max-width: 768px) {
 		.issue-row {
 			grid-template-columns: [kind] 3.5rem [title] 1fr [count] auto [status] auto;
 			row-gap: 0.2rem;
 		}
-		.issue-time { display: none; }
-		.detail-meta { width: 100%; margin-left: 0; }
+		.issue-time {
+			display: none;
+		}
+		.detail-meta {
+			width: 100%;
+			margin-left: 0;
+		}
 	}
 </style>
-
-<div class="errors-shell">
-	<ErrorsRail
-		bind:status
-		bind:sort
-		bind:query
-		count={loaded && !forbidden && !unavailable && !errorMessage ? countLabel : null}
-		onRefresh={loadIssues}
-		refreshing={loading} />
-
-	<main class="errors-surface">
-		{#if loading && !issues.length}
-			<StatePane title="Loading errors…" />
-		{:else if forbidden}
-			<StatePane
-				icon="lock"
-				title="You don't have access to errors"
-				hint={`Viewing application errors requires the ${READ_PERMISSION} permission.`} />
-		{:else if unavailable}
-			<StatePane
-				icon="alert"
-				title="Error detection isn't available for this location yet."
-				hint="This deployment's location has no log capture, so application errors can't be detected here." />
-		{:else if errorMessage}
-			<StatePane icon="alert" title="Couldn't load errors" hint={errorMessage}>
-				{#snippet action()}
-					<button
-						type="button"
-						class={['button is-variant-secondary is-size-small', { 'is-loading': loading }]}
-						onclick={loadIssues}>
-						Try again
-					</button>
-				{/snippet}
-			</StatePane>
-		{:else if visibleIssues.length === 0}
-			<StatePane
-				icon="check"
-				title={query.trim() ? 'No issues match your filter.' : 'No application errors detected.'}
-				hint={query.trim() ? undefined : 'Stack traces and unhandled exceptions printed by this app would show up here.'} />
-		{:else}
-			<ul class="issue-list">
-				{#each visibleIssues as issue (issue.id)}
-					{const meta = $derived(kindMeta(issue.kind))}
-					<li class="issue-item" id={`issue-${issue.id}`} data-expanded={expandedId === issue.id}>
-						<button
-							type="button"
-							class="issue-row"
-							aria-expanded={expandedId === issue.id}
-							aria-controls={expandedId === issue.id ? `detail-${issue.id}` : undefined}
-							onclick={() => toggleExpand(issue)}>
-							<KindBadge kind={issue.kind} />
-							<span class="issue-title">
-								<span class="issue-title__text" title={issue.title}>{issue.title}</span>
-								<span class="issue-title__pod" style={`--pod-hue: ${hashHue(issue.samplePod)}`} title={issue.samplePod}>{issue.samplePod}</span>
-							</span>
-							<span class="issue-count" title={`${issue.count} occurrences`}>
-								{issue.count.toLocaleString()}<span class="issue-count__unit">×</span>
-							</span>
-							<span class="issue-time" title={issue.lastSeen}>{relTime(issue.lastSeen, now)}</span>
-							<StatusChip status={issue.status} />
-						</button>
-
-						{#if expandedId === issue.id}
-							<div
-								class="issue-detail"
-								id={`detail-${issue.id}`}
-								role="region"
-								aria-label={`Details for ${issue.title}`}
-								tabindex="-1">
-								<div class="detail-actions">
-									{#if issue.status !== 'resolved'}
-										<GuardedButton
-											permission={TRIAGE_PERMISSION}
-											class="button is-variant-secondary is-size-small"
-											loading={updatingId === issue.id}
-											onclick={() => updateStatus(issue, 'resolved')}>
-											Resolve
-										</GuardedButton>
-									{/if}
-									{#if issue.status === 'open'}
-										<GuardedButton
-											permission={TRIAGE_PERMISSION}
-											class="button is-variant-tertiary is-size-small"
-											loading={updatingId === issue.id}
-											onclick={() => updateStatus(issue, 'muted')}>
-											Mute
-										</GuardedButton>
-									{/if}
-									{#if issue.status !== 'open'}
-										<GuardedButton
-											permission={TRIAGE_PERMISSION}
-											class="button is-variant-tertiary is-size-small"
-											loading={updatingId === issue.id}
-											onclick={() => updateStatus(issue, 'open')}>
-											Reopen
-										</GuardedButton>
-									{/if}
-
-									<div class="detail-meta">
-										<span>kind <strong>{meta.label}</strong></span>
-										<span>first seen <strong title={issue.firstSeen}>{relTime(issue.firstSeen, now)} ago</strong></span>
-										<span>last seen <strong title={issue.lastSeen}>{relTime(issue.lastSeen, now)} ago</strong></span>
-									</div>
-								</div>
-
-								{#if detailLoading}
-									<div class="detail-loading">Loading issue…</div>
-								{:else if detailError}
-									<div class="detail-error">
-										<span>{detailError}</span>
-										<button
-											type="button"
-											class="button is-variant-secondary is-size-small"
-											onclick={() => { if (expandedId) loadDetail(expandedId) }}>
-											Try again
-										</button>
-									</div>
-								{:else if detail}
-									<p class="detail-section-label">Sample stack trace</p>
-									<pre class="stack-surface">{detail.sampleMessage}</pre>
-
-									{#if detail.recentEvents.length > 0}
-										<p class="detail-section-label">Recent occurrences</p>
-										<ul class="occ-list">
-											{#each detail.recentEvents as occ, i (i)}
-												<li class="occ-row">
-													<span class="occ-pod" style={`--pod-hue: ${hashHue(occ.pod)}`} title={occ.pod}>{occ.pod}</span>
-													<span class="occ-time" title={occ.timestamp}>{relTime(occ.timestamp, now)} ago</span>
-												</li>
-											{/each}
-										</ul>
-									{/if}
-								{/if}
-							</div>
-						{/if}
-					</li>
-				{/each}
-			</ul>
-
-			<LoadMoreBar {nextCursor} {query} {loadingMore} {loadMoreError} onLoadMore={loadMore} />
-		{/if}
-	</main>
-</div>

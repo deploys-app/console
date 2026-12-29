@@ -20,7 +20,7 @@ import { validListName } from '#lib/waf/lists.ts'
  * Escape a JS string for use inside a CEL double-quoted string literal. Returns
  * the inner contents (no surrounding quotes).
  */
-export function celString (v: string): string {
+export function celString(v: string): string {
 	return String(v ?? '')
 		.replace(/\\/g, '\\\\')
 		.replace(/"/g, '\\"')
@@ -29,7 +29,7 @@ export function celString (v: string): string {
 		.replace(/\t/g, '\\t')
 }
 
-function quote (v: string): string {
+function quote(v: string): string {
 	return `"${celString(v)}"`
 }
 
@@ -46,7 +46,13 @@ export interface FieldMeta {
 }
 
 export const fields: FieldMeta[] = [
-	{ value: 'method', label: 'Method', type: 'string', accessor: 'request.method', suggestions: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'HEAD', 'OPTIONS'] },
+	{
+		value: 'method',
+		label: 'Method',
+		type: 'string',
+		accessor: 'request.method',
+		suggestions: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'HEAD', 'OPTIONS']
+	},
 	{ value: 'path', label: 'Path', type: 'string', accessor: 'request.path' },
 	{ value: 'host', label: 'Host', type: 'string', accessor: 'request.host' },
 	{ value: 'query', label: 'Query string', type: 'string', accessor: 'request.query' },
@@ -65,7 +71,7 @@ export const fields: FieldMeta[] = [
 
 const fieldByValue: Record<string, FieldMeta> = Object.fromEntries(fields.map((f) => [f.value, f]))
 
-export function getField (value: string): FieldMeta | undefined {
+export function getField(value: string): FieldMeta | undefined {
 	return fieldByValue[value]
 }
 
@@ -94,7 +100,7 @@ const stringOperators: OperatorMeta[] = [
  * call in a leading `!`. Single source of truth for both the generator and the
  * inverse parser (`operatorByMethod`).
  */
-const methodOperators: Record<string, { method: 'startsWith' | 'endsWith', negate: boolean }> = {
+const methodOperators: Record<string, { method: 'startsWith' | 'endsWith'; negate: boolean }> = {
 	starts_with: { method: 'startsWith', negate: false },
 	not_starts_with: { method: 'startsWith', negate: true },
 	ends_with: { method: 'endsWith', negate: false },
@@ -147,14 +153,20 @@ const numericOps: Record<string, string> = {
 /**
  * Operators available for a given field type.
  */
-export function operatorsForType (type: FieldType): OperatorMeta[] {
+export function operatorsForType(type: FieldType): OperatorMeta[] {
 	switch (type) {
-	case 'ip': return ipOperators
-	case 'numeric': return numericOperators
-	case 'country': return membershipOperators
-	case 'asn': return membershipOperators
-	case 'tls': return []
-	default: return stringOperators
+		case 'ip':
+			return ipOperators
+		case 'numeric':
+			return numericOperators
+		case 'country':
+			return membershipOperators
+		case 'asn':
+			return membershipOperators
+		case 'tls':
+			return []
+		default:
+			return stringOperators
 	}
 }
 
@@ -164,13 +176,13 @@ export function operatorsForType (type: FieldType): OperatorMeta[] {
  * exact-match and list membership make sense — prefix/suffix/regex/contains are
  * not offered.
  */
-export function operatorsForField (field: FieldMeta | undefined): OperatorMeta[] {
+export function operatorsForField(field: FieldMeta | undefined): OperatorMeta[] {
 	if (!field) return stringOperators
 	if (field.value === 'method') return membershipOperators
 	return operatorsForType(field.type)
 }
 
-export function isMultiOperator (op: string): boolean {
+export function isMultiOperator(op: string): boolean {
 	return op === 'contains_any' || op === 'in_list' || op === 'not_in_list'
 }
 
@@ -178,7 +190,7 @@ export function isMultiOperator (op: string): boolean {
  * Split a multi-value input into a clean list. Accepts newline- or
  * comma-separated values; trims each and drops the empties.
  */
-export function parseList (raw: string): string[] {
+export function parseList(raw: string): string[] {
 	return String(raw ?? '')
 		.split(/[\n,]/)
 		.map((s) => s.trim())
@@ -197,7 +209,7 @@ export interface ExpressionSpec {
 /**
  * Resolve the raw CEL accessor for a spec's field (no transforms applied).
  */
-function resolveAccessor (spec: ExpressionSpec): string {
+function resolveAccessor(spec: ExpressionSpec): string {
 	const f = fieldByValue[spec.field]
 	if (!f) return ''
 	if (f.hasName) {
@@ -213,7 +225,7 @@ function resolveAccessor (spec: ExpressionSpec): string {
  * empty any-of list, or a name-bearing field with no name) so the caller can
  * disable Insert.
  */
-export function buildExpression (spec: ExpressionSpec): string {
+export function buildExpression(spec: ExpressionSpec): string {
 	const f = fieldByValue[spec.field]
 	if (!f) return ''
 	if (f.hasName && !(spec.name ?? '').trim()) return ''
@@ -315,7 +327,7 @@ export function buildExpression (spec: ExpressionSpec): string {
 /**
  * Combine a generated snippet with an existing expression.
  */
-export function combineExpression (existing: string, snippet: string, mode: 'and' | 'or' | 'replace'): string {
+export function combineExpression(existing: string, snippet: string, mode: 'and' | 'or' | 'replace'): string {
 	const e = (existing ?? '').trim()
 	if (!e || mode === 'replace') return snippet
 	if (mode === 'or') return `${e} || ${snippet}`
@@ -334,7 +346,7 @@ export interface ExpressionGroup {
  * the multi-condition counterpart to `buildExpression` and the exact string
  * `parseExpression` is the inverse of.
  */
-export function buildGroup (combinator: Combinator, conditions: ExpressionSpec[]): string {
+export function buildGroup(combinator: Combinator, conditions: ExpressionSpec[]): string {
 	return (conditions ?? [])
 		.map(buildExpression)
 		.filter(Boolean)
@@ -346,7 +358,7 @@ export function buildGroup (combinator: Combinator, conditions: ExpressionSpec[]
  * inverse of `celString` (reverses `\\ \" \n \r \t`). `inner` is the contents
  * between the surrounding quotes.
  */
-function unescapeCelString (inner: string): string {
+function unescapeCelString(inner: string): string {
 	let out = ''
 	for (let i = 0; i < inner.length; i++) {
 		const c = inner[i]
@@ -356,12 +368,23 @@ function unescapeCelString (inner: string): string {
 		}
 		const next = inner[i + 1]
 		switch (next) {
-		case '\\': out += '\\'; break
-		case '"': out += '"'; break
-		case 'n': out += '\n'; break
-		case 'r': out += '\r'; break
-		case 't': out += '\t'; break
-		default: out += next ?? ''
+			case '\\':
+				out += '\\'
+				break
+			case '"':
+				out += '"'
+				break
+			case 'n':
+				out += '\n'
+				break
+			case 'r':
+				out += '\r'
+				break
+			case 't':
+				out += '\t'
+				break
+			default:
+				out += next ?? ''
 		}
 		i++
 	}
@@ -373,7 +396,7 @@ function unescapeCelString (inner: string): string {
  * the decoded value and the index just past the closing quote, or `null` if `s`
  * doesn't begin with a well-formed literal. Honours `\"`/`\\` escapes.
  */
-function matchStringLiteral (s: string): { value: string, end: number } | null {
+function matchStringLiteral(s: string): { value: string; end: number } | null {
 	if (s[0] !== '"') return null
 	let i = 1
 	let inner = ''
@@ -404,7 +427,7 @@ function matchStringLiteral (s: string): { value: string, end: number } | null {
  * (`'and'`, `'or'`, or `null` for a single part). Returns `null` when BOTH `&&`
  * and `||` appear at the top level (a "complex" expression).
  */
-function splitTopLevel (s: string): { parts: string[], op: Combinator | null } | null {
+function splitTopLevel(s: string): { parts: string[]; op: Combinator | null } | null {
 	const parts: string[] = []
 	let op: Combinator | null = null
 	let depth = 0
@@ -457,9 +480,7 @@ const fieldByAccessor: Record<string, string> = Object.fromEntries(
 
 /** Map a named-map field's `request.xxx[` prefix back to its field key. */
 const nameFieldByPrefix: Record<string, string> = Object.fromEntries(
-	fields
-		.filter((f) => f.hasName && f.accessorMap)
-		.map((f) => [(f.accessorMap ?? '').split('["<name>"]')[0], f.value])
+	fields.filter((f) => f.hasName && f.accessorMap).map((f) => [(f.accessorMap ?? '').split('["<name>"]')[0], f.value])
 )
 
 /**
@@ -467,7 +488,7 @@ const nameFieldByPrefix: Record<string, string> = Object.fromEntries(
  * named `request.headers["name"]` form). Returns the resolved field key, the
  * optional decoded name, and the index just past the accessor — or `null`.
  */
-function matchAccessor (s: string): { field: string, name?: string, end: number } | null {
+function matchAccessor(s: string): { field: string; name?: string; end: number } | null {
 	// Named map accessor: `request.headers["..."]` etc. Try these first since the
 	// fixed-accessor table has no overlap with the map prefixes.
 	for (const prefix of Object.keys(nameFieldByPrefix)) {
@@ -498,7 +519,7 @@ function matchAccessor (s: string): { field: string, name?: string, end: number 
  * (`["a", "b"]` exactly as the generator emits). Returns the decoded items and
  * the consumed length, or `null` when malformed.
  */
-function matchList (s: string): { items: string[], end: number } | null {
+function matchList(s: string): { items: string[]; end: number } | null {
 	if (s[0] !== '[') return null
 	let i = 1
 	const items: string[] = []
@@ -519,7 +540,7 @@ function matchList (s: string): { items: string[], end: number } | null {
  * (`[13335, 16509]` exactly as the generator emits). Returns the items (as
  * strings) and the consumed length, or `null` when malformed.
  */
-function matchIntList (s: string): { items: string[], end: number } | null {
+function matchIntList(s: string): { items: string[]; end: number } | null {
 	if (s[0] !== '[') return null
 	let i = 1
 	const items: string[] = []
@@ -540,7 +561,7 @@ function matchIntList (s: string): { items: string[], end: number } | null {
  * optionally negated with a leading `!` (the "not …" operators). String fields
  * only. Returns the spec or `null`.
  */
-function parseMethodCall (s: string): ExpressionSpec | null {
+function parseMethodCall(s: string): ExpressionSpec | null {
 	let negate = false
 	let body = s
 	if (body.startsWith('!')) {
@@ -582,7 +603,7 @@ function parseMethodCall (s: string): ExpressionSpec | null {
  * manage page but keeps the edit page in Raw mode — the same round-trip
  * fidelity bar as `in_cidr`.
  */
-function matchIpInList (part: string): ExpressionSpec | null {
+function matchIpInList(part: string): ExpressionSpec | null {
 	let negate = false
 	let body = part
 	if (body.startsWith('!')) {
@@ -614,7 +635,7 @@ function matchIpInList (part: string): ExpressionSpec | null {
  * `ExpressionSpec`. Strict: only forms `buildExpression` can emit are accepted.
  * Returns `null` for anything else.
  */
-function parseCondition (part: string): ExpressionSpec | null {
+function parseCondition(part: string): ExpressionSpec | null {
 	const s = part.trim()
 	if (!s) return null
 
@@ -764,7 +785,7 @@ function parseCondition (part: string): ExpressionSpec | null {
  * the visual builder (mixed `&&`/`||`, grouping, unknown functions, wrappers,
  * malformed input). A false "complex" is acceptable; a wrong parse is not.
  */
-export function parseExpression (cel: string): ExpressionGroup | null {
+export function parseExpression(cel: string): ExpressionGroup | null {
 	const trimmed = String(cel ?? '').trim()
 	if (trimmed === '') return { combinator: 'and', conditions: [] }
 
@@ -790,20 +811,19 @@ export function parseExpression (cel: string): ExpressionGroup | null {
 // divergence on malformed input (e.g. a raw newline in a single-quoted
 // literal, which cel-go rejects outright) is cosmetic, chips only.
 
-function isMacroIdentStart (c: string): boolean {
+function isMacroIdentStart(c: string): boolean {
 	return c === '_' || (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z')
 }
 
-function isMacroIdentChar (c: string): boolean {
+function isMacroIdentChar(c: string): boolean {
 	return isMacroIdentStart(c) || (c >= '0' && c <= '9')
 }
 
 /** CEL string-literal prefix: r/R (raw), b/B (bytes), or one of each in either order. */
-function isCelStringPrefix (ident: string): boolean {
+function isCelStringPrefix(ident: string): boolean {
 	if (ident.length === 1) return /[rRbB]/.test(ident)
 	if (ident.length === 2) {
-		return (/[rR]/.test(ident[0]) && /[bB]/.test(ident[1])) ||
-			(/[bB]/.test(ident[0]) && /[rR]/.test(ident[1]))
+		return (/[rR]/.test(ident[0]) && /[bB]/.test(ident[1])) || (/[bB]/.test(ident[0]) && /[rR]/.test(ident[1]))
 	}
 	return false
 }
@@ -814,7 +834,7 @@ function isCelStringPrefix (ident: string): boolean {
  * unterminated literal consumes to end of input — the scanner is structural,
  * it only must never find the token inside literal text.
  */
-function skipCelStringLiteral (expr: string, i: number, raw: boolean): number {
+function skipCelStringLiteral(expr: string, i: number, raw: boolean): number {
 	const n = expr.length
 	const q = expr[i]
 	if (i + 2 < n && expr[i + 1] === q && expr[i + 2] === q) {
@@ -856,7 +876,7 @@ function skipCelStringLiteral (expr: string, i: number, raw: boolean): number {
  * when the usage doesn't match (the server rejects such expressions; here a
  * malformed usage simply carries no resolvable ref).
  */
-function parseWafListMacro (expr: string, i: number): { name: string, end: number } | null {
+function parseWafListMacro(expr: string, i: number): { name: string; end: number } | null {
 	const n = expr.length
 	const skipWS = (j: number): number => {
 		while (j < n && (expr[j] === ' ' || expr[j] === '\t' || expr[j] === '\n' || expr[j] === '\r')) j++
@@ -922,7 +942,7 @@ function parseWafListMacro (expr: string, i: number): { name: string, end: numbe
  * honoring escapes in non-raw forms) and `//` comments, so a token inside
  * literal text is never a reference.
  */
-export function wafListRefs (expr: string): string[] {
+export function wafListRefs(expr: string): string[] {
 	const names = new Set<string>()
 	const s = String(expr ?? '')
 	const n = s.length
@@ -933,13 +953,13 @@ export function wafListRefs (expr: string): string[] {
 			const j = s.indexOf('\n', i)
 			if (j < 0) break
 			i = j + 1
-		} else if (c === '"' || c === '\'') {
+		} else if (c === '"' || c === "'") {
 			i = skipCelStringLiteral(s, i, false)
 		} else if (isMacroIdentStart(c)) {
 			const start = i
 			while (i < n && isMacroIdentChar(s[i])) i++
 			const ident = s.slice(start, i)
-			if (i < n && (s[i] === '"' || s[i] === '\'') && isCelStringPrefix(ident)) {
+			if (i < n && (s[i] === '"' || s[i] === "'") && isCelStringPrefix(ident)) {
 				i = skipCelStringLiteral(s, i, /[rR]/.test(ident))
 				continue
 			}

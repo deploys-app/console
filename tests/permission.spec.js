@@ -55,8 +55,6 @@ test.describe('hasPermission', () => {
 	})
 
 	test('denyTooltip names the required permission', () => {
-		expect(denyTooltip('deployment.deploy')).toBe(
-			"You don't have permission to do this (requires deployment.deploy)."
-		)
+		expect(denyTooltip('deployment.deploy')).toBe("You don't have permission to do this (requires deployment.deploy).")
 	})
 })

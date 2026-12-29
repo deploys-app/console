@@ -107,9 +107,13 @@ test.describe('roles', () => {
 			'role.permissions': {
 				ok: true,
 				result: [
-					'project.get', 'project.update',
-					'deployment.list', 'deployment.get', 'deployment.deploy',
-					'domain.list', 'domain.create'
+					'project.get',
+					'project.update',
+					'deployment.list',
+					'deployment.get',
+					'deployment.deploy',
+					'domain.list',
+					'domain.create'
 				]
 			}
 		})

@@ -36,7 +36,7 @@
 	let svgEl = $state<SVGSVGElement | undefined>()
 	let hover = $state<number | null>(null)
 
-	function track (node: HTMLElement) {
+	function track(node: HTMLElement) {
 		const ro = new ResizeObserver((entries) => {
 			width = entries[0].contentRect.width
 		})
@@ -72,11 +72,9 @@
 		y1: height - PAD.bottom
 	})
 
-	const xScale = $derived((v: number) =>
-		plot.x0 + ((v - from) / (to - from || 1)) * (plot.x1 - plot.x0))
+	const xScale = $derived((v: number) => plot.x0 + ((v - from) / (to - from || 1)) * (plot.x1 - plot.x0))
 
-	const yScale = $derived((v: number) =>
-		plot.y1 - ((v - yInfo.min) / (yInfo.max - yInfo.min)) * (plot.y1 - plot.y0))
+	const yScale = $derived((v: number) => plot.y1 - ((v - yInfo.min) / (yInfo.max - yInfo.min)) * (plot.y1 - plot.y0))
 
 	const colW = $derived.by(() => {
 		const step = xs.length > 1 ? (plot.x1 - plot.x0) / xs.length : (plot.x1 - plot.x0) * 0.4
@@ -84,17 +82,26 @@
 	})
 
 	// One stack per bucket: an array of {action, color, name, value, y, h} segments.
-	const columns = $derived(xs.map((x, xi) => {
-		let cum = 0
-		const segs = series.map((s, si) => {
-			const v = lookups[si].get(x) ?? 0
-			const yTop = yScale(cum + v)
-			const yBase = yScale(cum)
-			cum += v
-			return { action: s.action, color: actionColor[s.action], name: s.name, value: v, y: yTop, h: Math.max(0, yBase - yTop) }
+	const columns = $derived(
+		xs.map((x, xi) => {
+			let cum = 0
+			const segs = series.map((s, si) => {
+				const v = lookups[si].get(x) ?? 0
+				const yTop = yScale(cum + v)
+				const yBase = yScale(cum)
+				cum += v
+				return {
+					action: s.action,
+					color: actionColor[s.action],
+					name: s.name,
+					value: v,
+					y: yTop,
+					h: Math.max(0, yBase - yTop)
+				}
+			})
+			return { x, xi, cx: xScale(x), total: cum, segs }
 		})
-		return { x, xi, cx: xScale(x), total: cum, segs }
-	}))
+	)
 
 	// y-axis gridlines/labels.
 	const timeFmt = $derived.by(() => {
@@ -121,7 +128,7 @@
 		return { px: col.cx, header: dayjs(col.x).format('MMM D, HH:mm'), total: col.total, rows }
 	})
 
-	function onMove (e: PointerEvent) {
+	function onMove(e: PointerEvent) {
 		if (!columns.length || !svgEl) return
 		const rect = svgEl.getBoundingClientRect()
 		const px = e.clientX - rect.left
@@ -129,7 +136,10 @@
 		let bestD = Infinity
 		for (let i = 0; i < columns.length; i++) {
 			const d = Math.abs(columns[i].cx - px)
-			if (d < bestD) { bestD = d; best = i }
+			if (d < bestD) {
+				bestD = d
+				best = i
+			}
 		}
 		hover = best
 	}
@@ -138,12 +148,12 @@
 	// columns even when the finger strays outside the SVG, and reveal the nearest
 	// column on a plain tap. `touch-action: pan-y` leaves vertical page scroll to
 	// the browser, which fires pointercancel and clears the readout on a scroll.
-	function onDown (e: PointerEvent) {
+	function onDown(e: PointerEvent) {
 		if (e.pointerType !== 'mouse') svgEl?.setPointerCapture?.(e.pointerId)
 		onMove(e)
 	}
 
-	function onUp (e: PointerEvent) {
+	function onUp(e: PointerEvent) {
 		if (e.pointerType !== 'mouse') hover = null
 	}
 </script>
@@ -161,12 +171,15 @@
 			onpointermove={onMove}
 			onpointerup={onUp}
 			onpointercancel={() => (hover = null)}
-			onpointerleave={() => (hover = null)}>
+			onpointerleave={() => (hover = null)}
+		>
 			<!-- gridlines + y labels -->
 			{#each yInfo.ticks as t (t)}
 				{const gy = $derived(yScale(t))}
 				<line class="grid" x1={plot.x0} x2={plot.x1} y1={gy} y2={gy} />
-				<text class="axis-label" x={plot.x0 - 8} y={gy} text-anchor="end" dominant-baseline="middle">{t.toLocaleString()}</text>
+				<text class="axis-label" x={plot.x0 - 8} y={gy} text-anchor="end" dominant-baseline="middle"
+					>{t.toLocaleString()}</text
+				>
 			{/each}
 
 			<!-- x labels -->
@@ -193,7 +206,8 @@
 				class="tooltip"
 				style:left={`${tip.px}px`}
 				style:top={`${PAD.top}px`}
-				style:transform={tip.px > width / 2 ? 'translateX(calc(-100% - 10px))' : 'translateX(10px)'}>
+				style:transform={tip.px > width / 2 ? 'translateX(calc(-100% - 10px))' : 'translateX(10px)'}
+			>
 				<div class="tip-head">{tip.header}</div>
 				{#each tip.rows as row (row.action)}
 					<div class="tip-row">
@@ -251,7 +265,9 @@
 		border-radius: 0.5rem;
 		background: hsl(var(--hsl-base-300));
 		border: 1px solid hsl(var(--hsl-line));
-		box-shadow: 0 4px 12px hsl(220 20% 10% / 0.12), 0 12px 28px hsl(220 20% 10% / 0.16);
+		box-shadow:
+			0 4px 12px hsl(220 20% 10% / 0.12),
+			0 12px 28px hsl(220 20% 10% / 0.16);
 		pointer-events: none;
 		font-size: 0.75rem;
 	}
@@ -307,8 +323,14 @@
 		}
 
 		@keyframes grow {
-			from { opacity: 0; transform: scaleY(0.6); }
-			to { opacity: 1; transform: scaleY(1); }
+			from {
+				opacity: 0;
+				transform: scaleY(0.6);
+			}
+			to {
+				opacity: 1;
+				transform: scaleY(1);
+			}
 		}
 	}
 </style>

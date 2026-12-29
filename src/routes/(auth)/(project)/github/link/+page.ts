@@ -21,13 +21,7 @@ export const load: PageLoad = async ({ parent, url, fetch }) => {
 		}
 	}
 
-	const [
-		links,
-		serviceAccounts,
-		appInfo,
-		installations,
-		githubDeployRole
-	] = await Promise.all([
+	const [links, serviceAccounts, appInfo, installations, githubDeployRole] = await Promise.all([
 		api.invoke<Api.List<Api.GithubLink>>('github.list', { project }, fetch),
 		api.invoke<Api.List<Api.ServiceAccount>>('serviceAccount.list', { project }, fetch),
 		api.invoke<Api.GithubAppInfo>('github.getApp', { project }, fetch),
@@ -44,7 +38,8 @@ export const load: PageLoad = async ({ parent, url, fetch }) => {
 	const githubDeployRoleExists = githubDeployRole.ok && !!githubDeployRole.result
 	// Granting the deploy role needs role.bind, plus role.create only when the
 	// shared github-deploy role doesn't exist yet.
-	const canGrantRole = hasPermission(permissions, permissionsAdmin, 'role.bind') &&
+	const canGrantRole =
+		hasPermission(permissions, permissionsAdmin, 'role.bind') &&
 		(githubDeployRoleExists || hasPermission(permissions, permissionsAdmin, 'role.create'))
 
 	// Collect unique installation ids from saved installations + existing links + url param

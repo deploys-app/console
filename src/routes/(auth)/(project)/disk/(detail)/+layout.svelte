@@ -7,30 +7,34 @@
 	import { registerPageActions } from '#lib/pageactions/store.svelte.ts'
 	import type { LayoutData } from './$types'
 
-	const { data, children }: { data: LayoutData, children: Snippet } = $props()
+	const { data, children }: { data: LayoutData; children: Snippet } = $props()
 
 	const project = $derived(data.project)
 	const disk = $derived(data.disk)
 
-	onMount(() => api.intervalInvalidate(async () => {
-		await api.invalidate('disk.get')
-		if (disk.status !== 'pending') {
-			return 300000
-		}
-	}, 4000))
+	onMount(() =>
+		api.intervalInvalidate(async () => {
+			await api.invalidate('disk.get')
+			if (disk.status !== 'pending') {
+				return 300000
+			}
+		}, 4000)
+	)
 
 	// Registered in the layout so the Update action is available on both disk tabs;
 	// mirrors the detail tab's GuardedButton (disk.update).
 	const { can } = getPermissionContext()
 	$effect(() => {
 		if (!can('disk.update')) return
-		return registerPageActions([{
-			id: 'disk-detail:update',
-			label: 'Update',
-			icon: 'fa-pen',
-			keywords: 'edit modify update resize disk',
-			href: `/disk/create?project=${project}&location=${disk.location}&name=${disk.name}`
-		}])
+		return registerPageActions([
+			{
+				id: 'disk-detail:update',
+				label: 'Update',
+				icon: 'fa-pen',
+				keywords: 'edit modify update resize disk',
+				href: `/disk/create?project=${project}&location=${disk.location}&name=${disk.name}`
+			}
+		])
 	})
 </script>
 
@@ -43,7 +47,7 @@
 	</div>
 </div>
 
-<br>
+<br />
 
 <div class="page-head">
 	<div class="min-w-0">
@@ -57,12 +61,16 @@
 
 <div class="panel is-level-300 grid gap-6">
 	<div class="tabs is-variant-underline w-full flex-col lg:flex-row">
-		<a class={['tab-button', { 'is-active': page.url.pathname === '/disk/metrics' }]}
-			href={`/disk/metrics?project=${project}&location=${disk.location}&name=${disk.name}`}>
+		<a
+			class={['tab-button', { 'is-active': page.url.pathname === '/disk/metrics' }]}
+			href={`/disk/metrics?project=${project}&location=${disk.location}&name=${disk.name}`}
+		>
 			Metric
 		</a>
-		<a class={['tab-button', { 'is-active': page.url.pathname === '/disk/detail' }]}
-			href={`/disk/detail?project=${project}&location=${disk.location}&name=${disk.name}`}>
+		<a
+			class={['tab-button', { 'is-active': page.url.pathname === '/disk/detail' }]}
+			href={`/disk/detail?project=${project}&location=${disk.location}&name=${disk.name}`}
+		>
 			Details
 		</a>
 	</div>

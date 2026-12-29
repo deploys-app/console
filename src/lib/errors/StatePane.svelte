@@ -14,17 +14,38 @@
 
 <div class="state-pane">
 	{#if icon === 'lock'}
-		<svg class="state-pane__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+		<svg
+			class="state-pane__icon"
+			viewBox="0 0 24 24"
+			fill="none"
+			stroke="currentColor"
+			stroke-width="1.5"
+			aria-hidden="true"
+		>
 			<rect x="3" y="11" width="18" height="11" rx="2"></rect>
 			<path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
 		</svg>
 	{:else if icon === 'alert'}
-		<svg class="state-pane__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+		<svg
+			class="state-pane__icon"
+			viewBox="0 0 24 24"
+			fill="none"
+			stroke="currentColor"
+			stroke-width="1.5"
+			aria-hidden="true"
+		>
 			<circle cx="12" cy="12" r="9"></circle>
 			<path d="M12 8v4M12 16h.01"></path>
 		</svg>
 	{:else if icon === 'check'}
-		<svg class="state-pane__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+		<svg
+			class="state-pane__icon"
+			viewBox="0 0 24 24"
+			fill="none"
+			stroke="currentColor"
+			stroke-width="1.5"
+			aria-hidden="true"
+		>
 			<path d="M9 12l2 2 4-4"></path>
 			<circle cx="12" cy="12" r="9"></circle>
 		</svg>

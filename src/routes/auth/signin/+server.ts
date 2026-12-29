@@ -9,7 +9,7 @@ const webcrypto = crypto
 /**
  * randomState generates a random string for OAuth2 state
  */
-function randomState (): string {
+function randomState(): string {
 	const x = new Uint8Array(16)
 	webcrypto.getRandomValues(x)
 	return Array.from(x, (d) => d.toString(16).padStart(2, '0')).join('')
@@ -18,7 +18,7 @@ function randomState (): string {
 /**
  * base64url encodes bytes without padding (RFC 4648 §5) — the encoding PKCE uses.
  */
-function base64url (bytes: Uint8Array): string {
+function base64url(bytes: Uint8Array): string {
 	let s = ''
 	for (const b of bytes) {
 		s += String.fromCharCode(b)
@@ -30,7 +30,7 @@ function base64url (bytes: Uint8Array): string {
  * randomCodeVerifier returns a high-entropy PKCE code_verifier (RFC 7636):
  * base64url of 32 random bytes (43 chars, within the 43–128 range).
  */
-function randomCodeVerifier (): string {
+function randomCodeVerifier(): string {
 	const x = new Uint8Array(32)
 	webcrypto.getRandomValues(x)
 	return base64url(x)
@@ -41,7 +41,7 @@ function randomCodeVerifier (): string {
  * base64url(SHA-256(verifier)), no padding (RFC 7636 §4.2). auth verifies this
  * at /token against the code_verifier we present in the callback.
  */
-async function codeChallengeS256 (verifier: string): Promise<string> {
+async function codeChallengeS256(verifier: string): Promise<string> {
 	const digest = await webcrypto.subtle.digest('SHA-256', new TextEncoder().encode(verifier))
 	return base64url(new Uint8Array(digest))
 }

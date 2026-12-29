@@ -19,19 +19,8 @@ import {
 	parseExpression,
 	wafListRefs
 } from '../src/lib/waf/expression.js'
-import {
-	parseIPListEntries,
-	validIPListEntry,
-	validListName
-} from '../src/lib/waf/lists.js'
-import {
-	ruleForm,
-	genId,
-	normalizeRules,
-	toApiRules,
-	DEFAULT_STATUS,
-	DEFAULT_MESSAGE
-} from '../src/lib/waf/rules.js'
+import { parseIPListEntries, validIPListEntry, validListName } from '../src/lib/waf/lists.js'
+import { ruleForm, genId, normalizeRules, toApiRules, DEFAULT_STATUS, DEFAULT_MESSAGE } from '../src/lib/waf/rules.js'
 
 test.describe('waf expression: celString', () => {
 	test('escapes backslash, quote, and control chars', () => {
@@ -71,12 +60,26 @@ test.describe('waf expression: operatorsForField', () => {
 	})
 
 	test('ip / numeric / membership / tls field types map to their operator sets', () => {
-		expect(operatorsForField(getField('remote_ip')).map((o) => o.value))
-			.toEqual(['in_cidr', 'ip_equals', 'in_ip_list', 'not_in_ip_list'])
-		expect(operatorsForField(getField('content_length')).map((o) => o.value))
-			.toEqual(['num_eq', 'num_ne', 'num_lt', 'num_gt', 'num_le', 'num_ge'])
-		expect(operatorsForField(getField('country')).map((o) => o.value))
-			.toEqual(['equals', 'not_equals', 'in_list', 'not_in_list'])
+		expect(operatorsForField(getField('remote_ip')).map((o) => o.value)).toEqual([
+			'in_cidr',
+			'ip_equals',
+			'in_ip_list',
+			'not_in_ip_list'
+		])
+		expect(operatorsForField(getField('content_length')).map((o) => o.value)).toEqual([
+			'num_eq',
+			'num_ne',
+			'num_lt',
+			'num_gt',
+			'num_le',
+			'num_ge'
+		])
+		expect(operatorsForField(getField('country')).map((o) => o.value)).toEqual([
+			'equals',
+			'not_equals',
+			'in_list',
+			'not_in_list'
+		])
 		// TLS is a fixed on/off toggle — no operators.
 		expect(operatorsForField(getField('scheme'))).toEqual([])
 	})
@@ -92,62 +95,72 @@ test.describe('waf expression: operatorsForField', () => {
 
 test.describe('waf expression: buildExpression', () => {
 	test('string operators', () => {
-		expect(buildExpression({ field: 'path', operator: 'equals', value: '/admin' }))
-			.toBe('request.path == "/admin"')
-		expect(buildExpression({ field: 'path', operator: 'not_equals', value: '/admin' }))
-			.toBe('request.path != "/admin"')
-		expect(buildExpression({ field: 'path', operator: 'starts_with', value: '/admin' }))
-			.toBe('request.path.startsWith("/admin")')
-		expect(buildExpression({ field: 'path', operator: 'not_starts_with', value: '/admin' }))
-			.toBe('!request.path.startsWith("/admin")')
-		expect(buildExpression({ field: 'path', operator: 'ends_with', value: '.php' }))
-			.toBe('request.path.endsWith(".php")')
-		expect(buildExpression({ field: 'path', operator: 'not_ends_with', value: '.php' }))
-			.toBe('!request.path.endsWith(".php")')
-		expect(buildExpression({ field: 'path', operator: 'matches_regex', value: '^/api/' }))
-			.toBe('regexMatch(request.path, "^/api/")')
+		expect(buildExpression({ field: 'path', operator: 'equals', value: '/admin' })).toBe('request.path == "/admin"')
+		expect(buildExpression({ field: 'path', operator: 'not_equals', value: '/admin' })).toBe('request.path != "/admin"')
+		expect(buildExpression({ field: 'path', operator: 'starts_with', value: '/admin' })).toBe(
+			'request.path.startsWith("/admin")'
+		)
+		expect(buildExpression({ field: 'path', operator: 'not_starts_with', value: '/admin' })).toBe(
+			'!request.path.startsWith("/admin")'
+		)
+		expect(buildExpression({ field: 'path', operator: 'ends_with', value: '.php' })).toBe(
+			'request.path.endsWith(".php")'
+		)
+		expect(buildExpression({ field: 'path', operator: 'not_ends_with', value: '.php' })).toBe(
+			'!request.path.endsWith(".php")'
+		)
+		expect(buildExpression({ field: 'path', operator: 'matches_regex', value: '^/api/' })).toBe(
+			'regexMatch(request.path, "^/api/")'
+		)
 	})
 
 	test('list operators (contains_any / in_list / not_in_list)', () => {
-		expect(buildExpression({ field: 'path', operator: 'contains_any', values: 'a\nb' }))
-			.toBe('containsAny(request.path, ["a", "b"])')
-		expect(buildExpression({ field: 'path', operator: 'in_list', values: '/a\n/b' }))
-			.toBe('request.path in ["/a", "/b"]')
-		expect(buildExpression({ field: 'path', operator: 'not_in_list', values: '/a\n/b' }))
-			.toBe('!(request.path in ["/a", "/b"])')
+		expect(buildExpression({ field: 'path', operator: 'contains_any', values: 'a\nb' })).toBe(
+			'containsAny(request.path, ["a", "b"])'
+		)
+		expect(buildExpression({ field: 'path', operator: 'in_list', values: '/a\n/b' })).toBe(
+			'request.path in ["/a", "/b"]'
+		)
+		expect(buildExpression({ field: 'path', operator: 'not_in_list', values: '/a\n/b' })).toBe(
+			'!(request.path in ["/a", "/b"])'
+		)
 	})
 
 	test('named map fields lowercase the name', () => {
-		expect(buildExpression({ field: 'header', name: 'User-Agent', operator: 'equals', value: 'curl' }))
-			.toBe('request.headers["user-agent"] == "curl"')
-		expect(buildExpression({ field: 'cookie', name: 'Session', operator: 'equals', value: 'abc' }))
-			.toBe('request.cookies["session"] == "abc"')
-		expect(buildExpression({ field: 'arg', name: 'q', operator: 'equals', value: 'x' }))
-			.toBe('request.args["q"] == "x"')
+		expect(buildExpression({ field: 'header', name: 'User-Agent', operator: 'equals', value: 'curl' })).toBe(
+			'request.headers["user-agent"] == "curl"'
+		)
+		expect(buildExpression({ field: 'cookie', name: 'Session', operator: 'equals', value: 'abc' })).toBe(
+			'request.cookies["session"] == "abc"'
+		)
+		expect(buildExpression({ field: 'arg', name: 'q', operator: 'equals', value: 'x' })).toBe(
+			'request.args["q"] == "x"'
+		)
 	})
 
 	test('tls toggle ignores the operator (on → https, off → http)', () => {
-		expect(buildExpression({ field: 'scheme', operator: 'equals', tls: true }))
-			.toBe('request.scheme == "https"')
-		expect(buildExpression({ field: 'scheme', operator: 'equals', tls: false }))
-			.toBe('request.scheme == "http"')
+		expect(buildExpression({ field: 'scheme', operator: 'equals', tls: true })).toBe('request.scheme == "https"')
+		expect(buildExpression({ field: 'scheme', operator: 'equals', tls: false })).toBe('request.scheme == "http"')
 		// tls defaults to on when unspecified.
-		expect(buildExpression({ field: 'scheme', operator: 'equals' }))
-			.toBe('request.scheme == "https"')
+		expect(buildExpression({ field: 'scheme', operator: 'equals' })).toBe('request.scheme == "https"')
 	})
 
 	test('ip operators', () => {
-		expect(buildExpression({ field: 'remote_ip', operator: 'in_cidr', value: '10.0.0.0/8' }))
-			.toBe('ipInCidr(request.remote_ip, "10.0.0.0/8")')
-		expect(buildExpression({ field: 'remote_ip', operator: 'ip_equals', value: '1.2.3.4' }))
-			.toBe('request.remote_ip == "1.2.3.4"')
+		expect(buildExpression({ field: 'remote_ip', operator: 'in_cidr', value: '10.0.0.0/8' })).toBe(
+			'ipInCidr(request.remote_ip, "10.0.0.0/8")'
+		)
+		expect(buildExpression({ field: 'remote_ip', operator: 'ip_equals', value: '1.2.3.4' })).toBe(
+			'request.remote_ip == "1.2.3.4"'
+		)
 	})
 
 	test('named IP list operators emit the ipInList platform macro', () => {
-		expect(buildExpression({ field: 'remote_ip', operator: 'in_ip_list', value: 'office-ips' }))
-			.toBe('ipInList(request.remote_ip, "office-ips")')
-		expect(buildExpression({ field: 'remote_ip', operator: 'not_in_ip_list', value: 'office-ips' }))
-			.toBe('!ipInList(request.remote_ip, "office-ips")')
+		expect(buildExpression({ field: 'remote_ip', operator: 'in_ip_list', value: 'office-ips' })).toBe(
+			'ipInList(request.remote_ip, "office-ips")'
+		)
+		expect(buildExpression({ field: 'remote_ip', operator: 'not_in_ip_list', value: 'office-ips' })).toBe(
+			'!ipInList(request.remote_ip, "office-ips")'
+		)
 		// The macro's name literal admits no escapes — only a valid list name may
 		// be spliced (same grammar wafList.set accepts).
 		expect(buildExpression({ field: 'remote_ip', operator: 'in_ip_list', value: 'a"b' })).toBe('')
@@ -157,26 +170,29 @@ test.describe('waf expression: buildExpression', () => {
 	})
 
 	test('numeric operators', () => {
-		expect(buildExpression({ field: 'content_length', operator: 'num_gt', value: '1048576' }))
-			.toBe('request.content_length > 1048576')
-		expect(buildExpression({ field: 'content_length', operator: 'num_le', value: '0' }))
-			.toBe('request.content_length <= 0')
+		expect(buildExpression({ field: 'content_length', operator: 'num_gt', value: '1048576' })).toBe(
+			'request.content_length > 1048576'
+		)
+		expect(buildExpression({ field: 'content_length', operator: 'num_le', value: '0' })).toBe(
+			'request.content_length <= 0'
+		)
 	})
 
 	test('country membership quotes operands; asn membership keeps raw ints', () => {
-		expect(buildExpression({ field: 'country', operator: 'in_list', values: 'US\nGB' }))
-			.toBe('request.country in ["US", "GB"]')
-		expect(buildExpression({ field: 'country', operator: 'not_in_list', values: 'US\nGB' }))
-			.toBe('!(request.country in ["US", "GB"])')
-		expect(buildExpression({ field: 'asn', operator: 'in_list', values: '13335\n16509' }))
-			.toBe('request.asn in [13335, 16509]')
-		expect(buildExpression({ field: 'asn', operator: 'equals', value: '13335' }))
-			.toBe('request.asn == 13335')
+		expect(buildExpression({ field: 'country', operator: 'in_list', values: 'US\nGB' })).toBe(
+			'request.country in ["US", "GB"]'
+		)
+		expect(buildExpression({ field: 'country', operator: 'not_in_list', values: 'US\nGB' })).toBe(
+			'!(request.country in ["US", "GB"])'
+		)
+		expect(buildExpression({ field: 'asn', operator: 'in_list', values: '13335\n16509' })).toBe(
+			'request.asn in [13335, 16509]'
+		)
+		expect(buildExpression({ field: 'asn', operator: 'equals', value: '13335' })).toBe('request.asn == 13335')
 	})
 
 	test('escapes embedded quotes in operands', () => {
-		expect(buildExpression({ field: 'path', operator: 'equals', value: 'a"b' }))
-			.toBe('request.path == "a\\"b"')
+		expect(buildExpression({ field: 'path', operator: 'equals', value: 'a"b' })).toBe('request.path == "a\\"b"')
 	})
 
 	test('returns empty string for incomplete specs', () => {
@@ -206,10 +222,8 @@ test.describe('waf expression: buildGroup', () => {
 			{ field: 'method', operator: 'equals', value: 'POST' },
 			{ field: 'host', operator: 'equals', value: '' } // incomplete → dropped
 		]
-		expect(buildGroup('and', conditions))
-			.toBe('request.path == "/admin" && request.method == "POST"')
-		expect(buildGroup('or', conditions))
-			.toBe('request.path == "/admin" || request.method == "POST"')
+		expect(buildGroup('and', conditions)).toBe('request.path == "/admin" && request.method == "POST"')
+		expect(buildGroup('or', conditions)).toBe('request.path == "/admin" || request.method == "POST"')
 	})
 
 	test('empty conditions produce an empty string', () => {
@@ -384,24 +398,24 @@ test.describe('waf rules helpers', () => {
 
 test.describe('waf lists: wafListRefs (macro scanner)', () => {
 	test('extracts, de-duplicates, and sorts referenced names', () => {
-		expect(wafListRefs('ipInList(request.remote_ip, "office-ips")'))
-			.toEqual(['office-ips'])
-		expect(wafListRefs(
-			'ipInList(request.remote_ip, "zeta") && !ipInList(request.remote_ip, "alpha") || ipInList(request.headers["x-real-ip"], "zeta")'
-		)).toEqual(['alpha', 'zeta'])
+		expect(wafListRefs('ipInList(request.remote_ip, "office-ips")')).toEqual(['office-ips'])
+		expect(
+			wafListRefs(
+				'ipInList(request.remote_ip, "zeta") && !ipInList(request.remote_ip, "alpha") || ipInList(request.headers["x-real-ip"], "zeta")'
+			)
+		).toEqual(['alpha', 'zeta'])
 		expect(wafListRefs('request.path == "/admin"')).toEqual([])
 		expect(wafListRefs('')).toEqual([])
 	})
 
 	test('tolerates whitespace inside the macro punctuation', () => {
-		expect(wafListRefs('ipInList( request.remote_ip ,\n\t"office-ips" )'))
-			.toEqual(['office-ips'])
+		expect(wafListRefs('ipInList( request.remote_ip ,\n\t"office-ips" )')).toEqual(['office-ips'])
 	})
 
 	test('ignores the token inside string literals and comments', () => {
 		// double- and single-quoted literals
 		expect(wafListRefs('request.query == "ipInList(a, \\"office-ips\\")"')).toEqual([])
-		expect(wafListRefs("request.query == 'ipInList(request.remote_ip, \"office-ips\")'")).toEqual([])
+		expect(wafListRefs('request.query == \'ipInList(request.remote_ip, "office-ips")\'')).toEqual([])
 		// raw string literal (no escape processing)
 		expect(wafListRefs('regexMatch(request.path, r"ipInList(request.remote_ip, \\"office-ips\\")")')).toEqual([])
 		// triple-quoted literal
@@ -490,7 +504,10 @@ test.describe('waf lists: parseIPListEntries', () => {
 	test('flags over-long entries and oversize lists', () => {
 		const long = '1'.repeat(65)
 		expect(parseIPListEntries(long).errors[0]).toContain('64')
-		const big = Array.from({ length: 1001 }, (_, i) => `10.${Math.floor(i / 250)}.${Math.floor(i / 10) % 25}.${(i % 10) + 1}/32`).join('\n')
+		const big = Array.from(
+			{ length: 1001 },
+			(_, i) => `10.${Math.floor(i / 250)}.${Math.floor(i / 10) % 25}.${(i % 10) + 1}/32`
+		).join('\n')
 		const { errors } = parseIPListEntries(big)
 		expect(errors.some((e) => e.includes('1000'))).toBe(true)
 	})

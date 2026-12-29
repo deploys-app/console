@@ -15,7 +15,8 @@
 			type="button"
 			class={['range-btn', { 'is-active': value === opt.value }]}
 			aria-pressed={value === opt.value}
-			onclick={() => onselect(opt.value)}>{opt.label}</button>
+			onclick={() => onselect(opt.value)}>{opt.label}</button
+		>
 	{/each}
 </div>
 
@@ -36,7 +37,9 @@
 		font-weight: 600;
 		font-variant-numeric: tabular-nums;
 		color: hsl(var(--hsl-content) / 0.6);
-		transition: color var(--timing-fastest) ease, background var(--timing-fastest) ease;
+		transition:
+			color var(--timing-fastest) ease,
+			background var(--timing-fastest) ease;
 	}
 
 	.range-btn:hover {

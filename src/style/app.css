@@ -74,8 +74,10 @@
 
 :root {
 	/* Typography — Hanken Grotesk for UI + display, JetBrains Mono for machine data */
-	--ffml-primary: 'Hanken Grotesk', -apple-system, system-ui, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
-	--ffml-secondary: 'Hanken Grotesk', -apple-system, system-ui, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+	--ffml-primary:
+		'Hanken Grotesk', -apple-system, system-ui, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+	--ffml-secondary:
+		'Hanken Grotesk', -apple-system, system-ui, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
 	--ffml-mono: 'JetBrains Mono', ui-monospace, 'SF Mono', 'SFMono-Regular', 'Menlo', monospace;
 	--font-family-mono: var(--ffml-mono);
 
@@ -195,11 +197,21 @@
 	}
 
 	body,
-	h1, h2, h3, h4, h5, h6 {
+	h1,
+	h2,
+	h3,
+	h4,
+	h5,
+	h6 {
 		line-height: 1.25;
 	}
 
-	h1, h2, h3, h4, h5, h6 {
+	h1,
+	h2,
+	h3,
+	h4,
+	h5,
+	h6 {
 		font-family: var(--ffml-secondary);
 		font-weight: 600;
 		letter-spacing: -0.015em;
@@ -210,26 +222,38 @@
 		font-size: var(--fs-10);
 	}
 	@media (min-width: 1024px) {
-		h1 { font-size: var(--fs-11); }
+		h1 {
+			font-size: var(--fs-11);
+		}
 	}
 
 	h2 {
 		font-size: var(--fs-9);
 	}
 	@media (min-width: 1024px) {
-		h2 { font-size: var(--fs-10); }
+		h2 {
+			font-size: var(--fs-10);
+		}
 	}
 
 	h3 {
 		font-size: var(--fs-8);
 	}
 	@media (min-width: 1024px) {
-		h3 { font-size: var(--fs-9); }
+		h3 {
+			font-size: var(--fs-9);
+		}
 	}
 
-	h4 { font-size: var(--fs-7); }
-	h5 { font-size: var(--fs-6); }
-	h6 { font-size: var(--fs-5); }
+	h4 {
+		font-size: var(--fs-7);
+	}
+	h5 {
+		font-size: var(--fs-6);
+	}
+	h6 {
+		font-size: var(--fs-5);
+	}
 
 	p {
 		font-size: var(--fs-4);
@@ -237,7 +261,8 @@
 		line-height: 1.65;
 	}
 
-	ul, ol {
+	ul,
+	ol {
 		list-style: none;
 		padding: 0;
 		margin: 0;
@@ -298,7 +323,9 @@
 		display: block;
 	}
 
-	code, kbd, samp {
+	code,
+	kbd,
+	samp {
 		font-family: var(--ffml-mono);
 		font-size: 0.875em;
 	}
@@ -345,7 +372,9 @@
 			animation: none !important;
 		}
 
-		*, *::before, *::after {
+		*,
+		*::before,
+		*::after {
 			transition-duration: 0.001ms !important;
 		}
 
@@ -478,11 +507,17 @@
 	}
 
 	@keyframes panel-in {
-		from { opacity: 0; transform: translateY(6px); }
+		from {
+			opacity: 0;
+			transform: translateY(6px);
+		}
 		/* End on `none` (not translateY(0)) so the panel doesn't retain a
 		 * transform — a retained transform creates a stacking context that
 		 * traps descendant popovers/dropdowns behind later panels. */
-		to { opacity: 1; transform: none; }
+		to {
+			opacity: 1;
+			transform: none;
+		}
 	}
 
 	.panel form,
@@ -526,7 +561,8 @@
 		cursor: pointer;
 		text-decoration: none;
 		user-select: none;
-		transition: background-color var(--timing-faster) ease,
+		transition:
+			background-color var(--timing-faster) ease,
 			border-color var(--timing-faster) ease,
 			transform var(--timing-fastest) ease,
 			opacity var(--timing-faster) ease;
@@ -679,7 +715,9 @@
 	}
 
 	@keyframes button-spin {
-		to { transform: rotate(360deg); }
+		to {
+			transform: rotate(360deg);
+		}
 	}
 
 	/* Form field group — flex column with internal gap between label,
@@ -717,7 +755,8 @@
 		background-color: hsl(var(--hsl-base-400) / 0.2);
 		border: 1px solid hsl(var(--hsl-base-400) / 0.3);
 		border-radius: var(--radius-md);
-		transition: border-color var(--timing-faster) ease,
+		transition:
+			border-color var(--timing-faster) ease,
 			box-shadow var(--timing-faster) ease,
 			background-color var(--timing-faster) ease;
 	}
@@ -1092,9 +1131,15 @@
 		padding-bottom: 0.625rem;
 	}
 
-	.table .is-align-left { text-align: left; }
-	.table .is-align-center { text-align: center; }
-	.table .is-align-right { text-align: right; }
+	.table .is-align-left {
+		text-align: left;
+	}
+	.table .is-align-center {
+		text-align: center;
+	}
+	.table .is-align-right {
+		text-align: right;
+	}
 
 	/* Table-cell vocabulary — shared chips/pills/badges used across the list
 	 * pages so every table speaks the same visual language. Introduced with
@@ -1149,7 +1194,10 @@
 		background: hsl(var(--hsl-content) / 0.06);
 		color: hsl(var(--hsl-content) / 0.7);
 	}
-	.table .meta-chip > i { font-size: 0.62rem; opacity: 0.7; }
+	.table .meta-chip > i {
+		font-size: 0.62rem;
+		opacity: 0.7;
+	}
 	.table .meta-chip.is-accent {
 		background: hsl(var(--hsl-primary) / 0.12);
 		color: hsl(var(--hsl-primary));
@@ -1163,7 +1211,10 @@
 		font-size: 0.82rem;
 		color: hsl(var(--hsl-content) / 0.75);
 	}
-	.table .loc-chip > i { font-size: 0.7rem; opacity: 0.55; }
+	.table .loc-chip > i {
+		font-size: 0.7rem;
+		opacity: 0.55;
+	}
 
 	/* Numeric pill — replica counts, variable counts, etc. */
 	.table .count-pill {
@@ -1178,7 +1229,10 @@
 		background: hsl(var(--hsl-content) / 0.06);
 		color: hsl(var(--hsl-content) / 0.8);
 	}
-	.table .count-pill > i { font-size: 0.62rem; opacity: 0.7; }
+	.table .count-pill > i {
+		font-size: 0.62rem;
+		opacity: 0.7;
+	}
 	.table .count-pill.is-accent {
 		background: hsl(var(--hsl-primary) / 0.1);
 		color: hsl(var(--hsl-primary));
@@ -1198,11 +1252,26 @@
 		letter-spacing: 0.02em;
 		text-transform: uppercase;
 	}
-	.table .status-pill.is-positive { background: hsl(var(--hsl-positive) / 0.12); color: hsl(var(--hsl-positive)); }
-	.table .status-pill.is-warning { background: hsl(var(--hsl-warning) / 0.14); color: hsl(var(--hsl-warning)); }
-	.table .status-pill.is-info { background: hsl(var(--hsl-info) / 0.12); color: hsl(var(--hsl-info)); }
-	.table .status-pill.is-negative { background: hsl(var(--hsl-negative) / 0.12); color: hsl(var(--hsl-negative)); }
-	.table .status-pill.is-muted { background: hsl(var(--hsl-content) / 0.08); color: hsl(var(--hsl-content) / 0.6); }
+	.table .status-pill.is-positive {
+		background: hsl(var(--hsl-positive) / 0.12);
+		color: hsl(var(--hsl-positive));
+	}
+	.table .status-pill.is-warning {
+		background: hsl(var(--hsl-warning) / 0.14);
+		color: hsl(var(--hsl-warning));
+	}
+	.table .status-pill.is-info {
+		background: hsl(var(--hsl-info) / 0.12);
+		color: hsl(var(--hsl-info));
+	}
+	.table .status-pill.is-negative {
+		background: hsl(var(--hsl-negative) / 0.12);
+		color: hsl(var(--hsl-negative));
+	}
+	.table .status-pill.is-muted {
+		background: hsl(var(--hsl-content) / 0.08);
+		color: hsl(var(--hsl-content) / 0.6);
+	}
 
 	/* Muted relative timestamp in a cell; pair with title={absolute time}. */
 	.table .cell-time {

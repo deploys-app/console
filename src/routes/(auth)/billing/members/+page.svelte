@@ -18,7 +18,7 @@
 	let inviting = $state(false)
 	let busyEmail = $state<string | null>(null)
 
-	async function invite (e: Event) {
+	async function invite(e: Event) {
 		e.preventDefault()
 		if (inviting) return
 		const email = inviteEmail.trim()
@@ -38,7 +38,7 @@
 		}
 	}
 
-	async function changeRole (email: string, role: string) {
+	async function changeRole(email: string, role: string) {
 		busyEmail = email
 		try {
 			const resp = await api.invoke('billing.addMember', { id: account.id, email, role }, fetch)
@@ -54,7 +54,7 @@
 		}
 	}
 
-	function removeMember (email: string) {
+	function removeMember(email: string) {
 		modal.confirm({
 			title: `Remove ${email}? They will immediately lose access to this billing account.`,
 			yes: 'Remove',
@@ -79,8 +79,8 @@
 	<div class="panel is-level-300">
 		<div class="mb-1"><h5><strong>People with access</strong></h5></div>
 		<p class="text-sm text-content/65 mb-5">
-			Invite people to help manage this billing account. Members can view invoices and pay;
-			admins can also edit billing details and manage members.
+			Invite people to help manage this billing account. Members can view invoices and pay; admins can also edit billing
+			details and manage members.
 		</p>
 
 		<div class="member-list">
@@ -173,7 +173,8 @@
 			</div>
 		</form>
 		<p class="role-hint text-sm text-content/60">
-			<strong>{billingRoleLabel[inviteRole]}:</strong> {billingRoleDescription[inviteRole]}
+			<strong>{billingRoleLabel[inviteRole]}:</strong>
+			{billingRoleDescription[inviteRole]}
 		</p>
 	</div>
 </div>

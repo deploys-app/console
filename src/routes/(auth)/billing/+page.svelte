@@ -10,7 +10,10 @@
 </script>
 
 <div class="head">
-	<p class="head-sub">{billingAccounts.length} {billingAccounts.length === 1 ? 'account' : 'accounts'} you can access</p>
+	<p class="head-sub">
+		{billingAccounts.length}
+		{billingAccounts.length === 1 ? 'account' : 'accounts'} you can access
+	</p>
 	<a class="button is-icon-left" href="/billing/create">
 		<i class="fa-solid fa-plus"></i>
 		Create account
@@ -82,7 +85,10 @@
 		color: inherit;
 		text-decoration: none;
 		box-shadow: var(--raised-z1);
-		transition: border-color 0.15s ease, transform 0.15s ease, box-shadow 0.15s ease;
+		transition:
+			border-color 0.15s ease,
+			transform 0.15s ease,
+			box-shadow 0.15s ease;
 	}
 
 	.account-card:hover {

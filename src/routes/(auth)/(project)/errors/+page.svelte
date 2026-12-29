@@ -22,7 +22,7 @@
 
 	// Deep-link to this issue on the owning deployment's Errors tab, where the
 	// full detail + triage (resolve / mute / reopen) lives.
-	function issueHref (issue: Api.ErrorIssue): string {
+	function issueHref(issue: Api.ErrorIssue): string {
 		const q = new URLSearchParams({
 			project,
 			location: issue.location,
@@ -44,8 +44,8 @@
 	let status = $state<StatusFilter>('open')
 	let sort = $state<Api.ErrorSort>('lastSeen')
 	let query = $state('')
-	let issues = $state<Api.ErrorIssue[]>(initial.ok ? initial.result.issues ?? [] : [])
-	let nextCursor = $state<string | undefined>(initial.ok ? (initial.result.nextCursor || undefined) : undefined)
+	let issues = $state<Api.ErrorIssue[]>(initial.ok ? (initial.result.issues ?? []) : [])
+	let nextCursor = $state<string | undefined>(initial.ok ? initial.result.nextCursor || undefined : undefined)
 	let loading = $state(false)
 	let loadingMore = $state(false)
 	let loadMoreError = $state(false)
@@ -61,22 +61,24 @@
 	const visibleIssues = $derived.by(() => {
 		const q = query.trim().toLowerCase()
 		if (!q) return issues
-		return issues.filter((it) =>
-			it.title.toLowerCase().includes(q) ||
-			it.kind.toLowerCase().includes(q) ||
-			it.deployment.toLowerCase().includes(q) ||
-			it.location.toLowerCase().includes(q) ||
-			it.samplePod.toLowerCase().includes(q))
+		return issues.filter(
+			(it) =>
+				it.title.toLowerCase().includes(q) ||
+				it.kind.toLowerCase().includes(q) ||
+				it.deployment.toLowerCase().includes(q) ||
+				it.location.toLowerCase().includes(q) ||
+				it.samplePod.toLowerCase().includes(q)
+		)
 	})
 
-	function classifyError (resp: Api.Response<unknown>): void {
+	function classifyError(resp: Api.Response<unknown>): void {
 		const c = classifyListError(resp)
 		forbidden = c.kind === 'forbidden'
 		unavailable = c.kind === 'unavailable'
 		errorMessage = c.kind === 'error' ? c.message : ''
 	}
 
-	async function loadIssues (): Promise<void> {
+	async function loadIssues(): Promise<void> {
 		loading = true
 		// Reset terminal states on each fresh load so a filter change after a
 		// forbidden/unavailable response can recover.
@@ -87,11 +89,15 @@
 		loadMoreError = false
 		// Project-wide listing: error.list with no `name` aggregates issues
 		// across every deployment in the project.
-		const resp = await api.invoke<Api.ErrorListResult>('error.list', {
-			project,
-			status,
-			sort
-		}, fetch)
+		const resp = await api.invoke<Api.ErrorListResult>(
+			'error.list',
+			{
+				project,
+				status,
+				sort
+			},
+			fetch
+		)
 		if (resp.ok) {
 			issues = resp.result.issues ?? []
 			nextCursor = resp.result.nextCursor || undefined
@@ -104,16 +110,20 @@
 		loading = false
 	}
 
-	async function loadMore (): Promise<void> {
+	async function loadMore(): Promise<void> {
 		if (!nextCursor || loadingMore) return
 		loadingMore = true
 		loadMoreError = false
-		const resp = await api.invoke<Api.ErrorListResult>('error.list', {
-			project,
-			status,
-			sort,
-			cursor: nextCursor
-		}, fetch)
+		const resp = await api.invoke<Api.ErrorListResult>(
+			'error.list',
+			{
+				project,
+				status,
+				sort,
+				cursor: nextCursor
+			},
+			fetch
+		)
 		if (resp.ok) {
 			issues = [...issues, ...(resp.result.issues ?? [])]
 			nextCursor = resp.result.nextCursor || undefined
@@ -134,7 +144,9 @@
 	)
 
 	onMount(() => {
-		const ticker = setInterval(() => { now = Date.now() }, 1000)
+		const ticker = setInterval(() => {
+			now = Date.now()
+		}, 1000)
 		return () => clearInterval(ticker)
 	})
 
@@ -156,6 +168,89 @@
 		loadIssues()
 	})
 </script>
+
+<div class="page-head">
+	<div>
+		<h4><strong>Errors</strong></h4>
+		<p class="page-sub">Application errors across every deployment in this project</p>
+	</div>
+</div>
+
+<div class="errors-shell">
+	<ErrorsRail
+		bind:status
+		bind:sort
+		bind:query
+		count={loaded && !forbidden && !unavailable && !errorMessage ? countLabel : null}
+		onRefresh={loadIssues}
+		refreshing={loading}
+	/>
+
+	<main class="errors-surface">
+		{#if loading && !issues.length}
+			<StatePane title="Loading errors…" />
+		{:else if forbidden}
+			<StatePane
+				icon="lock"
+				title="You don't have access to errors"
+				hint={`Viewing application errors requires the ${READ_PERMISSION} permission.`}
+			/>
+		{:else if unavailable}
+			<StatePane
+				icon="alert"
+				title="Error detection isn't available yet."
+				hint="No location in this project has log capture, so application errors can't be detected."
+			/>
+		{:else if errorMessage}
+			<StatePane icon="alert" title="Couldn't load errors" hint={errorMessage}>
+				{#snippet action()}
+					<button
+						type="button"
+						class={['button is-variant-secondary is-size-small', { 'is-loading': loading }]}
+						onclick={loadIssues}
+					>
+						Try again
+					</button>
+				{/snippet}
+			</StatePane>
+		{:else if visibleIssues.length === 0}
+			<StatePane
+				icon="check"
+				title={query.trim() ? 'No issues match your filter.' : 'No application errors across this project.'}
+				hint={query.trim()
+					? undefined
+					: 'Stack traces and unhandled exceptions printed by your apps would show up here.'}
+			/>
+		{:else}
+			<ul class="issue-list">
+				{#each visibleIssues as issue (issue.id)}
+					<li class="issue-item">
+						<a class="issue-row" href={issueHref(issue)}>
+							<KindBadge kind={issue.kind} />
+							<span class="issue-deployment" style={`--name-hue: ${hashHue(issue.deployment)}`}>
+								<span class="issue-deployment__name" title={issue.deployment}>{issue.deployment}</span>
+								<span class="issue-deployment__loc" title={issue.location}>{issue.location}</span>
+							</span>
+							<span class="issue-title">
+								<span class="issue-title__text" title={issue.title}>{issue.title}</span>
+								<span class="issue-title__pod" style={`--pod-hue: ${hashHue(issue.samplePod)}`} title={issue.samplePod}
+									>{issue.samplePod}</span
+								>
+							</span>
+							<span class="issue-count" title={`${issue.count} occurrences`}>
+								{issue.count.toLocaleString()}<span class="issue-count__unit">×</span>
+							</span>
+							<span class="issue-time" title={issue.lastSeen}>{relTime(issue.lastSeen, now)}</span>
+							<StatusChip status={issue.status} />
+						</a>
+					</li>
+				{/each}
+			</ul>
+
+			<LoadMoreBar {nextCursor} {query} {loadingMore} {loadMoreError} onLoadMore={loadMore} />
+		{/if}
+	</main>
+</div>
 
 <style>
 	.errors-shell {
@@ -186,8 +281,12 @@
 		padding: 0;
 	}
 
-	.issue-item { border-bottom: 1px solid hsl(var(--hsl-content) / 0.05); }
-	.issue-item:last-child { border-bottom: none; }
+	.issue-item {
+		border-bottom: 1px solid hsl(var(--hsl-content) / 0.05);
+	}
+	.issue-item:last-child {
+		border-bottom: none;
+	}
 
 	.issue-row {
 		display: grid;
@@ -203,7 +302,9 @@
 		font-family: var(--ffml-primary);
 		transition: background-color 0.12s ease;
 	}
-	.issue-row:hover { background: hsl(var(--hsl-content) / 0.035); }
+	.issue-row:hover {
+		background: hsl(var(--hsl-content) / 0.035);
+	}
 
 	/* deployment column — the column that distinguishes this project-wide view
 	   from the per-deployment tab. */
@@ -222,7 +323,9 @@
 		overflow: hidden;
 		text-overflow: ellipsis;
 	}
-	:global(.dark) .issue-deployment__name { color: hsl(var(--name-hue) 65% 70%); }
+	:global(.dark) .issue-deployment__name {
+		color: hsl(var(--name-hue) 65% 70%);
+	}
 	.issue-deployment__loc {
 		font-size: 0.625rem;
 		color: hsl(var(--hsl-content) / 0.4);
@@ -258,7 +361,9 @@
 		overflow: hidden;
 		text-overflow: ellipsis;
 	}
-	:global(.dark) .issue-title__pod { color: hsl(var(--pod-hue) 65% 68%); }
+	:global(.dark) .issue-title__pod {
+		color: hsl(var(--pod-hue) 65% 68%);
+	}
 
 	.issue-count {
 		grid-column: count;
@@ -272,7 +377,11 @@
 		align-items: baseline;
 		gap: 0.25rem;
 	}
-	.issue-count__unit { font-size: 0.625rem; font-weight: 500; color: hsl(var(--hsl-content) / 0.4); }
+	.issue-count__unit {
+		font-size: 0.625rem;
+		font-weight: 500;
+		color: hsl(var(--hsl-content) / 0.4);
+	}
 
 	.issue-time {
 		grid-column: time;
@@ -288,80 +397,8 @@
 			grid-template-columns: [kind] 3.5rem [deployment] 6rem [title] 1fr [count] auto [status] auto;
 			row-gap: 0.2rem;
 		}
-		.issue-time { display: none; }
+		.issue-time {
+			display: none;
+		}
 	}
 </style>
-
-<div class="page-head">
-	<div>
-		<h4><strong>Errors</strong></h4>
-		<p class="page-sub">Application errors across every deployment in this project</p>
-	</div>
-</div>
-
-<div class="errors-shell">
-	<ErrorsRail
-		bind:status
-		bind:sort
-		bind:query
-		count={loaded && !forbidden && !unavailable && !errorMessage ? countLabel : null}
-		onRefresh={loadIssues}
-		refreshing={loading} />
-
-	<main class="errors-surface">
-		{#if loading && !issues.length}
-			<StatePane title="Loading errors…" />
-		{:else if forbidden}
-			<StatePane
-				icon="lock"
-				title="You don't have access to errors"
-				hint={`Viewing application errors requires the ${READ_PERMISSION} permission.`} />
-		{:else if unavailable}
-			<StatePane
-				icon="alert"
-				title="Error detection isn't available yet."
-				hint="No location in this project has log capture, so application errors can't be detected." />
-		{:else if errorMessage}
-			<StatePane icon="alert" title="Couldn't load errors" hint={errorMessage}>
-				{#snippet action()}
-					<button
-						type="button"
-						class={['button is-variant-secondary is-size-small', { 'is-loading': loading }]}
-						onclick={loadIssues}>
-						Try again
-					</button>
-				{/snippet}
-			</StatePane>
-		{:else if visibleIssues.length === 0}
-			<StatePane
-				icon="check"
-				title={query.trim() ? 'No issues match your filter.' : 'No application errors across this project.'}
-				hint={query.trim() ? undefined : 'Stack traces and unhandled exceptions printed by your apps would show up here.'} />
-		{:else}
-			<ul class="issue-list">
-				{#each visibleIssues as issue (issue.id)}
-					<li class="issue-item">
-						<a class="issue-row" href={issueHref(issue)}>
-							<KindBadge kind={issue.kind} />
-							<span class="issue-deployment" style={`--name-hue: ${hashHue(issue.deployment)}`}>
-								<span class="issue-deployment__name" title={issue.deployment}>{issue.deployment}</span>
-								<span class="issue-deployment__loc" title={issue.location}>{issue.location}</span>
-							</span>
-							<span class="issue-title">
-								<span class="issue-title__text" title={issue.title}>{issue.title}</span>
-								<span class="issue-title__pod" style={`--pod-hue: ${hashHue(issue.samplePod)}`} title={issue.samplePod}>{issue.samplePod}</span>
-							</span>
-							<span class="issue-count" title={`${issue.count} occurrences`}>
-								{issue.count.toLocaleString()}<span class="issue-count__unit">×</span>
-							</span>
-							<span class="issue-time" title={issue.lastSeen}>{relTime(issue.lastSeen, now)}</span>
-							<StatusChip status={issue.status} />
-						</a>
-					</li>
-				{/each}
-			</ul>
-
-			<LoadMoreBar {nextCursor} {query} {loadingMore} {loadMoreError} onLoadMore={loadMore} />
-		{/if}
-	</main>
-</div>

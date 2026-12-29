@@ -14,10 +14,7 @@ test.describe('deployments', () => {
 			'deployment.list': {
 				ok: true,
 				result: {
-					items: [
-						sampleDeployment,
-						{ ...sampleDeployment, name: 'api', type: 'TCPService' }
-					]
+					items: [sampleDeployment, { ...sampleDeployment, name: 'api', type: 'TCPService' }]
 				}
 			}
 		})
@@ -73,10 +70,7 @@ test.describe('deployment detail — sidecars', () => {
 				ok: true,
 				result: {
 					...sampleDeployment,
-					sidecars: [
-						sampleCloudSqlProxySidecar,
-						sampleAlloyDbProxySidecar
-					]
+					sidecars: [sampleCloudSqlProxySidecar, sampleAlloyDbProxySidecar]
 				}
 			},
 			'location.get': { ok: true, result: defaultLocation }
@@ -150,9 +144,7 @@ test.describe('deployment deploy — sidecars', () => {
 
 		const main = page.locator('.content-wrapper')
 		await expect(main.getByText('Sidecar #1')).toBeVisible()
-		await expect(main.locator('#input-sidecar-instance-0')).toHaveValue(
-			'my-project:us-central1:my-db'
-		)
+		await expect(main.locator('#input-sidecar-instance-0')).toHaveValue('my-project:us-central1:my-db')
 		await expect(main.locator('#input-sidecar-port-0')).toHaveValue('3306')
 	})
 
@@ -523,8 +515,18 @@ test.describe('deployment revision — static rollback', () => {
 				ok: true,
 				result: {
 					items: [
-						{ ...sampleStaticDeployment, revision: 2, site: `site://deploys-static/test-project/website@${shaActive}`, siteManifestDigest: shaActive },
-						{ ...sampleStaticDeployment, revision: 1, site: `site://deploys-static/test-project/website@${shaPrev}`, siteManifestDigest: shaPrev }
+						{
+							...sampleStaticDeployment,
+							revision: 2,
+							site: `site://deploys-static/test-project/website@${shaActive}`,
+							siteManifestDigest: shaActive
+						},
+						{
+							...sampleStaticDeployment,
+							revision: 1,
+							site: `site://deploys-static/test-project/website@${shaPrev}`,
+							siteManifestDigest: shaPrev
+						}
 					]
 				}
 			}
@@ -544,7 +546,12 @@ test.describe('deployment revision — static rollback', () => {
 		await setMocks({
 			'deployment.get': {
 				ok: true,
-				result: { ...sampleStaticDeployment, revision: 1, site: `site://deploys-static/test-project/website@${shaPrev}`, siteManifestDigest: shaPrev }
+				result: {
+					...sampleStaticDeployment,
+					revision: 1,
+					site: `site://deploys-static/test-project/website@${shaPrev}`,
+					siteManifestDigest: shaPrev
+				}
 			}
 		})
 

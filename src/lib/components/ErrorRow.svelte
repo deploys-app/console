@@ -15,7 +15,7 @@
 	const detail = $derived(error?.message || (typeof error === 'string' ? error : ''))
 
 	let retrying = $state(false)
-	async function retry () {
+	async function retry() {
 		if (retrying) return
 		retrying = true
 		try {
@@ -40,7 +40,8 @@
 					<button
 						type="button"
 						class={['button is-variant-secondary is-size-small', { 'is-loading': retrying }]}
-						onclick={retry}>
+						onclick={retry}
+					>
 						Try again
 					</button>
 				</div>

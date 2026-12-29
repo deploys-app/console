@@ -19,13 +19,15 @@
 	const { can } = getPermissionContext()
 	$effect(() => {
 		if (!can('deployment.deploy')) return
-		return registerPageActions([{
-			id: 'deployment-list:deploy',
-			label: 'Deploy',
-			icon: 'fa-plus',
-			keywords: 'create new add deploy',
-			href: `/deployment/deploy?project=${project}`
-		}])
+		return registerPageActions([
+			{
+				id: 'deployment-list:deploy',
+				label: 'Deploy',
+				icon: 'fa-plus',
+				keywords: 'create new add deploy',
+				href: `/deployment/deploy?project=${project}`
+			}
+		])
 	})
 
 	// A deploy/delete/pause that's still settling reports `status: 'pending'`, so
@@ -33,22 +35,22 @@
 	// on "Deleting" until a manual refresh). Poll while any row has pending work
 	// so the table converges on its own; once everything's resolved we stop
 	// re-fetching, with a 2-minute floor as a catch-all for slower drift.
-	const hasPendingAction = $derived(
-		deployments.some((it) => it.status === 'pending' || it.action === 'delete')
-	)
+	const hasPendingAction = $derived(deployments.some((it) => it.status === 'pending' || it.action === 'delete'))
 
 	let lastReload = Date.now()
 
-	onMount(() => api.intervalInvalidate(async () => {
-		if (!hasPendingAction && Date.now() - lastReload < 120000) {
-			return
-		}
-		await api.invalidate('deployment.list')
-		lastReload = Date.now()
-	}, 4000))
+	onMount(() =>
+		api.intervalInvalidate(async () => {
+			if (!hasPendingAction && Date.now() - lastReload < 120000) {
+				return
+			}
+			await api.invalidate('deployment.list')
+			lastReload = Date.now()
+		}, 4000)
+	)
 
 	// Per-type glyph + label for the chip on each row's meta line.
-	const typeMeta: Record<string, { icon: string, label: string }> = {
+	const typeMeta: Record<string, { icon: string; label: string }> = {
 		WebService: { icon: 'fa-globe', label: 'Web Service' },
 		TCPService: { icon: 'fa-ethernet', label: 'TCP Service' },
 		InternalTCPService: { icon: 'fa-network-wired', label: 'Internal TCP' },
@@ -66,7 +68,7 @@
 	 * the action has to be checked first — otherwise a deployment being torn down
 	 * would mislabel as "Deploying".
 	 */
-	function statusPill (it: Api.DeploymentListItem): { label: string, tone: string } | null {
+	function statusPill(it: Api.DeploymentListItem): { label: string; tone: string } | null {
 		if (it.action === 'delete') {
 			return { label: 'Deleting', tone: 'negative' }
 		}
@@ -74,45 +76,17 @@
 			return { label: 'Paused', tone: 'warning' }
 		}
 		switch (it.status) {
-		case 'pending': return { label: 'Deploying', tone: 'info' }
-		case 'error': return { label: 'Failed', tone: 'negative' }
-		case 'cancelled': return { label: 'Cancelled', tone: 'muted' }
-		default: return null
+			case 'pending':
+				return { label: 'Deploying', tone: 'info' }
+			case 'error':
+				return { label: 'Failed', tone: 'negative' }
+			case 'cancelled':
+				return { label: 'Cancelled', tone: 'muted' }
+			default:
+				return null
 		}
 	}
 </script>
-
-<style>
-	/* Resources cell — CPU · Memory, monospaced and dimmed for scanability. */
-	.resources {
-		display: inline-flex;
-		align-items: center;
-		gap: 0.4rem;
-		font-family: var(--ffml-mono);
-		font-size: 0.8rem;
-		color: hsl(var(--hsl-content) / 0.75);
-	}
-	.resources .sep { color: hsl(var(--hsl-content) / 0.3); }
-	/* Static deployments have no configurable resources — show a muted placeholder. */
-	.resources-none { color: hsl(var(--hsl-content) / 0.35); }
-
-	/* CronJob schedule on the meta line. */
-	.schedule {
-		color: hsl(var(--hsl-content) / 0.5);
-		font-family: var(--ffml-mono);
-		font-size: 0.74rem;
-	}
-
-	.ttl-flag {
-		display: inline-flex;
-		align-items: center;
-		gap: 0.28rem;
-		font-size: 0.72rem;
-		white-space: nowrap;
-	}
-
-	.replicas-none { color: hsl(var(--hsl-content) / 0.35); }
-</style>
 
 <div class="page-head">
 	<div>
@@ -128,13 +102,13 @@
 	<div class="table-container">
 		<table class="table is-variant-compact">
 			<thead>
-			<tr>
-				<th>Deployment</th>
-				<th>Resources</th>
-				<th>Replicas</th>
-				<th>Location</th>
-				<th>Last deployed</th>
-			</tr>
+				<tr>
+					<th>Deployment</th>
+					<th>Resources</th>
+					<th>Replicas</th>
+					<th>Location</th>
+					<th>Last deployed</th>
+				</tr>
 			</thead>
 			<tbody>
 				{#each deployments as it (`${it.name}-${it.location}`)}
@@ -149,11 +123,14 @@
 								     bearer capability gated behind deployment.get/deployment.logs), so
 								     the list icon shows the stored status without live pod-readiness
 								     polling. The detail page (deployment.get) still polls. -->
-								<DeploymentStatusIcon action={it.action} status={it.status} type={it.type} />
+									<DeploymentStatusIcon action={it.action} status={it.status} type={it.type} />
 								</div>
 								<div class="cell-stack">
 									<div class="cell-line">
-										<a class="link cell-name" href={`/deployment/metrics?project=${project}&location=${it.location}&name=${it.name}`}>
+										<a
+											class="link cell-name"
+											href={`/deployment/metrics?project=${project}&location=${it.location}&name=${it.name}`}
+										>
 											{it.name}
 										</a>
 										{#if pill}
@@ -164,8 +141,7 @@
 												<i class="fa-regular fa-clock"></i> expired
 											</span>
 										{:else if it.ttl > 0}
-											<span class="ttl-flag text-warning"
-												title={`Auto-delete at ${format.ttlExpireAt(it.ttl)}`}>
+											<span class="ttl-flag text-warning" title={`Auto-delete at ${format.ttlExpireAt(it.ttl)}`}>
 												<i class="fa-regular fa-clock"></i> expires in {format.duration(it.ttl)}
 											</span>
 										{/if}
@@ -216,16 +192,57 @@
 					</tr>
 				{/each}
 				{#if !error}
-					<NoDataRow span={5} list={deployments}
+					<NoDataRow
+						span={5}
+						list={deployments}
 						icon="fa-rocket"
 						message="No deployments yet"
 						hint="Deploy a container image to get started."
 						ctaLabel="Deploy"
 						ctaHref={`/deployment/deploy?project=${project}`}
-						{error} />
+						{error}
+					/>
 				{/if}
 				<ErrorRow span={5} {error} />
 			</tbody>
 		</table>
 	</div>
 </div>
+
+<style>
+	/* Resources cell — CPU · Memory, monospaced and dimmed for scanability. */
+	.resources {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.4rem;
+		font-family: var(--ffml-mono);
+		font-size: 0.8rem;
+		color: hsl(var(--hsl-content) / 0.75);
+	}
+	.resources .sep {
+		color: hsl(var(--hsl-content) / 0.3);
+	}
+	/* Static deployments have no configurable resources — show a muted placeholder. */
+	.resources-none {
+		color: hsl(var(--hsl-content) / 0.35);
+	}
+
+	/* CronJob schedule on the meta line. */
+	.schedule {
+		color: hsl(var(--hsl-content) / 0.5);
+		font-family: var(--ffml-mono);
+		font-size: 0.74rem;
+	}
+
+	.ttl-flag {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.28rem;
+		font-size: 0.72rem;
+		white-space: nowrap;
+	}
+
+	.replicas-none {
+		color: hsl(var(--hsl-content) / 0.35);
+	}
+</style>

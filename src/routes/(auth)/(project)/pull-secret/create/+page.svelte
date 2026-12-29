@@ -22,7 +22,7 @@
 
 	let saving = $state(false)
 
-	async function save (e: Event) {
+	async function save(e: Event) {
 		e.preventDefault()
 
 		if (saving) {
@@ -35,16 +35,20 @@
 				throw new Error('server must be an url')
 			}
 
-			const resp = await api.invoke('pullSecret.create', {
-				project,
-				location: form.location,
-				name: form.name,
-				spec: {
-					server: form.server,
-					username: form.username,
-					password: form.password
-				}
-			}, fetch)
+			const resp = await api.invoke(
+				'pullSecret.create',
+				{
+					project,
+					location: form.location,
+					name: form.name,
+					spec: {
+						server: form.server,
+						username: form.username,
+						password: form.password
+					}
+				},
+				fetch
+			)
 			if (!resp.ok) {
 				modal.error({ error: resp.error })
 				return
@@ -67,7 +71,7 @@
 	</div>
 </div>
 
-<br>
+<br />
 <div class="page-head">
 	<div>
 		<h4><strong>Create pull secret</strong></h4>
@@ -80,7 +84,7 @@
 		<div class="field">
 			<label for="input-name">Name</label>
 			<div class="input">
-				<input id="input-name" placeholder="name" bind:value={form.name}>
+				<input id="input-name" placeholder="name" bind:value={form.name} />
 			</div>
 		</div>
 		<div class="field">
@@ -90,29 +94,37 @@
 				bind:value={form.location}
 				required
 				placeholder="Select Location"
-				options={locations.map((it) => ({ value: it.id, label: it.id }))} />
+				options={locations.map((it) => ({ value: it.id, label: it.id }))}
+			/>
 		</div>
 		<div class="field">
 			<label for="input-server">Server</label>
 			<div class="input">
-				<input id="input-server" bind:value={form.server} placeholder="https://index.docker.io/v2/">
+				<input id="input-server" bind:value={form.server} placeholder="https://index.docker.io/v2/" />
 			</div>
 		</div>
 		<div class="field">
 			<label for="input-username">Username</label>
 			<div class="input">
-				<input id="input-username" bind:value={form.username} placeholder="username or &quot;_json_key&quot;">
+				<input id="input-username" bind:value={form.username} placeholder="username or &quot;_json_key&quot;" />
 			</div>
 		</div>
 		<div class="field">
 			<label for="input-password">Password</label>
 			<div class="input">
-				<input id="input-password" type="password" bind:value={form.password} placeholder="password or service account json">
+				<input
+					id="input-password"
+					type="password"
+					bind:value={form.password}
+					placeholder="password or service account json"
+				/>
 			</div>
 		</div>
 
-		<hr>
+		<hr />
 
-		<GuardedButton permission="pullsecret.create" type="submit" class="button mr-auto" loading={saving}>Save</GuardedButton>
+		<GuardedButton permission="pullsecret.create" type="submit" class="button mr-auto" loading={saving}
+			>Save</GuardedButton
+		>
 	</form>
 </div>

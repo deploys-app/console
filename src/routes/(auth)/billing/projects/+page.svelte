@@ -18,7 +18,7 @@
 
 	let busyProject = $state('')
 
-	function unlink (it: { project: string, name: string }) {
+	function unlink(it: { project: string; name: string }) {
 		if (busyProject) return
 		modal.confirm({
 			title: `Unlink ${it.name}? The project leaves this billing account. Its workloads and scheduled jobs are paused and stay paused until a project owner attaches a new billing account and resumes each resource. Nothing resumes automatically. Disks, databases, and static sites keep running and are not deleted.`,
@@ -80,8 +80,8 @@
 										class="button is-variant-tertiary is-size-small"
 										aria-label={`Unlink ${it.name}`}
 										disabled={busyProject === it.project}
-										onclick={() => unlink(it)}
-									>Unlink</button>
+										onclick={() => unlink(it)}>Unlink</button
+									>
 								</td>
 							{/if}
 						</tr>

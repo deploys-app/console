@@ -31,12 +31,12 @@ const PORT = Number(process.env.MOCK_PORT || 9999)
 /** @type {Map<string, { responses: Record<string, any>, requestLog: { path: string, method: string, body: string }[], unlinkedProjects: Set<string> }>} */
 const buckets = new Map()
 
-function newBucket () {
+function newBucket() {
 	return { responses: defaultMocks(), requestLog: [], unlinkedProjects: new Set() }
 }
 
 /** Get (lazily creating) the state bucket for a test key. */
-function bucket (key) {
+function bucket(key) {
 	let b = buckets.get(key)
 	if (!b) {
 		b = newBucket()
@@ -45,7 +45,7 @@ function bucket (key) {
 	return b
 }
 
-function readBody (req) {
+function readBody(req) {
 	return new Promise((resolve, reject) => {
 		const chunks = []
 		req.on('data', (c) => chunks.push(c))
@@ -105,10 +105,12 @@ const server = http.createServer(async (req, res) => {
 		const key = /** @type {string | undefined} */ (req.headers['x-mock-key'])
 		if (!key) {
 			res.writeHead(400, { 'content-type': 'application/json' })
-			res.end(JSON.stringify({
-				ok: false,
-				error: { message: `mock: missing x-mock-key header for ${path}` }
-			}))
+			res.end(
+				JSON.stringify({
+					ok: false,
+					error: { message: `mock: missing x-mock-key header for ${path}` }
+				})
+			)
 			return
 		}
 
@@ -123,7 +125,9 @@ const server = http.createServer(async (req, res) => {
 			try {
 				const project = JSON.parse(body || '{}').project
 				if (project) state.unlinkedProjects.add(String(project))
-			} catch { /* a malformed body does not detach anything */ }
+			} catch {
+				/* a malformed body does not detach anything */
+			}
 		}
 
 		// Body-aware authorization probe: `me.authorized` is a logical AND over the
@@ -136,7 +140,9 @@ const server = http.createServer(async (req, res) => {
 			let requested = []
 			try {
 				requested = JSON.parse(body || '{}').permissions ?? []
-			} catch { /* malformed body → treat as no permissions requested */ }
+			} catch {
+				/* malformed body → treat as no permissions requested */
+			}
 			const denied = requested.some((p) => response.__authorizedDeny.includes(p))
 			res.writeHead(200, { 'content-type': 'application/json' })
 			res.end(JSON.stringify({ ok: true, result: { authorized: !denied } }))
@@ -145,10 +151,12 @@ const server = http.createServer(async (req, res) => {
 
 		if (response === undefined) {
 			res.writeHead(404, { 'content-type': 'application/json' })
-			res.end(JSON.stringify({
-				ok: false,
-				error: { message: `api: ${path.replace(/^\//, '')} not found` }
-			}))
+			res.end(
+				JSON.stringify({
+					ok: false,
+					error: { message: `api: ${path.replace(/^\//, '')} not found` }
+				})
+			)
 			return
 		}
 

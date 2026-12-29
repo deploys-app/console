@@ -14,8 +14,10 @@
 	const job = $derived(data.job)
 	const isEdit = $derived(!!data.job)
 
-	const methodOptions = ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'HEAD', 'OPTIONS']
-		.map((m) => ({ value: m, label: m }))
+	const methodOptions = ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'HEAD', 'OPTIONS'].map((m) => ({
+		value: m,
+		label: m
+	}))
 
 	const authTypeOptions = [
 		{ value: 'none', label: 'None' },
@@ -36,22 +38,24 @@
 		return ['UTC', ...zones.filter((z) => z !== 'UTC')].map((z) => ({ value: z, label: z }))
 	})()
 
-	const form = $state(untrack(() => ({
-		name: job?.name ?? '',
-		schedule: job?.schedule ?? '',
-		timezone: job?.timezone ?? '',
-		method: job?.method ?? 'GET',
-		url: job?.url ?? '',
-		headers: Object.entries(job?.headers ?? {}).map(([k, v]) => ({ k, v })),
-		body: job?.body ?? '',
-		authType: job?.auth?.type === 'basic' || job?.auth?.type === 'bearer' ? job.auth.type : 'none',
-		authUsername: job?.auth?.username ?? '',
-		// Secret is write-only: never prefilled. On edit, leaving it blank keeps
-		// the stored one.
-		authSecret: '',
-		insecureSkipVerify: job?.insecureSkipVerify ?? false,
-		paused: job?.paused ?? false
-	})))
+	const form = $state(
+		untrack(() => ({
+			name: job?.name ?? '',
+			schedule: job?.schedule ?? '',
+			timezone: job?.timezone ?? '',
+			method: job?.method ?? 'GET',
+			url: job?.url ?? '',
+			headers: Object.entries(job?.headers ?? {}).map(([k, v]) => ({ k, v })),
+			body: job?.body ?? '',
+			authType: job?.auth?.type === 'basic' || job?.auth?.type === 'bearer' ? job.auth.type : 'none',
+			authUsername: job?.auth?.username ?? '',
+			// Secret is write-only: never prefilled. On edit, leaving it blank keeps
+			// the stored one.
+			authSecret: '',
+			insecureSkipVerify: job?.insecureSkipVerify ?? false,
+			paused: job?.paused ?? false
+		}))
+	)
 
 	// The stored auth type (basic/bearer carry a write-only secret). A secret is
 	// required when creating, or when editing changes the auth type — switching
@@ -60,13 +64,12 @@
 		job?.auth?.type === 'basic' || job?.auth?.type === 'bearer' ? job.auth.type : 'none'
 	)
 	const secretRequired = $derived(
-		(form.authType === 'basic' || form.authType === 'bearer') &&
-		(!isEdit || form.authType !== originalAuthType)
+		(form.authType === 'basic' || form.authType === 'bearer') && (!isEdit || form.authType !== originalAuthType)
 	)
 
 	let saving = $state(false)
 
-	async function save (e: SubmitEvent) {
+	async function save(e: SubmitEvent) {
 		e.preventDefault()
 		if (saving) return
 
@@ -109,7 +112,7 @@
 		}
 	}
 
-	function cancel () {
+	function cancel() {
 		goto(`/scheduler?project=${project}`)
 	}
 </script>
@@ -120,7 +123,9 @@
 	</div>
 	{#if isEdit && job}
 		<div class="breadcrumb-item">
-			<a href={`/scheduler/detail?project=${project}&name=${encodeURIComponent(job.name)}`} class="link"><h6>{job.name}</h6></a>
+			<a href={`/scheduler/detail?project=${project}&name=${encodeURIComponent(job.name)}`} class="link"
+				><h6>{job.name}</h6></a
+			>
 		</div>
 		<div class="breadcrumb-item"><h6>Edit</h6></div>
 	{:else}
@@ -128,7 +133,7 @@
 	{/if}
 </div>
 
-<br>
+<br />
 
 <div class="page-head">
 	<div>
@@ -142,7 +147,7 @@
 		<div class="field">
 			<label for="input-name">Name</label>
 			<div class="input">
-				<input id="input-name" placeholder="daily-health-check" bind:value={form.name} required readonly={isEdit}>
+				<input id="input-name" placeholder="daily-health-check" bind:value={form.name} required readonly={isEdit} />
 			</div>
 		</div>
 
@@ -150,20 +155,24 @@
 			<div class="field">
 				<label for="input-schedule">Schedule</label>
 				<div class="input">
-					<input id="input-schedule" class="font-mono" placeholder="*/5 * * * *" bind:value={form.schedule} required>
+					<input id="input-schedule" class="font-mono" placeholder="*/5 * * * *" bind:value={form.schedule} required />
 				</div>
-				<p class="text-content/50 text-sm mt-1">5-field cron, or a macro like <code>@hourly</code> / <code>@every 30m</code>.</p>
+				<p class="text-content/50 text-sm mt-1">
+					5-field cron, or a macro like <code>@hourly</code> / <code>@every 30m</code>.
+				</p>
 			</div>
 			<div class="field">
 				<label for="input-timezone">Timezone</label>
 				<Select id="input-timezone" editable bind:value={form.timezone} placeholder="UTC" options={timezoneOptions} />
-				<p class="text-content/50 text-sm mt-1">IANA name (e.g. <code>Asia/Bangkok</code>). Type to search; defaults to UTC.</p>
+				<p class="text-content/50 text-sm mt-1">
+					IANA name (e.g. <code>Asia/Bangkok</code>). Type to search; defaults to UTC.
+				</p>
 			</div>
 		</div>
 
-		<br>
-		<hr>
-		<br>
+		<br />
+		<hr />
+		<br />
 
 		<h6><strong>Request</strong></h6>
 
@@ -175,7 +184,7 @@
 			<div class="field">
 				<label for="input-url">URL</label>
 				<div class="input">
-					<input id="input-url" type="url" placeholder="https://example.com/webhook" bind:value={form.url} required>
+					<input id="input-url" type="url" placeholder="https://example.com/webhook" bind:value={form.url} required />
 				</div>
 			</div>
 		</div>
@@ -191,13 +200,14 @@
 		<div class="field">
 			<label for="input-body">Body</label>
 			<div class="textarea">
-				<textarea id="input-body" class="font-mono" rows="4" placeholder={'{"key": "value"}'} bind:value={form.body}></textarea>
+				<textarea id="input-body" class="font-mono" rows="4" placeholder={'{"key": "value"}'} bind:value={form.body}
+				></textarea>
 			</div>
 		</div>
 
-		<br>
-		<hr>
-		<br>
+		<br />
+		<hr />
+		<br />
 
 		<h6><strong>Authentication</strong></h6>
 
@@ -211,14 +221,20 @@
 				<div class="field">
 					<label for="input-auth-user">Username</label>
 					<div class="input">
-						<input id="input-auth-user" bind:value={form.authUsername} autocomplete="off" required>
+						<input id="input-auth-user" bind:value={form.authUsername} autocomplete="off" required />
 					</div>
 				</div>
 				<div class="field">
 					<label for="input-auth-secret">Password</label>
 					<div class="input">
-						<input id="input-auth-secret" type="password" bind:value={form.authSecret}
-							placeholder={isEdit && !secretRequired ? 'Unchanged' : ''} autocomplete="off" required={secretRequired}>
+						<input
+							id="input-auth-secret"
+							type="password"
+							bind:value={form.authSecret}
+							placeholder={isEdit && !secretRequired ? 'Unchanged' : ''}
+							autocomplete="off"
+							required={secretRequired}
+						/>
 					</div>
 				</div>
 			</div>
@@ -226,29 +242,35 @@
 			<div class="field">
 				<label for="input-auth-secret">Token</label>
 				<div class="input">
-					<input id="input-auth-secret" type="password" bind:value={form.authSecret}
-						placeholder={isEdit && !secretRequired ? 'Unchanged' : ''} autocomplete="off" required={secretRequired}>
+					<input
+						id="input-auth-secret"
+						type="password"
+						bind:value={form.authSecret}
+						placeholder={isEdit && !secretRequired ? 'Unchanged' : ''}
+						autocomplete="off"
+						required={secretRequired}
+					/>
 				</div>
 			</div>
 		{/if}
 
-		<br>
-		<hr>
-		<br>
+		<br />
+		<hr />
+		<br />
 
 		<label class="checkbox">
-			<input type="checkbox" bind:checked={form.insecureSkipVerify}>
+			<input type="checkbox" bind:checked={form.insecureSkipVerify} />
 			Skip TLS verification for HTTPS targets (self-signed certificates)
 		</label>
 
 		{#if !isEdit}
 			<label class="checkbox">
-				<input type="checkbox" bind:checked={form.paused}>
+				<input type="checkbox" bind:checked={form.paused} />
 				Create paused (do not run until resumed)
 			</label>
 		{/if}
 
-		<hr>
+		<hr />
 
 		<div class="flex gap-3">
 			<GuardedButton permission={isEdit ? 'scheduler.update' : 'scheduler.create'} type="submit" loading={saving}>

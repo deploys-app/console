@@ -23,7 +23,7 @@ export const actionLabels: Record<string, string> = {
 	block: 'Block'
 }
 
-export function ruleForm (rule?: Api.WafRule): RuleForm {
+export function ruleForm(rule?: Api.WafRule): RuleForm {
 	return {
 		id: rule?.id ?? '',
 		description: rule?.description ?? '',
@@ -41,14 +41,14 @@ export const genId = makeGenId('rule-')
 
 // Map API rules to form rows: order by priority (lower runs first) so the
 // visible order is the execution order, and give every row a unique id.
-export function normalizeRules (apiRules?: Api.WafRule[]): RuleForm[] {
+export function normalizeRules(apiRules?: Api.WafRule[]): RuleForm[] {
 	const sorted = [...(apiRules ?? [])].sort((a, b) => (a.priority ?? 0) - (b.priority ?? 0))
 	return withStableIds(sorted, ruleForm, genId)
 }
 
 // Map form rows back to the API rule shape. Priority follows row order — the
 // top rule runs first; status + message only apply when blocking.
-export function toApiRules (rules: RuleForm[]): Api.WafRule[] {
+export function toApiRules(rules: RuleForm[]): Api.WafRule[] {
 	return rules.map((r, i) => ({
 		id: r.id,
 		description: r.description,
@@ -57,9 +57,9 @@ export function toApiRules (rules: RuleForm[]): Api.WafRule[] {
 		priority: i,
 		...(r.action === 'block'
 			? {
-				status: Number(r.status) || DEFAULT_STATUS,
-				message: r.message || DEFAULT_MESSAGE
-			}
+					status: Number(r.status) || DEFAULT_STATUS,
+					message: r.message || DEFAULT_MESSAGE
+				}
 			: {})
 	}))
 }

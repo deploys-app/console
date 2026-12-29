@@ -22,8 +22,11 @@
 	// paused deployment is intentionally at zero — neither should poll. Mirrors
 	// DeploymentStatusIcon's needsPodStatus gate.
 	const needsErrors = $derived(
-		browser && !!url && type !== 'Static' && action !== 'pause' &&
-		(status === 'success' || status === 'error' || status === 'pending')
+		browser &&
+			!!url &&
+			type !== 'Static' &&
+			action !== 'pause' &&
+			(status === 'success' || status === 'error' || status === 'pending')
 	)
 
 	let pods = $state<Api.PodError[]>([])
@@ -35,14 +38,14 @@
 	let timer: ReturnType<typeof setTimeout> | null = null
 	let destroyed = false
 
-	function clearTimer () {
+	function clearTimer() {
 		if (timer) {
 			clearTimeout(timer)
 			timer = null
 		}
 	}
 
-	async function poll () {
+	async function poll() {
 		clearTimer()
 		if (destroyed) return
 
@@ -85,6 +88,39 @@
 		clearTimer()
 	})
 </script>
+
+{#if pods.length > 0}
+	{#if compact}
+		<div class="strip" role="status">
+			<i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i>
+			<span class="strip__reason">{reason}</span>
+			<span class="strip__sep">·</span>
+			<span class="strip__meta">{pods.length} pod{pods.length === 1 ? '' : 's'} not ready</span>
+			{#if totalRestarts > 0}
+				<span class="strip__sep">·</span>
+				<span class="strip__meta">{totalRestarts} restart{totalRestarts === 1 ? '' : 's'}</span>
+			{/if}
+		</div>
+	{:else}
+		<section class="card">
+			<header class="card__head">
+				<i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i>
+				<h6 class="card__title">Pod Health</h6>
+				<span class="card__sub">{pods.length} pod{pods.length === 1 ? '' : 's'} not ready</span>
+			</header>
+			<ul class="card__list">
+				{#each pods as p (p.name)}
+					<li class="row">
+						<span class="row__pod" title={p.name}>{stripPods(p.name)}</span>
+						<span class="row__reason">{podErrorReason(p)}</span>
+						<span class="row__detail">{podErrorDetail(p)}</span>
+						<span class="row__msg" title={p.message}>{stripPods(p.message)}</span>
+					</li>
+				{/each}
+			</ul>
+		</section>
+	{/if}
+{/if}
 
 <style>
 	/* compact: a single line under the masthead meta */
@@ -159,10 +195,10 @@
 	.row {
 		display: grid;
 		grid-template-columns:
-			[pod]    minmax(7rem, 14rem)
+			[pod] minmax(7rem, 14rem)
 			[reason] 11rem
 			[detail] auto
-			[msg]    1fr;
+			[msg] 1fr;
 		align-items: baseline;
 		column-gap: 0.75rem;
 		padding: 0.3rem 1rem;
@@ -209,39 +245,8 @@
 			grid-template-columns: 1fr;
 			row-gap: 0.1rem;
 		}
-		.row__msg { white-space: normal; }
+		.row__msg {
+			white-space: normal;
+		}
 	}
 </style>
-
-{#if pods.length > 0}
-	{#if compact}
-		<div class="strip" role="status">
-			<i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i>
-			<span class="strip__reason">{reason}</span>
-			<span class="strip__sep">·</span>
-			<span class="strip__meta">{pods.length} pod{pods.length === 1 ? '' : 's'} not ready</span>
-			{#if totalRestarts > 0}
-				<span class="strip__sep">·</span>
-				<span class="strip__meta">{totalRestarts} restart{totalRestarts === 1 ? '' : 's'}</span>
-			{/if}
-		</div>
-	{:else}
-		<section class="card">
-			<header class="card__head">
-				<i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i>
-				<h6 class="card__title">Pod Health</h6>
-				<span class="card__sub">{pods.length} pod{pods.length === 1 ? '' : 's'} not ready</span>
-			</header>
-			<ul class="card__list">
-				{#each pods as p (p.name)}
-					<li class="row">
-						<span class="row__pod" title={p.name}>{stripPods(p.name)}</span>
-						<span class="row__reason">{podErrorReason(p)}</span>
-						<span class="row__detail">{podErrorDetail(p)}</span>
-						<span class="row__msg" title={p.message}>{stripPods(p.message)}</span>
-					</li>
-				{/each}
-			</ul>
-		</section>
-	{/if}
-{/if}

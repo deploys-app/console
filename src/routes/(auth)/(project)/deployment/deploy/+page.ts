@@ -11,11 +11,7 @@ const REGISTRY_PULL_PERMISSIONS = [
 	'role.bind'
 ] as const
 
-function missingRegistryPullPermission (
-	permissions: string[] | undefined,
-	admin: boolean,
-	roleExists: boolean
-): string {
+function missingRegistryPullPermission(permissions: string[] | undefined, admin: boolean, roleExists: boolean): string {
 	for (const permission of REGISTRY_PULL_PERMISSIONS) {
 		if (!hasPermission(permissions, admin, permission)) return permission
 	}
@@ -29,9 +25,10 @@ export const load: PageLoad = async ({ url, parent, fetch }) => {
 	const location = url.searchParams.get('location')
 	const name = url.searchParams.get('name')
 
-	const deploymentPromise = (location && name)
-		? api.invoke<Api.Deployment>('deployment.get', { project, location, name }, fetch)
-		: Promise.resolve(null)
+	const deploymentPromise =
+		location && name
+			? api.invoke<Api.Deployment>('deployment.get', { project, location, name }, fetch)
+			: Promise.resolve(null)
 	// Existence is ok AND result.role === 'registry-pull'. The dev mock returns
 	// some other role when the name is absent, so an ok response alone is not
 	// existence.

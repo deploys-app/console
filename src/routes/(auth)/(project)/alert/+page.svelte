@@ -21,7 +21,7 @@
 	const RELOAD_INTERVAL_MS = 60_000
 	let reloadTimeout: ReturnType<typeof setTimeout> | null = null
 
-	function scheduleReload () {
+	function scheduleReload() {
 		reloadTimeout && clearTimeout(reloadTimeout)
 		reloadTimeout = setTimeout(async () => {
 			await refreshAll()
@@ -31,7 +31,9 @@
 
 	onMount(() => {
 		scheduleReload()
-		return () => { reloadTimeout && clearTimeout(reloadTimeout) }
+		return () => {
+			reloadTimeout && clearTimeout(reloadTimeout)
+		}
 	})
 </script>
 
@@ -45,7 +47,8 @@
 	createLabel="Create rule"
 	columns={['Name', 'Target', 'Condition', 'Status', 'Last value']}
 	actions
-	key={(it) => it.name}>
+	key={(it) => it.name}
+>
 	{#snippet row(it)}
 		<td>
 			<a class="link cell-name" href="/alert/detail?project={project}&name={it.name}">
@@ -67,7 +70,8 @@
 				<a
 					href={can('alert.update') ? `/alert/create?project=${project}&name=${it.name}` : null}
 					aria-label="Edit"
-					aria-disabled={can('alert.update') ? null : 'true'}>
+					aria-disabled={can('alert.update') ? null : 'true'}
+				>
 					<div class="icon-button">
 						<i class="fa-solid fa-pen"></i>
 					</div>

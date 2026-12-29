@@ -21,7 +21,7 @@ import { handler } from './handler.js'
  * @param {string} name
  * @param {any} [fallback]
  */
-function env (name, fallback) {
+function env(name, fallback) {
 	return name in process.env ? process.env[name] : fallback
 }
 
@@ -56,7 +56,7 @@ server.on('request', (req, res) => {
 let shutdownTimeoutId
 
 /** @param {'SIGINT' | 'SIGTERM'} reason */
-function gracefulShutdown (reason) {
+function gracefulShutdown(reason) {
 	if (shutdownTimeoutId) return
 
 	server.close((error) => {

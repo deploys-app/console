@@ -26,10 +26,12 @@
 	// While any zone is still being applied/removed by the deployer, poll
 	// cache.list so the spinner resolves to its settled state on its own. Mirrors
 	// the WAF list polling pattern (api.intervalInvalidate in onMount).
-	onMount(() => api.intervalInvalidate(async () => {
-		if (!hasPending) return
-		await api.invalidate('cache.list')
-	}, 3000))
+	onMount(() =>
+		api.intervalInvalidate(async () => {
+			if (!hasPending) return
+			await api.invalidate('cache.list')
+		}, 3000)
+	)
 
 	// Last 24h of cache decision activity per location, shown as an inline
 	// sparkline + total. Fetched client-side (one cache.metrics per zone, in
@@ -58,24 +60,29 @@
 		const p = project
 		untrack(() => {
 			for (const k of Object.keys(metrics)) delete metrics[k]
-			Promise.all(zones.map(async (z: Api.CacheZone) => {
-				metrics[z.location] = { loading: true, total: 0, points: [] }
+			Promise.all(
+				zones.map(async (z: Api.CacheZone) => {
+					metrics[z.location] = { loading: true, total: 0, points: [] }
 
-				const res = await api.invoke<Api.CacheMetricsResult>('cache.metrics',
-					{ project: p, location: z.location, timeRange: '1d' }, fetch)
+					const res = await api.invoke<Api.CacheMetricsResult>(
+						'cache.metrics',
+						{ project: p, location: z.location, timeRange: '1d' },
+						fetch
+					)
 
-				metrics[z.location] = {
-					loading: false,
-					total: res.result?.total ?? 0,
-					points: aggregate(res.result?.series ?? [])
-				}
-			}))
+					metrics[z.location] = {
+						loading: false,
+						total: res.result?.total ?? 0,
+						points: aggregate(res.result?.series ?? [])
+					}
+				})
+			)
 		})
 	})
 
 	// Collapse the per-(override, action, result) series into one total-decisions
 	// line: sum every series' value at each timestamp, then sort by time.
-	function aggregate (series: Api.CacheMetricsSeries[]): [number, number][] {
+	function aggregate(series: Api.CacheMetricsSeries[]): [number, number][] {
 		const byTs: Record<number, number> = {}
 		for (const s of series) {
 			for (const [ts, v] of s.points ?? []) {
@@ -83,7 +90,7 @@
 			}
 		}
 		return Object.entries(byTs)
-			.map(([ts, v]) => ([Number(ts), v] as [number, number]))
+			.map(([ts, v]) => [Number(ts), v] as [number, number])
 			.sort((a, b) => a[0] - b[0])
 	}
 
@@ -105,13 +112,12 @@
 	let resultLoading = $state(true)
 	let resultFetchedAt = $state(Math.floor(Date.now() / 1000))
 
-	async function fetchResultMetrics () {
+	async function fetchResultMetrics() {
 		resultLoading = true
 		// `range` is read untracked so the project-keyed effect below isn't also
 		// triggered by range changes — those refetch via selectRange.
 		const r = untrack(() => range)
-		const res = await api.invoke<Api.CacheResultMetricsResult>('cache.resultMetrics',
-			{ project, timeRange: r }, fetch)
+		const res = await api.invoke<Api.CacheResultMetricsResult>('cache.resultMetrics', { project, timeRange: r }, fetch)
 		resultFetchedAt = Math.floor(Date.now() / 1000)
 		resultMetrics = res.ok ? res.result : { series: [] }
 		resultLoading = false
@@ -127,7 +133,7 @@
 		fetchResultMetrics()
 	})
 
-	function selectRange (v: string) {
+	function selectRange(v: string) {
 		if (v === range) return
 		range = v
 		fetchResultMetrics()
@@ -135,16 +141,18 @@
 
 	const seriesByResult = $derived(new Map((resultMetrics?.series ?? []).map((s) => [s.result, s])))
 
-	const chartSeries = $derived(RESULT_ORDER.map((result) => {
-		const s = seriesByResult.get(result)
-		const pts = (view === 'requests' ? s?.requests : s?.bytes) ?? []
-		return {
-			result,
-			name: RESULT_LABEL[result],
-			color: RESULT_COLOR[result],
-			data: pts.map(([ts, v]) => [ts * 1000, v] as [number, number])
-		}
-	}))
+	const chartSeries = $derived(
+		RESULT_ORDER.map((result) => {
+			const s = seriesByResult.get(result)
+			const pts = (view === 'requests' ? s?.requests : s?.bytes) ?? []
+			return {
+				result,
+				name: RESULT_LABEL[result],
+				color: RESULT_COLOR[result],
+				data: pts.map(([ts, v]) => [ts * 1000, v] as [number, number])
+			}
+		})
+	)
 
 	const fmtY = $derived(view === 'bandwidth' ? formatBytes : formatNumber)
 	const chartFrom = $derived((resultFetchedAt - (RANGE_SECONDS[range] ?? 86400)) * 1000)
@@ -163,8 +171,9 @@
 		return all > 0 ? served / all : 0
 	})
 
-	const hasResultData = $derived((resultMetrics?.series ?? []).some((s) =>
-		(view === 'requests' ? (s.requestsTotal ?? 0) : (s.bytesTotal ?? 0)) > 0))
+	const hasResultData = $derived(
+		(resultMetrics?.series ?? []).some((s) => (view === 'requests' ? (s.requestsTotal ?? 0) : (s.bytesTotal ?? 0)) > 0)
+	)
 
 	let purgeModal = $state<CachePurgeModal>()
 
@@ -198,11 +207,16 @@
 	<div>
 		<h4><strong>Cache</strong></h4>
 		<p class="page-sub">
-			{zones.length} {zones.length === 1 ? 'cache zone' : 'cache zones'}
+			{zones.length}
+			{zones.length === 1 ? 'cache zone' : 'cache zones'}
 		</p>
 	</div>
 	<div class="head-actions">
-		<GuardedButton permission="domain.purgecache" class="button is-variant-secondary is-icon-left" onclick={() => purgeModal?.open()}>
+		<GuardedButton
+			permission="domain.purgecache"
+			class="button is-variant-secondary is-icon-left"
+			onclick={() => purgeModal?.open()}
+		>
 			<i class="fa-solid fa-broom"></i>
 			Purge cache
 		</GuardedButton>
@@ -223,10 +237,18 @@
 		</div>
 		<div class="perf-controls">
 			<div class="seg" role="group" aria-label="Metric">
-				<button type="button" class={['seg-btn', { 'is-active': view === 'requests' }]}
-					aria-pressed={view === 'requests'} onclick={() => (view = 'requests')}>Requests</button>
-				<button type="button" class={['seg-btn', { 'is-active': view === 'bandwidth' }]}
-					aria-pressed={view === 'bandwidth'} onclick={() => (view = 'bandwidth')}>Bandwidth</button>
+				<button
+					type="button"
+					class={['seg-btn', { 'is-active': view === 'requests' }]}
+					aria-pressed={view === 'requests'}
+					onclick={() => (view = 'requests')}>Requests</button
+				>
+				<button
+					type="button"
+					class={['seg-btn', { 'is-active': view === 'bandwidth' }]}
+					aria-pressed={view === 'bandwidth'}
+					onclick={() => (view = 'bandwidth')}>Bandwidth</button
+				>
 			</div>
 			<RangeSwitch value={range} onselect={selectRange} />
 		</div>
@@ -266,7 +288,10 @@
 				{#each zones as zone (zone.location)}
 					<tr>
 						<td>
-							<a href={`/cache/metrics?project=${project}&location=${encodeURIComponent(zone.location)}`} class="link font-mono">{zone.location}</a>
+							<a
+								href={`/cache/metrics?project=${project}&location=${encodeURIComponent(zone.location)}`}
+								class="link font-mono">{zone.location}</a
+							>
 						</td>
 						<td>
 							{#if zone.status === 'pending'}
@@ -301,9 +326,11 @@
 								{#if metrics[zone.location]?.loading}
 									<span class="text-content/30"><i class="fa-solid fa-spinner-third fa-spin"></i></span>
 								{:else if (metrics[zone.location]?.total ?? 0) > 0}
-									<a class="matches-link flex items-center gap-3"
+									<a
+										class="matches-link flex items-center gap-3"
 										href={`/cache/metrics?project=${project}&location=${encodeURIComponent(zone.location)}`}
-										title={`${metrics[zone.location].total.toLocaleString()} cache decisions in the last 24h — view metrics`}>
+										title={`${metrics[zone.location].total.toLocaleString()} cache decisions in the last 24h — view metrics`}
+									>
 										<span class="font-mono text-sm tabular-nums">
 											{format.count(metrics[zone.location].total)}
 										</span>
@@ -316,8 +343,10 @@
 						</td>
 						<td>
 							<div class="flex gap-1 justify-end">
-								<a class="button is-variant-secondary is-size-small"
-									href={`/cache/manage?project=${project}&location=${encodeURIComponent(zone.location)}`}>
+								<a
+									class="button is-variant-secondary is-size-small"
+									href={`/cache/manage?project=${project}&location=${encodeURIComponent(zone.location)}`}
+								>
 									Manage
 								</a>
 							</div>
@@ -332,7 +361,8 @@
 					hint="Configure cache to start overriding edge caching in a location."
 					ctaLabel="Configure cache"
 					ctaHref={`/cache/create?project=${project}`}
-					{error} />
+					{error}
+				/>
 				<ErrorRow span={6} {error} />
 			</tbody>
 		</table>
@@ -415,7 +445,9 @@
 		font-size: 0.75rem;
 		font-weight: 600;
 		color: hsl(var(--hsl-content) / 0.6);
-		transition: color var(--timing-fastest) ease, background var(--timing-fastest) ease;
+		transition:
+			color var(--timing-fastest) ease,
+			background var(--timing-fastest) ease;
 	}
 
 	.seg-btn:hover {

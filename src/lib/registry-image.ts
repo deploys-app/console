@@ -3,7 +3,7 @@ const REGISTRY_HOST = 'registry.deploys.app'
 // True only when the image host is registry.deploys.app (optional :port) and
 // the first path segment equals project. A repository segment is required; a
 // tag and a digest are optional. Nested repositories count.
-export function sameProjectRegistryImage (image: string, project: string): boolean {
+export function sameProjectRegistryImage(image: string, project: string): boolean {
 	if (!project) return false
 	const ref = image.trim()
 	if (!ref || /\s/.test(ref)) return false
@@ -39,7 +39,7 @@ export function sameProjectRegistryImage (image: string, project: string): boole
 }
 
 // A colon after the last slash is an image tag (name:tag), not a registry port.
-function stripTag (path: string): string {
+function stripTag(path: string): string {
 	const slash = path.lastIndexOf('/')
 	const colon = path.lastIndexOf(':')
 	if (colon > slash) return path.slice(0, colon)

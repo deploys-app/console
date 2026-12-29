@@ -11,7 +11,7 @@
 	import SearchModal from './SearchModal.svelte'
 	import Modal from '#lib/modal/Modal.svelte'
 
-	const { data, children }: { data: LayoutData, children: Snippet } = $props()
+	const { data, children }: { data: LayoutData; children: Snippet } = $props()
 
 	const profile = $derived(data.profile)
 	const projects = $derived(data.projects ?? [])
@@ -39,7 +39,7 @@
 		})
 	})
 
-	function hideSidebar () {
+	function hideSidebar() {
 		showSidebar = false
 	}
 
@@ -47,7 +47,7 @@
 	 * Open the search palette on "/", unless the user is typing into a field
 	 * (including the palette's own input, so "/" types normally once it's open).
 	 */
-	function onWindowKeydown (e: KeyboardEvent) {
+	function onWindowKeydown(e: KeyboardEvent) {
 		if (e.key !== '/' || e.metaKey || e.ctrlKey || e.altKey) return
 		if (!hasProject) return
 		const el = e.target as HTMLElement | null
@@ -62,12 +62,15 @@
 
 <div class={['app-layout', { 'is-shown-sidebar': showSidebar }]}>
 	<div class="navbar-wrapper">
-		<Navbar {profile} toggleSidebar={() => showSidebar = !showSidebar} openSearch={hasProject ? () => searchModal?.open() : undefined} />
+		<Navbar
+			{profile}
+			toggleSidebar={() => (showSidebar = !showSidebar)}
+			openSearch={hasProject ? () => searchModal?.open() : undefined}
+		/>
 	</div>
 
 	<div class="sidebar-wrapper z-[2]">
-		<div class="sidebar-backdrop" role="button" tabindex="0"
-			onclick={hideSidebar} onkeypress={hideSidebar}></div>
+		<div class="sidebar-backdrop" role="button" tabindex="0" onclick={hideSidebar} onkeypress={hideSidebar}></div>
 		<Sidebar {projects} openProjectModal={() => projectModal?.open()} />
 	</div>
 
@@ -126,7 +129,6 @@
 		padding-left: calc(var(--width-sidebar) + var(--content-sidegap));
 		padding-right: 2rem;
 		padding-bottom: 2rem;
-
 	}
 
 	@media screen and (max-width: 1023px) {

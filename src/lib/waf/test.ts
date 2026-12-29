@@ -19,15 +19,17 @@ export interface SampleForm {
 	cookies: KvRow[]
 }
 
-export const methodOptions = ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'HEAD', 'OPTIONS']
-	.map((m) => ({ value: m, label: m }))
+export const methodOptions = ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'HEAD', 'OPTIONS'].map((m) => ({
+	value: m,
+	label: m
+}))
 
 export const schemeOptions = [
 	{ value: 'https', label: 'https' },
 	{ value: 'http', label: 'http' }
 ]
 
-export function defaultSample (): SampleForm {
+export function defaultSample(): SampleForm {
 	return {
 		method: 'GET',
 		path: '/',
@@ -47,16 +49,16 @@ export function defaultSample (): SampleForm {
 // session. Deliberately not persisted.
 let lastSample: SampleForm | null = null
 
-export function seedSample (): SampleForm {
+export function seedSample(): SampleForm {
 	return lastSample ? clone(lastSample) : defaultSample()
 }
 
-export function rememberSample (form: SampleForm): void {
+export function rememberSample(form: SampleForm): void {
 	lastSample = clone(form)
 }
 
 // JSON round-trip (not structuredClone) so $state proxies clone cleanly.
-function clone (form: SampleForm): SampleForm {
+function clone(form: SampleForm): SampleForm {
 	return JSON.parse(JSON.stringify(form)) as SampleForm
 }
 
@@ -66,7 +68,7 @@ function clone (form: SampleForm): SampleForm {
  * is lowercase-keyed); cookie names keep their spelling (cookies match
  * case-sensitively).
  */
-function rowsToMap (rows: KvRow[], lowercaseNames = false): Record<string, string> {
+function rowsToMap(rows: KvRow[], lowercaseNames = false): Record<string, string> {
 	const out: Record<string, string> = {}
 	for (const { k, v } of rows) {
 		let name = k.trim()
@@ -82,7 +84,7 @@ function rowsToMap (rows: KvRow[], lowercaseNames = false): Record<string, strin
  * and is anchored so the server-side "must start with /" validation can't
  * trip on casual input.
  */
-export function toWafTestRequest (form: SampleForm): Api.WafTestRequest {
+export function toWafTestRequest(form: SampleForm): Api.WafTestRequest {
 	const path = form.path.trim() || '/'
 	return {
 		method: form.method,
@@ -101,14 +103,14 @@ export function toWafTestRequest (form: SampleForm): Api.WafTestRequest {
 /**
  * One-line banner phrasing for the dry-run outcome.
  */
-export function outcomeText (r: Api.WafTestResult): string {
+export function outcomeText(r: Api.WafTestResult): string {
 	switch (r.outcome) {
-	case 'block':
-		return `Blocked by rule ${r.winningRuleId} — ${r.status} ${r.message}`
-	case 'allow':
-		return `Allowed by rule ${r.winningRuleId}`
-	default:
-		return 'Passed — no rule terminated this request'
+		case 'block':
+			return `Blocked by rule ${r.winningRuleId} — ${r.status} ${r.message}`
+		case 'allow':
+			return `Allowed by rule ${r.winningRuleId}`
+		default:
+			return 'Passed — no rule terminated this request'
 	}
 }
 
@@ -117,7 +119,7 @@ export function outcomeText (r: Api.WafTestResult): string {
  * be counted against the limit (a rule-blocked request never reaches the rate
  * limiter). Errors are rendered separately by the panel.
  */
-export function limitNote (l: Api.WafTestLimitResult, r: Api.WafTestResult): string {
+export function limitNote(l: Api.WafTestLimitResult, r: Api.WafTestResult): string {
 	if (l.error) return ''
 	if (l.counted) return 'Counts toward this limit.'
 	if (l.filterMatched) return `Matches the filter — not counted (request blocked by rule ${r.winningRuleId}).`

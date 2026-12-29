@@ -19,7 +19,8 @@
 	createPermission="pullsecret.create"
 	createHref="/pull-secret/create?project={project}"
 	columns={['Name', 'Location', 'Created at']}
-	key={(it) => `${it.name}-${it.location}`}>
+	key={(it) => `${it.name}-${it.location}`}
+>
 	{#snippet row(it)}
 		<td>
 			<StatusIcon status={it.status} />

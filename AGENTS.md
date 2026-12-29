@@ -10,15 +10,22 @@ bun build        # production build
 bun preview      # preview production build
 bun check        # type-check via svelte-check + tsconfig.json
 bun check:watch  # type-check in watch mode
-bun lint         # ESLint
+bun lint         # ESLint (TS + Svelte) — runs the package.json script, not Bun's own linter
+bun run format        # format the code with Bun's formatter (bun fmt)
+bun run format:check  # fail if a file needs formatting; writes nothing
 bun test         # Playwright e2e tests
 ```
 
 Before marking any task as complete, always run:
 ```bash
-bun lint   # must pass with zero errors
-bun check  # must pass with zero errors
+bun run format:check  # must report no files; fix with `bun run format`
+bun lint              # must pass with zero errors
+bun check             # must pass with zero errors
 ```
+
+**Formatting** belongs to Bun's built-in formatter, configured under `[fmt]` in `bunfig.toml`: tabs, single quotes, no semicolons, no trailing commas, 120 columns, and no space before function parentheses (`function foo()`). It covers `.svelte`, `.ts`, `.js` and `.css`; Markdown, YAML, JSON, TOML and HTML are ignored. ESLint no longer has layout rules that the formatter covers; do not add them back.
+
+**Linting** is still ESLint. A package.json script takes priority over the Bun command of the same name, so `bun lint` runs `eslint .`; Bun's own linter cannot lint `.svelte` files. For the same reason the format scripts are named `format` and `format:check`: a script named `fmt` would shadow `bun fmt`.
 
 For deployment:
 ```bash
@@ -130,7 +137,7 @@ The codebase is **TypeScript** (fully strict: `strict` + `noImplicitAny`), check
 - Type SvelteKit `load` functions with `PageLoad` / `LayoutLoad` (etc.) imported from `./$types`.
 - Shared API types live in `src/types/api.d.ts` under the global `Api` namespace (no import needed).
 - When converting an existing file, lift its JSDoc `@type`/`@typedef` annotations into real TS types and delete the JSDoc.
-- ESLint parses `.ts` and `lang="ts"` blocks via `@typescript-eslint/parser` (see `eslint.config.js`); `bun lint` and `bun check` must both stay green.
+- ESLint parses `.ts` and `lang="ts"` blocks via `@typescript-eslint/parser` (see `eslint.config.js`); `bun run format:check`, `bun lint` and `bun check` must all stay green.
 
 ## Charts
 

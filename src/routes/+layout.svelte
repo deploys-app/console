@@ -48,8 +48,12 @@
 		// to crossfade.
 		if (navigation.shallow) return
 		if (!document.startViewTransition) return
-		if (navigation.from?.url.pathname === navigation.to?.url.pathname &&
-			navigation.from?.url.search === navigation.to?.url.search) return
+		if (
+			navigation.from?.url.pathname === navigation.to?.url.pathname &&
+			navigation.from?.url.search === navigation.to?.url.search
+		) {
+			return
+		}
 		if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
 		// The mobile nav drawer closes as the navigation commits; its slide-out
 		// must stay live — a view transition freezes it in the old snapshot and
@@ -63,13 +67,16 @@
 				// Leaving it pending is what trips WebKit's update-callback timer.
 				await new Promise<void>((settle) => {
 					const timer = setTimeout(() => settle(), VIEW_TRANSITION_UPDATE_BUDGET_MS)
-					navigation.complete.then(() => {
-						clearTimeout(timer)
-						settle()
-					}, () => {
-						clearTimeout(timer)
-						settle()
-					})
+					navigation.complete.then(
+						() => {
+							clearTimeout(timer)
+							settle()
+						},
+						() => {
+							clearTimeout(timer)
+							settle()
+						}
+					)
 				})
 			})
 			// Attach in this turn. `ready` is the promise WebKit rejects unhandled;

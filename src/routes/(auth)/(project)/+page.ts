@@ -6,12 +6,7 @@ export const load: PageLoad = async ({ parent, fetch }) => {
 	const { project, projectInfo } = await parent()
 	const billingAccountId = projectInfo.billingAccount
 
-	const [
-		usage,
-		price,
-		auditLog,
-		invoices
-	] = await Promise.all([
+	const [usage, price, auditLog, invoices] = await Promise.all([
 		api.invoke<Api.ProjectUsage>('project.usage', { project }, fetch),
 		api.invoke<Api.BillingProject>('billing.project', { project }, fetch),
 		api.invoke<Api.List<Api.AuditLogItem>>('auditLog.list', { project, limit: 6 }, fetch),
@@ -30,8 +25,6 @@ export const load: PageLoad = async ({ parent, fetch }) => {
 			items: auditLog.result?.items ?? [],
 			error: auditLog.error
 		},
-		invoiceNotice: invoices?.ok
-			? invoiceDashboardNotice(invoices.result?.items ?? [])
-			: null
+		invoiceNotice: invoices?.ok ? invoiceDashboardNotice(invoices.result?.items ?? []) : null
 	}
 }

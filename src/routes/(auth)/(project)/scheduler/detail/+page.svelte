@@ -24,13 +24,15 @@
 	// poll the list while anything is still pending and stop once it resolves.
 	$effect(() => {
 		if (!hasPending) return
-		const t = setTimeout(() => { refreshAll() }, 3000)
+		const t = setTimeout(() => {
+			refreshAll()
+		}, 3000)
 		return () => clearTimeout(t)
 	})
 
 	// Confirm before run/pause/resume, mirroring the deployment Header — both the
 	// header buttons and the command-palette actions route through the same gate.
-	function setPaused (paused: boolean) {
+	function setPaused(paused: boolean) {
 		modal.confirm({
 			title: paused ? `Pause ${job.name}?` : `Resume ${job.name}?`,
 			yes: paused ? 'Pause' : 'Resume',
@@ -52,7 +54,7 @@
 		})
 	}
 
-	function trigger () {
+	function trigger() {
 		modal.confirm({
 			title: `Run ${job.name} now?`,
 			yes: 'Run now',
@@ -60,7 +62,11 @@
 				if (busy) return
 				busy = true
 				try {
-					const resp = await api.invoke<Api.SchedulerInvocation>('scheduler.trigger', { project, name: job.name }, fetch)
+					const resp = await api.invoke<Api.SchedulerInvocation>(
+						'scheduler.trigger',
+						{ project, name: job.name },
+						fetch
+					)
 					if (!resp.ok) {
 						modal.error({ error: resp.error })
 						return
@@ -80,21 +86,45 @@
 	$effect(() => {
 		const actions: PageAction[] = []
 		if (can('scheduler.run')) {
-			actions.push({ id: 'scheduler-detail:run', label: 'Run now', icon: 'fa-play', keywords: 'run trigger execute now scheduler job', run: trigger })
+			actions.push({
+				id: 'scheduler-detail:run',
+				label: 'Run now',
+				icon: 'fa-play',
+				keywords: 'run trigger execute now scheduler job',
+				run: trigger
+			})
 		}
 		if (can('scheduler.update')) {
 			if (job.paused) {
-				actions.push({ id: 'scheduler-detail:resume', label: 'Resume', icon: 'fa-play', keywords: 'resume unpause enable scheduler job', run: () => setPaused(false) })
+				actions.push({
+					id: 'scheduler-detail:resume',
+					label: 'Resume',
+					icon: 'fa-play',
+					keywords: 'resume unpause enable scheduler job',
+					run: () => setPaused(false)
+				})
 			} else {
-				actions.push({ id: 'scheduler-detail:pause', label: 'Pause', icon: 'fa-pause', keywords: 'pause disable suspend scheduler job', run: () => setPaused(true) })
+				actions.push({
+					id: 'scheduler-detail:pause',
+					label: 'Pause',
+					icon: 'fa-pause',
+					keywords: 'pause disable suspend scheduler job',
+					run: () => setPaused(true)
+				})
 			}
-			actions.push({ id: 'scheduler-detail:edit', label: 'Edit', icon: 'fa-pen', keywords: 'edit modify update scheduler job', href: `/scheduler/create?project=${project}&name=${encodeURIComponent(job.name)}` })
+			actions.push({
+				id: 'scheduler-detail:edit',
+				label: 'Edit',
+				icon: 'fa-pen',
+				keywords: 'edit modify update scheduler job',
+				href: `/scheduler/create?project=${project}&name=${encodeURIComponent(job.name)}`
+			})
 		}
 		if (!actions.length) return
 		return registerPageActions(actions)
 	})
 
-	function deleteItem () {
+	function deleteItem() {
 		modal.confirm({
 			title: `Delete "${job.name}"?`,
 			yes: 'Delete',
@@ -119,7 +149,7 @@
 	</div>
 </div>
 
-<br>
+<br />
 
 <div class="page-head">
 	<div class="min-w-0">
@@ -134,26 +164,44 @@
 		</p>
 	</div>
 	<div class="flex gap-3 flex-wrap">
-		<GuardedButton permission="scheduler.run" class="button is-variant-secondary is-icon-left" type="button"
-			loading={busy} onclick={trigger}>
+		<GuardedButton
+			permission="scheduler.run"
+			class="button is-variant-secondary is-icon-left"
+			type="button"
+			loading={busy}
+			onclick={trigger}
+		>
 			<i class="fa-solid fa-play"></i>
 			Run now
 		</GuardedButton>
 		{#if job.paused}
-			<GuardedButton permission="scheduler.update" class="button is-variant-secondary is-icon-left" type="button"
-				loading={busy} onclick={() => setPaused(false)}>
+			<GuardedButton
+				permission="scheduler.update"
+				class="button is-variant-secondary is-icon-left"
+				type="button"
+				loading={busy}
+				onclick={() => setPaused(false)}
+			>
 				<i class="fa-solid fa-play"></i>
 				Resume
 			</GuardedButton>
 		{:else}
-			<GuardedButton permission="scheduler.update" class="button is-variant-secondary is-icon-left" type="button"
-				loading={busy} onclick={() => setPaused(true)}>
+			<GuardedButton
+				permission="scheduler.update"
+				class="button is-variant-secondary is-icon-left"
+				type="button"
+				loading={busy}
+				onclick={() => setPaused(true)}
+			>
 				<i class="fa-solid fa-pause"></i>
 				Pause
 			</GuardedButton>
 		{/if}
-		<GuardedButton permission="scheduler.update" class="button is-variant-secondary is-icon-left"
-			href={`/scheduler/create?project=${project}&name=${encodeURIComponent(job.name)}`}>
+		<GuardedButton
+			permission="scheduler.update"
+			class="button is-variant-secondary is-icon-left"
+			href={`/scheduler/create?project=${project}&name=${encodeURIComponent(job.name)}`}
+		>
 			<i class="fa-solid fa-pen"></i>
 			Edit
 		</GuardedButton>
@@ -165,29 +213,40 @@
 		<div class="grid gap-4 sm:grid-cols-2">
 			<div class="field">
 				<label for="d-schedule">Schedule</label>
-				<div class="input"><input id="d-schedule" value={job.schedule} readonly disabled></div>
+				<div class="input"><input id="d-schedule" value={job.schedule} readonly disabled /></div>
 			</div>
 			<div class="field">
 				<label for="d-timezone">Timezone</label>
-				<div class="input"><input id="d-timezone" value={job.timezone} readonly disabled></div>
+				<div class="input"><input id="d-timezone" value={job.timezone} readonly disabled /></div>
 			</div>
 		</div>
 
 		<div class="field">
 			<label for="d-url">Request</label>
-			<div class="input"><input id="d-url" value={`${job.method} ${job.url}`} readonly disabled></div>
+			<div class="input"><input id="d-url" value={`${job.method} ${job.url}`} readonly disabled /></div>
 		</div>
 
 		<div class="grid gap-4 sm:grid-cols-2">
 			<div class="field">
 				<label for="d-auth">Authentication</label>
 				<div class="input">
-					<input id="d-auth" value={!job.auth || job.auth.type === '' || job.auth.type === 'none' ? 'None' : (job.auth.type === 'basic' ? `Basic (${job.auth.username})` : 'Bearer token')} readonly disabled>
+					<input
+						id="d-auth"
+						value={!job.auth || job.auth.type === '' || job.auth.type === 'none'
+							? 'None'
+							: job.auth.type === 'basic'
+								? `Basic (${job.auth.username})`
+								: 'Bearer token'}
+						readonly
+						disabled
+					/>
 				</div>
 			</div>
 			<div class="field">
 				<label for="d-tls">TLS verification</label>
-				<div class="input"><input id="d-tls" value={job.insecureSkipVerify ? 'Disabled (insecure)' : 'Enabled'} readonly disabled></div>
+				<div class="input">
+					<input id="d-tls" value={job.insecureSkipVerify ? 'Disabled (insecure)' : 'Enabled'} readonly disabled />
+				</div>
 			</div>
 		</div>
 
@@ -207,7 +266,7 @@
 			</div>
 		{/if}
 
-		<hr>
+		<hr />
 
 		<div>
 			<h6><strong>Invocation log</strong></h6>
@@ -250,7 +309,9 @@
 		</div>
 
 		<DangerZone description="Permanently delete this scheduled job and its invocation history.">
-			<GuardedButton permission="scheduler.delete" class="button is-variant-negative" type="button" onclick={deleteItem}>Delete</GuardedButton>
+			<GuardedButton permission="scheduler.delete" class="button is-variant-negative" type="button" onclick={deleteItem}
+				>Delete</GuardedButton
+			>
 		</DangerZone>
 	</div>
 </div>

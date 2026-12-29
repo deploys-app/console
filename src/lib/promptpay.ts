@@ -21,12 +21,12 @@
 const AID_PROMPTPAY = 'A000000677010111'
 
 /** CRC-16/CCITT-FALSE (poly 0x1021, init 0xFFFF) — the EMVCo QR checksum. */
-function crc16 (s: string): string {
+function crc16(s: string): string {
 	let crc = 0xffff
 	for (let i = 0; i < s.length; i++) {
 		crc ^= s.charCodeAt(i) << 8
 		for (let b = 0; b < 8; b++) {
-			crc = (crc & 0x8000) ? ((crc << 1) ^ 0x1021) : (crc << 1)
+			crc = crc & 0x8000 ? (crc << 1) ^ 0x1021 : crc << 1
 			crc &= 0xffff
 		}
 	}
@@ -34,7 +34,7 @@ function crc16 (s: string): string {
 }
 
 /** Encode one EMVCo TLV block: id + zero-padded length + value. */
-function field (id: string, value: string): string {
+function field(id: string, value: string): string {
 	return id + value.length.toString().padStart(2, '0') + value
 }
 
@@ -43,7 +43,7 @@ function field (id: string, value: string): string {
  * chosen by digit count, matching how banking apps parse it:
  *   15 digits → e-wallet, 13 → national/tax ID, otherwise → mobile.
  */
-function promptPayTarget (digits: string): string {
+function promptPayTarget(digits: string): string {
 	if (digits.length >= 15) {
 		return field('03', digits)
 	}
@@ -62,7 +62,7 @@ function promptPayTarget (digits: string): string {
  * "dynamic" payload carrying that exact amount in THB; otherwise it is a reusable
  * "static" payload the payer fills in.
  */
-export function promptPayPayload (id: string, amount?: number): string {
+export function promptPayPayload(id: string, amount?: number): string {
 	const digits = id.replace(/\D/g, '')
 	const hasAmount = amount != null && Number.isFinite(amount) && amount > 0
 
@@ -86,6 +86,6 @@ export function promptPayPayload (id: string, amount?: number): string {
  * Whether a PromptPay QR can be shown for this invoice. PromptPay settles in THB
  * only, so non-THB invoices (and invoices with no PromptPay id) get no QR.
  */
-export function canPromptPay (currency: string, promptPay: string): boolean {
+export function canPromptPay(currency: string, promptPay: string): boolean {
 	return currency === 'THB' && promptPay.replace(/\D/g, '').length >= 10
 }

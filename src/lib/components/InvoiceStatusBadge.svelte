@@ -15,6 +15,11 @@
 	})
 </script>
 
+<span class="invoice-badge {badge.cls}" title={badge.label}>
+	<i class="fa-solid {badge.icon}"></i>
+	{badge.label}
+</span>
+
 <style>
 	.invoice-badge {
 		display: inline-flex;
@@ -46,8 +51,3 @@
 		color: hsl(var(--hsl-content) / 0.65);
 	}
 </style>
-
-<span class="invoice-badge {badge.cls}" title={badge.label}>
-	<i class="fa-solid {badge.icon}"></i>
-	{badge.label}
-</span>

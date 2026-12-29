@@ -43,7 +43,7 @@
 	// index into `frame`, or null when not hovering
 	let hover = $state<number | null>(null)
 
-	function track (node: HTMLElement) {
+	function track(node: HTMLElement) {
 		const ro = new ResizeObserver((entries) => {
 			width = entries[0].contentRect.width
 		})
@@ -51,8 +51,7 @@
 		return () => ro.disconnect()
 	}
 
-	const colorOf = (s: LineSeries, i: number): string =>
-		s.color ?? palette[i % palette.length]
+	const colorOf = (s: LineSeries, i: number): string => s.color ?? palette[i % palette.length]
 
 	// ── Domains ────────────────────────────────────────────────────────────
 	const allY = $derived(series.flatMap((s) => s.points.map((p) => p.y)))
@@ -90,18 +89,20 @@
 	const baseY = $derived(yScale(yScaleInfo.min))
 
 	// Per-series pixel paths and value lookups.
-	const drawn = $derived(series.map((s, i) => {
-		const pts = s.points.map((p) => ({ x: xScale(p.x), y: yScale(p.y) }))
-		return {
-			name: s.name,
-			color: colorOf(s, i),
-			dashed: !!s.dashed,
-			area: !!s.area,
-			line: linePath(pts, smooth),
-			fill: s.area ? areaPath(pts, baseY, smooth) : '',
-			byX: new Map(s.points.map((p) => [p.x, p.y]))
-		}
-	}))
+	const drawn = $derived(
+		series.map((s, i) => {
+			const pts = s.points.map((p) => ({ x: xScale(p.x), y: yScale(p.y) }))
+			return {
+				name: s.name,
+				color: colorOf(s, i),
+				dashed: !!s.dashed,
+				area: !!s.area,
+				line: linePath(pts, smooth),
+				fill: s.area ? areaPath(pts, baseY, smooth) : '',
+				byX: new Map(s.points.map((p) => [p.x, p.y]))
+			}
+		})
+	)
 
 	// Shared x-positions for the crosshair, from the union of all series.
 	const frame = $derived.by(() => {
@@ -124,7 +125,7 @@
 			const n = categories.length
 			if (n === 0) return []
 			const stride = n <= 8 ? 1 : Math.ceil(n / 6)
-			const out: { px: number, label: string, anchor: string }[] = []
+			const out: { px: number; label: string; anchor: string }[] = []
 			for (let i = 0; i < n; i += stride) {
 				out.push({ px: xScale(i), label: categories[i], anchor: i === 0 ? 'start' : i >= n - 1 ? 'end' : 'middle' })
 			}
@@ -144,17 +145,13 @@
 	const tip = $derived.by(() => {
 		if (hover == null || !frame[hover]) return null
 		const f = frame[hover]
-		const rows = drawn
-			.map((d) => ({ name: d.name, color: d.color, y: d.byX.get(f.x) }))
-			.filter((r) => r.y != null)
+		const rows = drawn.map((d) => ({ name: d.name, color: d.color, y: d.byX.get(f.x) })).filter((r) => r.y != null)
 		if (!rows.length) return null
-		const header = xType === 'category'
-			? (categories[f.x] ?? '')
-			: dayjs(f.x).format('MMM D, HH:mm')
+		const header = xType === 'category' ? (categories[f.x] ?? '') : dayjs(f.x).format('MMM D, HH:mm')
 		return { px: f.px, header, rows }
 	})
 
-	function onMove (e: PointerEvent) {
+	function onMove(e: PointerEvent) {
 		if (!frame.length || !svgEl) return
 		const rect = svgEl.getBoundingClientRect()
 		const px = e.clientX - rect.left
@@ -162,7 +159,10 @@
 		let bestD = Infinity
 		for (let i = 0; i < frame.length; i++) {
 			const d = Math.abs(frame[i].px - px)
-			if (d < bestD) { bestD = d; best = i }
+			if (d < bestD) {
+				bestD = d
+				best = i
+			}
 		}
 		hover = best
 	}
@@ -171,12 +171,12 @@
 	// points even when the finger strays outside the SVG, and reveal the nearest
 	// point on a plain tap. `touch-action: pan-y` leaves vertical page scroll to
 	// the browser, which fires pointercancel and clears the readout on a scroll.
-	function onDown (e: PointerEvent) {
+	function onDown(e: PointerEvent) {
 		if (e.pointerType !== 'mouse') svgEl?.setPointerCapture?.(e.pointerId)
 		onMove(e)
 	}
 
-	function onUp (e: PointerEvent) {
+	function onUp(e: PointerEvent) {
 		if (e.pointerType !== 'mouse') hover = null
 	}
 </script>
@@ -194,7 +194,8 @@
 			onpointermove={onMove}
 			onpointerup={onUp}
 			onpointercancel={() => (hover = null)}
-			onpointerleave={() => (hover = null)}>
+			onpointerleave={() => (hover = null)}
+		>
 			<defs>
 				{#each drawn as d, i (d.name)}
 					{#if d.area}
@@ -229,7 +230,8 @@
 					class={['line', { 'is-dashed': d.dashed, 'is-solid': !d.dashed }]}
 					d={d.line}
 					style:stroke={d.color}
-					pathLength={d.dashed ? undefined : 1} />
+					pathLength={d.dashed ? undefined : 1}
+				/>
 			{/each}
 
 			<!-- crosshair + markers -->
@@ -249,7 +251,8 @@
 				class="tooltip"
 				style:left={`${tip.px}px`}
 				style:top={`${PAD.top}px`}
-				style:transform={tip.px > width / 2 ? 'translateX(calc(-100% - 10px))' : 'translateX(10px)'}>
+				style:transform={tip.px > width / 2 ? 'translateX(calc(-100% - 10px))' : 'translateX(10px)'}
+			>
 				<div class="tip-head">{tip.header}</div>
 				{#each tip.rows as row (row.name)}
 					<div class="tip-row">
@@ -348,7 +351,9 @@
 		border-radius: 0.5rem;
 		background: hsl(var(--hsl-base-300));
 		border: 1px solid hsl(var(--hsl-line));
-		box-shadow: 0 4px 12px hsl(220 20% 10% / 0.12), 0 12px 28px hsl(220 20% 10% / 0.16);
+		box-shadow:
+			0 4px 12px hsl(220 20% 10% / 0.12),
+			0 12px 28px hsl(220 20% 10% / 0.16);
 		pointer-events: none;
 		font-size: 0.75rem;
 	}
@@ -430,16 +435,26 @@
 		}
 
 		@keyframes draw {
-			to { stroke-dashoffset: 0; }
+			to {
+				stroke-dashoffset: 0;
+			}
 		}
 
 		@keyframes fade {
-			to { opacity: 0.9; }
+			to {
+				opacity: 0.9;
+			}
 		}
 
 		@keyframes rise {
-			from { opacity: 0; transform: scaleY(0.85); }
-			to { opacity: 1; transform: scaleY(1); }
+			from {
+				opacity: 0;
+				transform: scaleY(0.85);
+			}
+			to {
+				opacity: 1;
+				transform: scaleY(1);
+			}
 		}
 	}
 </style>

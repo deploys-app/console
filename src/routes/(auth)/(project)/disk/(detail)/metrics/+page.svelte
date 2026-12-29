@@ -31,7 +31,7 @@
 
 	let reloadTimeout: ReturnType<typeof setTimeout> | null = null
 
-	async function fetchMetrics (clear = false) {
+	async function fetchMetrics(clear = false) {
 		reloadTimeout && clearTimeout(reloadTimeout)
 		reloadTimeout = null
 
@@ -40,12 +40,16 @@
 		const range = untrack(() => filter.range)
 
 		try {
-			const resp = await api.invoke<Api.DiskMetricsResult>('disk.metrics', {
-				project: disk.project,
-				location: disk.location,
-				name: disk.name,
-				timeRange: range
-			}, fetch)
+			const resp = await api.invoke<Api.DiskMetricsResult>(
+				'disk.metrics',
+				{
+					project: disk.project,
+					location: disk.location,
+					name: disk.name,
+					timeRange: range
+				},
+				fetch
+			)
 			if (!resp.ok) {
 				return
 			}
@@ -87,10 +91,7 @@
 <h6><strong>Metric</strong></h6>
 
 <div class="w-44 max-w-full">
-	<Select
-		bind:value={filter.range}
-		options={rangeOptions}
-		onchange={() => fetchMetrics(true)} />
+	<Select bind:value={filter.range} options={rangeOptions} onchange={() => fetchMetrics(true)} />
 </div>
 
 <div class="grid gap-4 mt-4">

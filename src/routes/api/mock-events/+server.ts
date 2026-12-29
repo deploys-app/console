@@ -34,13 +34,13 @@ const WARNINGS = [
  * Build a varied, reasonably-realistic feed where timestamps are anchored to
  * "now" so the events page's relative-time column shows fresh values.
  */
-function buildFeed (count: number) {
+function buildFeed(count: number) {
 	const now = Date.now()
 	const out = []
 	for (let i = 0; i < count; i++) {
 		const isWarn = Math.random() < 0.18
 		const src = isWarn ? WARNINGS : NORMAL
-		const t = src[Math.random() * src.length | 0]
+		const t = src[(Math.random() * src.length) | 0]
 		out.push({
 			type: isWarn ? 'Warning' : 'Normal',
 			reason: t.reason,
@@ -55,7 +55,7 @@ function buildFeed (count: number) {
 export const GET: RequestHandler = async () => {
 	if (!MOCK_API) return new Response('not found', { status: 404 })
 
-	const events = buildFeed(12 + (Math.random() * 8 | 0))
+	const events = buildFeed(12 + ((Math.random() * 8) | 0))
 	return new Response(JSON.stringify(events), {
 		headers: {
 			'content-type': 'application/json',

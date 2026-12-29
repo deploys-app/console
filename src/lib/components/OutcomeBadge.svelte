@@ -12,6 +12,11 @@
 	})
 </script>
 
+<span class="outcome-badge {badge.cls}" title={badge.label}>
+	<i class="fa-solid {badge.icon}"></i>
+	{badge.label}
+</span>
+
 <style>
 	.outcome-badge {
 		display: inline-flex;
@@ -34,8 +39,3 @@
 		background: hsl(var(--hsl-negative) / 0.12);
 	}
 </style>
-
-<span class="outcome-badge {badge.cls}" title={badge.label}>
-	<i class="fa-solid {badge.icon}"></i>
-	{badge.label}
-</span>

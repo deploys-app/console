@@ -25,39 +25,45 @@
 	let refreshTimer: ReturnType<typeof setTimeout> | undefined
 
 	const seriesList = $derived(seriesItems ?? fetchedSeries)
-	const seriesOptions = $derived(seriesList.map((s) => ({
-		value: s.series,
-		label: s.series
-	})))
+	const seriesOptions = $derived(
+		seriesList.map((s) => ({
+			value: s.series,
+			label: s.series
+		}))
+	)
 	const chartSeries = $derived(metricSourceChartSeries(items))
 	const isEmpty = $derived(!loading && items.length === 0 && !queryError)
 
-	function scheduleRefresh () {
+	function scheduleRefresh() {
 		clearTimeout(refreshTimer)
 		if (RANGE_SECONDS[range] <= RANGE_SECONDS['1d']) {
 			refreshTimer = setTimeout(fetchQuery, 60 * 1000)
 		}
 	}
 
-	async function fetchQuery () {
+	async function fetchQuery() {
 		const r = untrack(() => range)
 		const s = untrack(() => selected)
 		const name = untrack(() => source.name)
 		await queryFor(name, s.join('\0'), r)
 	}
 
-	async function queryFor (name: string, seriesKey: string, timeRange?: string) {
+	async function queryFor(name: string, seriesKey: string, timeRange?: string) {
 		loading = true
 		queryError = ''
 		const r = timeRange ?? untrack(() => range)
 		const s = seriesKey === '' ? [] : seriesKey.split('\0')
 		try {
-			const res = await api.invoke<Api.MetricSourceQueryResult>('metricSource.query', {
-				project,
-				name,
-				series: s,
-				timeRange: r
-			}, fetch)
+			const res = await api.invoke<Api.MetricSourceQueryResult>(
+				'metricSource.query',
+				{
+					project,
+					name,
+					series: s,
+					timeRange: r
+				},
+				fetch
+			)
 			if (!res.ok) {
 				queryError = res.error?.message ?? 'query failed'
 				items = []
@@ -70,19 +76,23 @@
 		}
 	}
 
-	async function loadSeriesFor (name: string) {
+	async function loadSeriesFor(name: string) {
 		if (seriesItems) {
 			fetchedSeries = seriesItems
 			return
 		}
-		const res = await api.invoke<Api.MetricSourceSeriesResult>('metricSource.series', {
-			project,
-			name
-		}, fetch)
+		const res = await api.invoke<Api.MetricSourceSeriesResult>(
+			'metricSource.series',
+			{
+				project,
+				name
+			},
+			fetch
+		)
 		fetchedSeries = res.result?.items ?? []
 	}
 
-	function selectRange (r: string) {
+	function selectRange(r: string) {
 		if (r === range) return
 		range = r
 		items = []
@@ -129,7 +139,8 @@
 			bind:tags={selected}
 			options={seriesOptions}
 			placeholder="All series (top by last seen)"
-			emptyText="No series discovered yet" />
+			emptyText="No series discovered yet"
+		/>
 	</div>
 	<RangeSwitch value={range} onselect={selectRange} />
 </div>
@@ -179,7 +190,13 @@
 		margin-top: 0.1rem;
 	}
 
-	.banner.is-warning { --tone: var(--hsl-warning); }
-	.banner.is-negative { --tone: var(--hsl-negative); }
-	.banner.is-info { --tone: var(--hsl-primary); }
+	.banner.is-warning {
+		--tone: var(--hsl-warning);
+	}
+	.banner.is-negative {
+		--tone: var(--hsl-negative);
+	}
+	.banner.is-info {
+		--tone: var(--hsl-primary);
+	}
 </style>

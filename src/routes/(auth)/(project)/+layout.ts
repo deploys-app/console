@@ -52,9 +52,13 @@ export const load: LayoutLoad = async ({ url, data, fetch }) => {
 	// response must never break the page — gate everything off instead (empty
 	// grants + non-admin), so action buttons render disabled rather than the
 	// whole project layout failing to load.
-	const permissionsResp = await api.invoke<{ permissions: string[], admin: boolean }>('me.permissions', { project }, fetch)
+	const permissionsResp = await api.invoke<{ permissions: string[]; admin: boolean }>(
+		'me.permissions',
+		{ project },
+		fetch
+	)
 	const permissions = permissionsResp.ok ? (permissionsResp.result?.permissions ?? []) : []
-	const permissionsAdmin = permissionsResp.ok ? (permissionsResp.result?.admin === true) : false
+	const permissionsAdmin = permissionsResp.ok ? permissionsResp.result?.admin === true : false
 
 	if (browser) {
 		browserCache = {

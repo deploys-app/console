@@ -51,6 +51,15 @@ Preview the production build:
 bun preview
 ```
 
+## Checks
+
+```bash
+bun run format        # format the code with Bun's formatter (settings in bunfig.toml)
+bun run format:check  # must report no files that need formatting
+bun lint              # ESLint through the package.json script, not Bun's linter
+bun check             # svelte-check (strict TS)
+```
+
 ## Testing
 
 End-to-end tests run with [Playwright](https://playwright.dev) against a mocked API server (see `tests/mock-server.js`).

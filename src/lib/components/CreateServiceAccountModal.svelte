@@ -5,7 +5,7 @@
 		project: string
 		/** Whether the current user may grant the deploy role (needs role.bind, plus role.create when the github-deploy role doesn't exist). Defaults to true for safety. */
 		canGrantRole?: boolean
-		oncreated: (sa: { sid: string, name: string, email: string }) => void
+		oncreated: (sa: { sid: string; name: string; email: string }) => void
 	}
 
 	const { project, canGrantRole = true, oncreated }: Props = $props()
@@ -21,7 +21,7 @@
 
 	const canSubmit = $derived(sid.trim() !== '' && name.trim() !== '' && !submitting)
 
-	export function open (): void {
+	export function open(): void {
 		sid = 'github-deploy'
 		name = 'GitHub Deploy'
 		// Default the checkbox on, but keep it off when the user can't grant roles.
@@ -31,19 +31,25 @@
 		isActive = true
 	}
 
-	function close () {
+	function close() {
 		isActive = false
 	}
 
-	function onBackdrop (e: MouseEvent) {
+	function onBackdrop(e: MouseEvent) {
 		if (e.target === e.currentTarget) close()
 	}
 
 	// site.publish lets GitHub Actions publish static-web releases (mode: static
 	// in build-deploy-action); without it a static deploy 403s at /sites/*.
-	const DEPLOY_PERMISSIONS = ['deployment.deploy', 'deployment.get', 'deployment.delete', 'registry.push', 'site.publish']
+	const DEPLOY_PERMISSIONS = [
+		'deployment.deploy',
+		'deployment.get',
+		'deployment.delete',
+		'registry.push',
+		'site.publish'
+	]
 
-	async function create () {
+	async function create() {
 		if (!canSubmit) return
 
 		submitting = true
@@ -65,12 +71,16 @@
 				// Ensure the github-deploy role exists with the deploy permissions.
 				const roleResp = await api.invoke('role.get', { project, role: 'github-deploy' }, fetch)
 				if (!roleResp.ok && roleResp.error?.notFound) {
-					const roleCreateResp = await api.invoke('role.create', {
-						project,
-						role: 'github-deploy',
-						name: 'GitHub Deploy',
-						permissions: DEPLOY_PERMISSIONS
-					}, fetch)
+					const roleCreateResp = await api.invoke(
+						'role.create',
+						{
+							project,
+							role: 'github-deploy',
+							name: 'GitHub Deploy',
+							permissions: DEPLOY_PERMISSIONS
+						},
+						fetch
+					)
 					// Tolerate an "already exists"-style race from another tab.
 					if (!roleCreateResp.ok && !/already exist/i.test(roleCreateResp.error?.message ?? '')) {
 						errorMessage = roleCreateResp.error?.message ?? 'Failed to create the github-deploy role.'
@@ -117,7 +127,7 @@
 			<div class="field">
 				<label for="create-sa-sid">ID</label>
 				<div class="input">
-					<input id="create-sa-sid" class="font-mono" bind:value={sid} placeholder="github-deploy">
+					<input id="create-sa-sid" class="font-mono" bind:value={sid} placeholder="github-deploy" />
 				</div>
 				<p class="text-content/50 text-sm mt-1">Lowercase letters, numbers, hyphens.</p>
 			</div>
@@ -125,20 +135,21 @@
 			<div class="field">
 				<label for="create-sa-name">Name</label>
 				<div class="input">
-					<input id="create-sa-name" bind:value={name} placeholder="GitHub Deploy">
+					<input id="create-sa-name" bind:value={name} placeholder="GitHub Deploy" />
 				</div>
 			</div>
 
 			<div class="field">
 				<div class="checkbox">
-					<input id="create-sa-grant" type="checkbox" bind:checked={grantRole} disabled={!canGrantRole}>
-					<label for="create-sa-grant">Grant deploy role — deployment.deploy, deployment.get, deployment.delete, registry.push, site.publish</label>
+					<input id="create-sa-grant" type="checkbox" bind:checked={grantRole} disabled={!canGrantRole} />
+					<label for="create-sa-grant"
+						>Grant deploy role — deployment.deploy, deployment.get, deployment.delete, registry.push, site.publish</label
+					>
 				</div>
 				{#if !canGrantRole}
 					<p class="text-warning text-sm mt-1">
-						You don't have permission to grant roles in this project (needs role.bind).
-						The service account will be created without deploy permissions — ask a project
-						owner to grant it the deploy role before linking.
+						You don't have permission to grant roles in this project (needs role.bind). The service account will be
+						created without deploy permissions — ask a project owner to grant it the deploy role before linking.
 					</p>
 				{/if}
 			</div>
@@ -149,20 +160,10 @@
 		</div>
 
 		<div class="flex items-center gap-3 mt-6">
-			<button
-				class={['button', { 'is-loading': submitting }]}
-				disabled={!canSubmit}
-				onclick={create}
-				type="button">
+			<button class={['button', { 'is-loading': submitting }]} disabled={!canSubmit} onclick={create} type="button">
 				Create &amp; select
 			</button>
-			<button
-				class="button is-variant-secondary"
-				disabled={submitting}
-				onclick={close}
-				type="button">
-				Cancel
-			</button>
+			<button class="button is-variant-secondary" disabled={submitting} onclick={close} type="button"> Cancel </button>
 		</div>
 	</div>
 </div>

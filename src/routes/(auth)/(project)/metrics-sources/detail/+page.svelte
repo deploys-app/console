@@ -34,7 +34,7 @@
 		return registerPageActions(actions)
 	})
 
-	function deleteItem () {
+	function deleteItem() {
 		modal.confirm({
 			title: `Delete "${source.name}"?`,
 			yes: 'Delete',
@@ -59,7 +59,7 @@
 	</div>
 </div>
 
-<br>
+<br />
 
 <div class="page-head">
 	<div class="min-w-0">
@@ -70,7 +70,9 @@
 			{:else}
 				<span class="status-badge" data-status={status}>{status}</span>
 			{/if}
-			<span class="text-content/50 font-mono text-sm ml-2">{source.location} / {source.deployment}:{source.port}{source.path}</span>
+			<span class="text-content/50 font-mono text-sm ml-2"
+				>{source.location} / {source.deployment}:{source.port}{source.path}</span
+			>
 		</p>
 	</div>
 	<div class="flex gap-3 flex-wrap">
@@ -78,8 +80,11 @@
 			<i class="fa-solid fa-bell-exclamation"></i>
 			Create alert
 		</a>
-		<GuardedButton permission="metricSource.set" class="button is-variant-secondary is-icon-left"
-			href={`/metrics-sources/create?project=${project}&name=${encodeURIComponent(source.name)}`}>
+		<GuardedButton
+			permission="metricSource.set"
+			class="button is-variant-secondary is-icon-left"
+			href={`/metrics-sources/create?project=${project}&name=${encodeURIComponent(source.name)}`}
+		>
 			<i class="fa-solid fa-pen"></i>
 			Edit
 		</GuardedButton>
@@ -92,37 +97,47 @@
 			<div class="field">
 				<label for="d-last-scraped">Last scraped</label>
 				<div class="input">
-					<input id="d-last-scraped" value={source.lastScrapedAt ? format.fromNow(source.lastScrapedAt) : 'Never'} readonly disabled title={source.lastScrapedAt ? format.datetime(source.lastScrapedAt) : ''}>
+					<input
+						id="d-last-scraped"
+						value={source.lastScrapedAt ? format.fromNow(source.lastScrapedAt) : 'Never'}
+						readonly
+						disabled
+						title={source.lastScrapedAt ? format.datetime(source.lastScrapedAt) : ''}
+					/>
 				</div>
 			</div>
 			<div class="field">
 				<label for="d-created">Created</label>
 				<div class="input">
-					<input id="d-created" value={format.datetime(source.createdAt)} readonly disabled>
+					<input id="d-created" value={format.datetime(source.createdAt)} readonly disabled />
 				</div>
 			</div>
 			<div class="field">
 				<label for="d-updated-by">Updated by</label>
 				<div class="input">
-					<input id="d-updated-by" value={source.updatedBy} readonly disabled>
+					<input id="d-updated-by" value={source.updatedBy} readonly disabled />
 				</div>
 			</div>
 		</div>
 
-		<hr>
+		<hr />
 
 		<div>
 			<h6><strong>Chart</strong></h6>
-			<p class="text-content/50 text-sm mt-1">Scraped series for this source. Leave the series filter empty to chart the most recently seen.</p>
+			<p class="text-content/50 text-sm mt-1">
+				Scraped series for this source. Leave the series filter empty to chart the most recently seen.
+			</p>
 		</div>
 
 		<CustomMetricsChart {project} {source} seriesItems={series} />
 
-		<hr>
+		<hr />
 
 		<div>
 			<h6><strong>Discovered series</strong></h6>
-			<p class="text-content/50 text-sm mt-1">Gauges, counters, and untyped metrics kept from the last scrape. Histograms and summaries are dropped.</p>
+			<p class="text-content/50 text-sm mt-1">
+				Gauges, counters, and untyped metrics kept from the last scrape. Histograms and summaries are dropped.
+			</p>
 		</div>
 
 		<div class="table-container">
@@ -140,7 +155,9 @@
 							<td><span class="font-mono text-sm">{s.series}</span></td>
 							<td><span class="type-badge" data-type={s.type}>{s.type}</span></td>
 							<td>
-								<span class="cell-time" title={format.datetime(s.lastSeenAt)}>{format.fromNow(s.lastSeenAt) || '—'}</span>
+								<span class="cell-time" title={format.datetime(s.lastSeenAt)}
+									>{format.fromNow(s.lastSeenAt) || '—'}</span
+								>
 							</td>
 						</tr>
 					{:else}
@@ -151,7 +168,12 @@
 		</div>
 
 		<DangerZone description="Permanently delete this metric source and its stored series.">
-			<GuardedButton permission="metricSource.delete" class="button is-variant-negative" type="button" onclick={deleteItem}>Delete</GuardedButton>
+			<GuardedButton
+				permission="metricSource.delete"
+				class="button is-variant-negative"
+				type="button"
+				onclick={deleteItem}>Delete</GuardedButton
+			>
 		</DangerZone>
 	</div>
 </div>

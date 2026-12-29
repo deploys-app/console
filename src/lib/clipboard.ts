@@ -1,6 +1,6 @@
 import ClipboardJS from 'clipboard'
 
-export function setupCopy (selector: string): () => void {
+export function setupCopy(selector: string): () => void {
 	const clip = new ClipboardJS(selector)
 	clip.on('success', (e) => {
 		const trigger = e.trigger as HTMLElement

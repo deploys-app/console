@@ -9,17 +9,19 @@
 
 	const billingAccount = $derived(data.billingAccount)
 
-	const form = $state(untrack(() => ({
-		name: billingAccount?.name || '',
-		type: billingAccount?.type || 'individual',
-		taxId: billingAccount?.taxId || '',
-		taxName: billingAccount?.taxName || '',
-		taxAddress: billingAccount?.taxAddress || ''
-	})))
+	const form = $state(
+		untrack(() => ({
+			name: billingAccount?.name || '',
+			type: billingAccount?.type || 'individual',
+			taxId: billingAccount?.taxId || '',
+			taxName: billingAccount?.taxName || '',
+			taxAddress: billingAccount?.taxAddress || ''
+		}))
+	)
 
 	let saving = $state(false)
 
-	async function save (e: Event) {
+	async function save(e: Event) {
 		e.preventDefault()
 
 		if (saving) {
@@ -29,14 +31,18 @@
 		saving = true
 		const fn = billingAccount ? 'billing.update' : 'billing.create'
 		try {
-			const resp = await api.invoke(fn, {
-				id: billingAccount?.id || undefined,
-				name: form.name,
-				type: form.type,
-				taxId: form.taxId,
-				taxName: form.taxName,
-				taxAddress: form.taxAddress
-			}, fetch)
+			const resp = await api.invoke(
+				fn,
+				{
+					id: billingAccount?.id || undefined,
+					name: form.name,
+					type: form.type,
+					taxId: form.taxId,
+					taxName: form.taxName,
+					taxAddress: form.taxAddress
+				},
+				fetch
+			)
 			if (!resp.ok) {
 				modal.error({ error: resp.error })
 				return
@@ -66,11 +72,15 @@
 	{/if}
 </div>
 
-<br>
+<br />
 
 <div class="page-head">
 	<div>
-		<h4><strong>{#if billingAccount}Edit billing account{:else}Create billing account{/if}</strong></h4>
+		<h4>
+			<strong
+				>{#if billingAccount}Edit billing account{:else}Create billing account{/if}</strong
+			>
+		</h4>
 		<p class="page-sub">Contact and tax details used on your invoices.</p>
 	</div>
 </div>
@@ -80,7 +90,7 @@
 		<div class="field">
 			<label for="input-name">Account name</label>
 			<div class="input">
-				<input id="input-name" bind:value={form.name} required>
+				<input id="input-name" bind:value={form.name} required />
 			</div>
 		</div>
 
@@ -99,25 +109,25 @@
 		<div class="field">
 			<label for="input-tax_id">Tax ID</label>
 			<div class="input">
-				<input id="input-tax_id" bind:value={form.taxId} required>
+				<input id="input-tax_id" bind:value={form.taxId} required />
 			</div>
 		</div>
 
 		<div class="field">
 			<label for="input-tax_name">{form.type === 'company' ? 'Company Name' : 'Name'}</label>
 			<div class="input">
-				<input id="input-tax_name" bind:value={form.taxName} required>
+				<input id="input-tax_name" bind:value={form.taxName} required />
 			</div>
 		</div>
 
 		<div class="field">
 			<label for="input-tax_address">Address</label>
 			<div class="input">
-				<input id="input-tax_address" bind:value={form.taxAddress} required>
+				<input id="input-tax_address" bind:value={form.taxAddress} required />
 			</div>
 		</div>
 
-		<hr>
+		<hr />
 
 		<button class={['button mr-auto', { 'is-loading': saving }]}>Save</button>
 	</form>

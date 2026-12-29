@@ -30,12 +30,10 @@
 	// pre-VAT subtotal, rounded to satang like the server; the net is what to
 	// transfer. Withholding off -> net == total.
 	const isCompany = $derived(invoice?.taxEntityType === 'company')
-	const whtAmount = $derived(
-		withholdTax && invoice ? Math.round(invoice.subtotal * WHT_RATE * 100) / 100 : 0
-	)
+	const whtAmount = $derived(withholdTax && invoice ? Math.round(invoice.subtotal * WHT_RATE * 100) / 100 : 0)
 	const netAmount = $derived(invoice ? Math.round((invoice.total - whtAmount) * 100) / 100 : 0)
 
-	export function open (inv: Api.Invoice): void {
+	export function open(inv: Api.Invoice): void {
 		invoice = inv
 		selectedFile = null
 		withholdTax = false
@@ -46,7 +44,7 @@
 		isActive = true
 	}
 
-	function onToggleWithhold (e: Event) {
+	function onToggleWithhold(e: Event) {
 		withholdTax = (e.currentTarget as HTMLInputElement).checked
 		// Clearing the election drops any attached certificate too.
 		if (!withholdTax) {
@@ -55,7 +53,7 @@
 		}
 	}
 
-	function onCertChange (e: Event) {
+	function onCertChange(e: Event) {
 		const input = e.currentTarget as HTMLInputElement
 		const f = input.files?.[0] ?? null
 		error = ''
@@ -68,7 +66,7 @@
 		certFile = f
 	}
 
-	function close () {
+	function close() {
 		if (uploading) return
 		isActive = false
 	}
@@ -78,11 +76,11 @@
 	 * the panel bubbles up — otherwise interacting with the form would dismiss
 	 * the modal.
 	 */
-	function onBackdrop (e: MouseEvent) {
+	function onBackdrop(e: MouseEvent) {
 		if (e.target === e.currentTarget) close()
 	}
 
-	function onFileChange (e: Event) {
+	function onFileChange(e: Event) {
 		const input = e.currentTarget as HTMLInputElement
 		const f = input.files?.[0] ?? null
 		error = ''
@@ -95,7 +93,7 @@
 		selectedFile = f
 	}
 
-	async function upload () {
+	async function upload() {
 		if (uploading || !selectedFile || !invoice) return
 		uploading = true
 		error = ''
@@ -123,13 +121,13 @@
 		}
 	}
 
-	function fileSize (n: number): string {
+	function fileSize(n: number): string {
 		if (n < 1024) return `${n} B`
 		if (n < 1024 * 1024) return `${(n / 1024).toFixed(1)} KB`
 		return `${(n / 1024 / 1024).toFixed(1)} MB`
 	}
 
-	function money (v: number, currency: string): string {
+	function money(v: number, currency: string): string {
 		return `${v.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })} ${currency}`
 	}
 </script>
@@ -139,7 +137,8 @@
 		<div class="modal-close" onclick={close} onkeypress={close} tabindex="0" role="button">✕</div>
 		<h4><strong>Pay invoice {invoice?.number}</strong></h4>
 		<p class="mt-1 text-content/70">
-			Transfer the amount to the account below, then upload your bank transfer slip as proof of payment. We'll verify it and mark the invoice as paid.
+			Transfer the amount to the account below, then upload your bank transfer slip as proof of payment. We'll verify it
+			and mark the invoice as paid.
 		</p>
 
 		{#if invoice?.payment?.accountNo}
@@ -151,7 +150,10 @@
 						<div class="font-semibold tabular-nums">{money(netAmount, invoice.currency)}</div>
 						{#if withholdTax}
 							<div class="wht-note tabular-nums">
-								{money(invoice.total, invoice.currency)} less {WHT_RATE * 100}% withholding {money(whtAmount, invoice.currency)}
+								{money(invoice.total, invoice.currency)} less {WHT_RATE * 100}% withholding {money(
+									whtAmount,
+									invoice.currency
+								)}
 							</div>
 						{/if}
 					</div>
@@ -167,24 +169,19 @@
 
 				<!-- Self-gates to nothing unless the invoice is THB with a PromptPay id,
 				     so no wrapper/spacing is rendered for non-THB invoices. -->
-				<PromptPayQR
-					promptPay={invoice.payment.promptPay}
-					amount={netAmount}
-					currency={invoice.currency}
-				/>
+				<PromptPayQR promptPay={invoice.payment.promptPay} amount={netAmount} currency={invoice.currency} />
 			</div>
 		{/if}
 
 		{#if isCompany}
 			<div class="wht mt-4">
 				<label class="checkbox">
-					<input type="checkbox" checked={withholdTax} onchange={onToggleWithhold}>
+					<input type="checkbox" checked={withholdTax} onchange={onToggleWithhold} />
 					<span>Withhold 3% tax (หัก ณ ที่จ่าย)</span>
 				</label>
 				<p class="mt-1 text-content/60 text-sm">
-					For a company withholding tax on this payment: transfer the net amount above and,
-					if you have it, attach the withholding tax certificate (50 ทวิ). The invoice is still
-					settled in full.
+					For a company withholding tax on this payment: transfer the net amount above and, if you have it, attach the
+					withholding tax certificate (50 ทวิ). The invoice is still settled in full.
 				</p>
 
 				{#if withholdTax}
@@ -194,7 +191,7 @@
 						type="file"
 						accept="image/*,application/pdf"
 						onchange={onCertChange}
-					>
+					/>
 					<button
 						type="button"
 						class="button is-variant-secondary is-icon-left is-size-small mt-3"
@@ -222,7 +219,7 @@
 			type="file"
 			accept="image/*,application/pdf"
 			onchange={onFileChange}
-		>
+		/>
 
 		<div class="mt-4 grid gap-3">
 			<button type="button" class="button is-variant-secondary is-icon-left" onclick={() => elFile?.click()}>

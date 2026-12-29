@@ -43,7 +43,7 @@ let registrations: Registration[] = []
 // palette through allPageActions().
 let published = $state.raw<Registration[]>([])
 
-function publish (next: Registration[]) {
+function publish(next: Registration[]) {
 	registrations = next
 	published = next
 }
@@ -53,7 +53,7 @@ function publish (next: Registration[]) {
  * in a tracked context (SearchModal calls this inside a $derived), so the palette
  * recomputes whenever a page's actions change.
  */
-export function allPageActions (): PageAction[] {
+export function allPageActions(): PageAction[] {
 	return published.flatMap((s) => s.items)
 }
 
@@ -66,7 +66,7 @@ export function allPageActions (): PageAction[] {
  * would re-trigger it forever). The writes still notify SearchModal, whose
  * $derived reads the store in its own tracked context.
  */
-export function registerPageActions (items: PageAction[]): () => void {
+export function registerPageActions(items: PageAction[]): () => void {
 	const registration: Registration = { items }
 	publish([...registrations, registration])
 	return () => publish(registrations.filter((r) => r !== registration))

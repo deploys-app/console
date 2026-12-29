@@ -6,7 +6,7 @@
 	import { page } from '$app/state'
 	import { hasPermission, setPermissionContext } from '#lib/permission.ts'
 
-	const { data, children }: { data: LayoutData, children: Snippet } = $props()
+	const { data, children }: { data: LayoutData; children: Snippet } = $props()
 
 	const project = $derived(data.project)
 

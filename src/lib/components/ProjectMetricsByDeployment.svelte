@@ -39,14 +39,14 @@
 	let loading = $state(true)
 	let requestID = 0
 
-	function seriesOf (lines: Api.UsageMetricsLine[] | null | undefined): MetricSeries[] {
+	function seriesOf(lines: Api.UsageMetricsLine[] | null | undefined): MetricSeries[] {
 		return (lines ?? []).map((line) => ({
 			prefix: line.name,
 			lines: [{ name: line.name, points: line.points ?? [] }]
 		}))
 	}
 
-	async function fetchMetrics () {
+	async function fetchMetrics() {
 		const id = ++requestID
 		const range = untrack(() => filter.range)
 		loading = true
@@ -68,7 +68,7 @@
 		}
 	}
 
-	function selectRange () {
+	function selectRange() {
 		const u = new URL(page.url.href)
 		u.searchParams.set('range', filter.range)
 		goto(u, { shallow: true, replace: true })
@@ -87,10 +87,7 @@
 </script>
 
 <div class="w-44 max-w-full">
-	<Select
-		bind:value={filter.range}
-		options={rangeOptions}
-		onchange={selectRange} />
+	<Select bind:value={filter.range} options={rangeOptions} onchange={selectRange} />
 </div>
 
 {#if loading}

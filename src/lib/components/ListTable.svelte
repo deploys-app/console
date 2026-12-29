@@ -29,9 +29,18 @@
 	}
 
 	const {
-		title, items, error, noun, nounPlural,
-		createPermission, createHref, createLabel = 'Create',
-		columns, actions = false, key, row
+		title,
+		items,
+		error,
+		noun,
+		nounPlural,
+		createPermission,
+		createHref,
+		createLabel = 'Create',
+		columns,
+		actions = false,
+		key,
+		row
 	}: Props = $props()
 
 	const plural = $derived(nounPlural ?? `${noun}s`)
@@ -47,13 +56,15 @@
 		if (!ctx || !createHref) return
 		const required = Array.isArray(createPermission) ? createPermission : [createPermission]
 		if (!required.every((p) => ctx.can(p))) return
-		return registerPageActions([{
-			id: `list-create:${createHref}`,
-			label: createLabel,
-			icon: 'fa-plus',
-			keywords: 'create new add',
-			href: createHref
-		}])
+		return registerPageActions([
+			{
+				id: `list-create:${createHref}`,
+				label: createLabel,
+				icon: 'fa-plus',
+				keywords: 'create new add',
+				href: createHref
+			}
+		])
 	})
 </script>
 

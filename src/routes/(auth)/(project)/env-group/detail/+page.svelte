@@ -21,16 +21,18 @@
 	const { can } = getPermissionContext()
 	$effect(() => {
 		if (!can('envgroup.update')) return
-		return registerPageActions([{
-			id: 'env-group-detail:edit',
-			label: 'Edit',
-			icon: 'fa-pen',
-			keywords: 'edit modify update env group variables',
-			href: `/env-group/create?project=${project}&name=${encodeURIComponent(envGroup.name)}`
-		}])
+		return registerPageActions([
+			{
+				id: 'env-group-detail:edit',
+				label: 'Edit',
+				icon: 'fa-pen',
+				keywords: 'edit modify update env group variables',
+				href: `/env-group/create?project=${project}&name=${encodeURIComponent(envGroup.name)}`
+			}
+		])
 	})
 
-	function deleteItem () {
+	function deleteItem() {
 		modal.confirm({
 			title: `Delete "${envGroup.name}"?`,
 			yes: 'Delete',
@@ -55,15 +57,18 @@
 	</div>
 </div>
 
-<br>
+<br />
 
 <div class="page-head">
 	<div class="min-w-0">
 		<h4 class="min-w-0 wrap-anywhere"><strong>{envGroup.name}</strong></h4>
 		<p class="page-sub">{entries.length} {entries.length === 1 ? 'variable' : 'variables'}</p>
 	</div>
-	<GuardedButton permission="envgroup.update" class="button is-variant-secondary is-icon-left"
-		href={`/env-group/create?project=${project}&name=${encodeURIComponent(envGroup.name)}`}>
+	<GuardedButton
+		permission="envgroup.update"
+		class="button is-variant-secondary is-icon-left"
+		href={`/env-group/create?project=${project}&name=${encodeURIComponent(envGroup.name)}`}
+	>
 		<i class="fa-solid fa-pen"></i>
 		Edit
 	</GuardedButton>
@@ -74,34 +79,35 @@
 		<div class="field">
 			<label for="input-name">Name</label>
 			<div class="input">
-				<input id="input-name" value={envGroup.name} readonly disabled>
+				<input id="input-name" value={envGroup.name} readonly disabled />
 			</div>
 		</div>
 		<div class="field">
 			<label for="input-created_at">Created at</label>
 			<div class="input">
-				<input id="input-created_at" value={format.datetime(envGroup.createdAt)} readonly disabled>
+				<input id="input-created_at" value={format.datetime(envGroup.createdAt)} readonly disabled />
 			</div>
 		</div>
 		<div class="field">
 			<label for="input-created_by">Created by</label>
 			<div class="input">
-				<input id="input-created_by" value={envGroup.createdBy} readonly disabled>
+				<input id="input-created_by" value={envGroup.createdBy} readonly disabled />
 			</div>
 		</div>
 
-		<hr>
+		<hr />
 
 		<div class="flex items-center justify-between gap-3 flex-wrap">
 			<div>
 				<h6><strong>Environment Variables</strong></h6>
-				<p class="text-content/50 text-sm mt-1">
-					Variables injected into deployments that reference this group.
-				</p>
+				<p class="text-content/50 text-sm mt-1">Variables injected into deployments that reference this group.</p>
 			</div>
 			{#if entries.length}
-				<button type="button" class="button is-variant-secondary is-size-small is-icon-left"
-					onclick={() => showAllEnv = !showAllEnv}>
+				<button
+					type="button"
+					class="button is-variant-secondary is-size-small is-icon-left"
+					onclick={() => (showAllEnv = !showAllEnv)}
+				>
 					<i class="fa-solid {showAllEnv ? 'fa-eye-slash' : 'fa-eye'}"></i>
 					{showAllEnv ? 'Hide all' : 'Show all'}
 				</button>
@@ -132,7 +138,9 @@
 		</div>
 
 		<DangerZone description="Permanently delete this env group. Deployments referencing it may fail to start.">
-			<GuardedButton permission="envgroup.delete" class="button is-variant-negative" type="button" onclick={deleteItem}>Delete</GuardedButton>
+			<GuardedButton permission="envgroup.delete" class="button is-variant-negative" type="button" onclick={deleteItem}
+				>Delete</GuardedButton
+			>
 		</DangerZone>
 	</div>
 </div>

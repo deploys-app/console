@@ -22,7 +22,8 @@
 	createHref="/env-group/create?project={project}"
 	columns={['Name', 'Variables', 'Created at']}
 	actions
-	key={(it) => it.name}>
+	key={(it) => it.name}
+>
 	{#snippet row(it)}
 		<td>
 			<a class="link cell-name" href="/env-group/detail?project={project}&name={it.name}">
@@ -38,7 +39,8 @@
 				<a
 					href={can('envgroup.update') ? `/env-group/create?project=${project}&name=${it.name}` : null}
 					aria-label="Edit"
-					aria-disabled={can('envgroup.update') ? null : 'true'}>
+					aria-disabled={can('envgroup.update') ? null : 'true'}
+				>
 					<div class="icon-button">
 						<i class="fa-solid fa-pen"></i>
 					</div>

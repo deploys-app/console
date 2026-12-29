@@ -19,12 +19,14 @@
 	// email. The editable Select has no native pattern, so validate on submit.
 	const EMAIL_RE = /^(allUsers|allAuthenticatedUsers|[^@\s]+@[^@\s]+\.[^@\s]+)$/
 
-	const form = $state(untrack(() => ({
-		email: email ?? '',
-		roles: selected
-	})))
+	const form = $state(
+		untrack(() => ({
+			email: email ?? '',
+			roles: selected
+		}))
+	)
 
-	function addRole (role: string) {
+	function addRole(role: string) {
 		if (!role || form.roles.includes(role)) {
 			return
 		}
@@ -32,13 +34,13 @@
 		form.roles = [...form.roles, role]
 	}
 
-	function removeRole (role: string) {
+	function removeRole(role: string) {
 		form.roles = form.roles.filter((x) => x !== role)
 	}
 
 	let saving = $state(false)
 
-	async function save (e: Event) {
+	async function save(e: Event) {
 		e.preventDefault()
 
 		if (saving) {
@@ -53,11 +55,15 @@
 
 		saving = true
 		try {
-			const resp = await api.invoke('role.bind', {
-				project,
-				email: form.email,
-				roles: form.roles
-			}, fetch)
+			const resp = await api.invoke(
+				'role.bind',
+				{
+					project,
+					email: form.email,
+					roles: form.roles
+				},
+				fetch
+			)
 			if (!resp.ok) {
 				modal.error({ error: resp.error })
 				return
@@ -87,10 +93,14 @@
 	{/if}
 </div>
 
-<br>
+<br />
 <div class="page-head">
 	<div>
-		<h4><strong>{#if email}Edit member{:else}Add member{/if}</strong></h4>
+		<h4>
+			<strong
+				>{#if email}Edit member{:else}Add member{/if}</strong
+			>
+		</h4>
 		<p class="page-sub">
 			{#if email}
 				Change the roles assigned to this member.
@@ -107,7 +117,7 @@
 			<label for="input-email">Email</label>
 			{#if email}
 				<div class="input">
-					<input id="input-email" value={form.email} readonly>
+					<input id="input-email" value={form.email} readonly />
 				</div>
 			{:else}
 				<Select
@@ -118,7 +128,8 @@
 					options={[
 						{ value: 'allUsers', label: 'allUsers' },
 						{ value: 'allAuthenticatedUsers', label: 'allAuthenticatedUsers' }
-					]} />
+					]}
+				/>
 			{/if}
 		</div>
 		<div class="field">
@@ -128,32 +139,45 @@
 				placeholder="Select Role"
 				resetOnSelect
 				onchange={(v) => addRole(String(v))}
-				options={roles.filter((it) => !form.roles.includes(it.role)).map((it) => ({ value: it.role, label: `${it.name} (${it.role})` }))} />
+				options={roles
+					.filter((it) => !form.roles.includes(it.role))
+					.map((it) => ({ value: it.role, label: `${it.name} (${it.role})` }))}
+			/>
 		</div>
 
 		<div class="table-container">
 			<table class="table is-variant-compact">
 				<thead>
-				<tr>
-					<th>Role</th>
-					<th class="is-collapse is-align-right"></th>
-				</tr>
+					<tr>
+						<th>Role</th>
+						<th class="is-collapse is-align-right"></th>
+					</tr>
 				</thead>
 				<tbody>
-				{#each form.roles as it (it)}
-					<tr>
-						<td>{it}</td>
-						<td>
-							<div class="icon-button" role="button" tabindex="0" aria-label={`Remove ${it}`}
-								onclick={() => removeRole(it)}
-								onkeydown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); removeRole(it) } }}>
-								<i class="fa-solid fa-trash-alt"></i>
-							</div>
-						</td>
-					</tr>
-				{:else}
-					<NoDataRow span={2} />
-				{/each}
+					{#each form.roles as it (it)}
+						<tr>
+							<td>{it}</td>
+							<td>
+								<div
+									class="icon-button"
+									role="button"
+									tabindex="0"
+									aria-label={`Remove ${it}`}
+									onclick={() => removeRole(it)}
+									onkeydown={(e) => {
+										if (e.key === 'Enter' || e.key === ' ') {
+											e.preventDefault()
+											removeRole(it)
+										}
+									}}
+								>
+									<i class="fa-solid fa-trash-alt"></i>
+								</div>
+							</td>
+						</tr>
+					{:else}
+						<NoDataRow span={2} />
+					{/each}
 				</tbody>
 			</table>
 		</div>

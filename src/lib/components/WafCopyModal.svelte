@@ -43,12 +43,11 @@
 	// carries the layout's session-cached feature flags; `zones` is the fresh
 	// list fetched at open/confirm, so a pending zone (deploying or deleting)
 	// counts as occupied.
-	const eligible = $derived(locations.filter((loc) =>
-		loc.features.waf &&
-		loc.id !== source &&
-		!zones.some((z) => z.location === loc.id)))
+	const eligible = $derived(
+		locations.filter((loc) => loc.features.waf && loc.id !== source && !zones.some((z) => z.location === loc.id))
+	)
 
-	export async function open (sourceLocation: string): Promise<void> {
+	export async function open(sourceLocation: string): Promise<void> {
 		const gen = ++openGen
 		isActive = true
 		loading = true
@@ -79,13 +78,13 @@
 		description = src.description
 	}
 
-	function close () {
+	function close() {
 		if (submitting) return
 		openGen++
 		isActive = false
 	}
 
-	async function copy () {
+	async function copy() {
 		if (!target || submitting) return
 
 		submitting = true
@@ -114,13 +113,17 @@
 				return
 			}
 
-			const resp = await api.invoke('waf.set', {
-				project,
-				location: target,
-				description,
-				rules: (src.rules ?? []).map((r) => ({ ...r, id: '' })),
-				limits: (src.limits ?? []).map((l) => ({ ...l, id: '' }))
-			}, fetch)
+			const resp = await api.invoke(
+				'waf.set',
+				{
+					project,
+					location: target,
+					description,
+					rules: (src.rules ?? []).map((r) => ({ ...r, id: '' })),
+					limits: (src.limits ?? []).map((l) => ({ ...l, id: '' }))
+				},
+				fetch
+			)
 			if (!resp.ok) {
 				modal.error({ error: resp.error })
 				return
@@ -146,8 +149,7 @@
 		{:else if sourceZone}
 			{#if eligible.length === 0}
 				<p class="mt-4">
-					Every WAF-capable location already has a firewall. Disable an
-					existing firewall first to copy over it.
+					Every WAF-capable location already has a firewall. Disable an existing firewall first to copy over it.
 				</p>
 				<div class="actions mt-6">
 					<button class="button is-variant-tertiary" onclick={close}>Close</button>
@@ -157,13 +159,13 @@
 					Copies
 					<strong>{sourceZone.rules?.length ?? 0} {(sourceZone.rules?.length ?? 0) === 1 ? 'rule' : 'rules'}</strong>
 					and
-					<strong>{sourceZone.limits?.length ?? 0} {(sourceZone.limits?.length ?? 0) === 1 ? 'rate limit' : 'rate limits'}</strong>
+					<strong
+						>{sourceZone.limits?.length ?? 0}
+						{(sourceZone.limits?.length ?? 0) === 1 ? 'rate limit' : 'rate limits'}</strong
+					>
 					from <span class="font-mono">{source}</span>.
 				</p>
-				<p class="hint mt-2">
-					The copy starts with fresh metric series — match history stays with
-					the source zone.
-				</p>
+				<p class="hint mt-2">The copy starts with fresh metric series — match history stays with the source zone.</p>
 
 				<div class="field mt-4">
 					<label for="copy-target-location">Target location</label>
@@ -172,20 +174,20 @@
 						bind:value={target}
 						required
 						placeholder="Select Location"
-						options={eligible.map((loc) => ({ value: loc.id, label: loc.id }))} />
+						options={eligible.map((loc) => ({ value: loc.id, label: loc.id }))}
+					/>
 				</div>
 
 				<div class="field mt-4">
 					<label for="copy-description">Description</label>
 					<div class="input">
-						<input id="copy-description" bind:value={description} placeholder="Optional description">
+						<input id="copy-description" bind:value={description} placeholder="Optional description" />
 					</div>
 				</div>
 
 				<div class="actions mt-6">
 					<button class="button is-variant-tertiary" onclick={close} disabled={submitting}>Cancel</button>
-					<button class={['button', { 'is-loading': submitting }]}
-						onclick={copy} disabled={!target || submitting}>
+					<button class={['button', { 'is-loading': submitting }]} onclick={copy} disabled={!target || submitting}>
 						Copy firewall
 					</button>
 				</div>

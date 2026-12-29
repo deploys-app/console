@@ -24,7 +24,7 @@
 
 	// Derive a sensible deployment name from a `owner/name` repository: the repo
 	// name, lowercased with anything outside [a-z0-9-] folded to a hyphen.
-	function repoToName (repository: string | undefined) {
+	function repoToName(repository: string | undefined) {
 		const short = (repository ?? '').split('/').pop() ?? ''
 		return short
 			.toLowerCase()
@@ -61,7 +61,7 @@
 	// The workflow config persists env as a newline `KEY=VALUE` string; the
 	// EnvVarEditor works in structured rows. Convert at those two boundaries,
 	// mirroring the editor's own parse so the round-trip stays consistent.
-	function parseEnv (text: string): EnvVar[] {
+	function parseEnv(text: string): EnvVar[] {
 		return text
 			.split('\n')
 			.filter((t) => t.length > 0)
@@ -69,7 +69,7 @@
 			.map(([k, ...v]) => ({ k, v: v.join('=') }))
 	}
 
-	function envToText (entries: EnvVar[]): string {
+	function envToText(entries: EnvVar[]): string {
 		return entries
 			.filter((e) => e.k.trim())
 			.map(({ k, v }) => `${k}=${v}`)
@@ -77,7 +77,7 @@
 	}
 
 	// Default generator state for a repository with no saved config.
-	function defaultGen (repository: string | undefined): GenState {
+	function defaultGen(repository: string | undefined): GenState {
 		return {
 			repository,
 			location: data.locations[0]?.id ?? '',
@@ -100,14 +100,14 @@
 		}
 	}
 
-	function savedConfigFor (repository: string | undefined) {
+	function savedConfigFor(repository: string | undefined) {
 		return data.links.find((l) => l.repository === repository)?.workflowConfig
 	}
 
 	// Merge a link's saved workflow config (github.setWorkflowConfig) over the
 	// defaults so the generator pre-fills the user's last-saved inputs. Missing
 	// or empty fields fall back to defaults.
-	function genFromConfig (repository: string | undefined, cfg: Api.GitHubWorkflowConfig | undefined): GenState {
+	function genFromConfig(repository: string | undefined, cfg: Api.GitHubWorkflowConfig | undefined): GenState {
 		const d = defaultGen(repository)
 		if (!cfg) return d
 		return {
@@ -167,7 +167,12 @@
 	})
 
 	const buildTypeOptions = [
-		{ value: 'dockerfile', label: 'Dockerfile', icon: 'fa-brands fa-docker', hint: 'Container image built from your Dockerfile' },
+		{
+			value: 'dockerfile',
+			label: 'Dockerfile',
+			icon: 'fa-brands fa-docker',
+			hint: 'Container image built from your Dockerfile'
+		},
 		{ value: 'static', label: 'Static', icon: 'fa-solid fa-bolt', hint: 'Prebuilt static site served from the CDN' }
 	]
 	const frameworkOptions = [
@@ -182,26 +187,27 @@
 	]
 
 	// Allow-list text -> trimmed entries (split on newline or comma, blanks dropped).
-	function splitList (text: string) {
-		return text.split(/[\n,]/).map((s) => s.trim()).filter(Boolean)
+	function splitList(text: string) {
+		return text
+			.split(/[\n,]/)
+			.map((s) => s.trim())
+			.filter(Boolean)
 	}
 	const allowedEmailsList = $derived(splitList(gen.allowedEmails))
 	const allowedDomainsList = $derived(splitList(gen.allowedDomains))
 
 	// --- env groups (multi-select) ---
 	const envGroupOptions = $derived(
-		envGroups
-			.filter((g) => !gen.envGroups.includes(g.name))
-			.map((g) => ({ value: g.name, label: g.name }))
+		envGroups.filter((g) => !gen.envGroups.includes(g.name)).map((g) => ({ value: g.name, label: g.name }))
 	)
 
-	function addEnvGroup (name: string) {
+	function addEnvGroup(name: string) {
 		const n = name.trim()
 		if (!n || gen.envGroups.includes(n)) return
 		gen.envGroups = [...gen.envGroups, n]
 	}
 
-	function removeEnvGroup (name: string) {
+	function removeEnvGroup(name: string) {
 		gen.envGroups = gen.envGroups.filter((g) => g !== name)
 	}
 
@@ -233,7 +239,7 @@
 	// key, and create a pull secret for it in the selected location — then select
 	// it in the generator. Idempotent: reuses an existing github-pull secret,
 	// service account, role, or key rather than duplicating them.
-	async function createPullSecret () {
+	async function createPullSecret() {
 		if (creatingPullSecret) return
 		const location = gen.location
 		if (!location) {
@@ -273,12 +279,16 @@
 			// 3. Ensure the github-pull role (registry.pull) exists, then bind it.
 			const roleResp = await api.invoke('role.get', { project, role: PULL_ROLE }, fetch)
 			if (!roleResp.ok && roleResp.error?.notFound) {
-				const roleCreate = await api.invoke('role.create', {
-					project,
-					role: PULL_ROLE,
-					name: PULL_SA_NAME,
-					permissions: ['registry.pull']
-				}, fetch)
+				const roleCreate = await api.invoke(
+					'role.create',
+					{
+						project,
+						role: PULL_ROLE,
+						name: PULL_SA_NAME,
+						permissions: ['registry.pull']
+					},
+					fetch
+				)
 				if (!roleCreate.ok && !/already exist/i.test(roleCreate.error?.message ?? '')) {
 					pullSecretError = roleCreate.error?.message ?? 'Failed to create the github-pull role.'
 					return
@@ -315,12 +325,16 @@
 			}
 
 			// 5. Create the pull secret in the selected location.
-			const psResp = await api.invoke('pullSecret.create', {
-				project,
-				location,
-				name: PULL_SECRET_NAME,
-				spec: { server: REGISTRY_SERVER, username: email, password: secret }
-			}, fetch)
+			const psResp = await api.invoke(
+				'pullSecret.create',
+				{
+					project,
+					location,
+					name: PULL_SECRET_NAME,
+					spec: { server: REGISTRY_SERVER, username: email, password: secret }
+				},
+				fetch
+			)
 			if (!psResp.ok && !/already exist/i.test(psResp.error?.message ?? '')) {
 				pullSecretError = psResp.error?.message ?? 'Failed to create the pull secret.'
 				return
@@ -339,18 +353,20 @@
 	}
 
 	// --- workflow YAML ---
-	const permissionsBlock = $derived(gen.buildType === 'static'
-		? `permissions:
+	const permissionsBlock = $derived(
+		gen.buildType === 'static'
+			? `permissions:
   id-token: write   # required — this is the credential
   contents: read
   pull-requests: write   # sticky PR preview comment`
-		: `permissions:
+			: `permissions:
   id-token: write   # required — this is the credential
-  contents: read`)
+  contents: read`
+	)
 
 	// Build the action's `with:` block, emitting only the keys the user set so
 	// the generated workflow stays minimal.
-	function withBlock () {
+	function withBlock() {
 		const out: string[] = []
 		out.push(`        project: ${project}`)
 		out.push(`        location: ${gen.location}`)
@@ -407,10 +423,12 @@
 	// branch = push only, pr = pull_request only.
 	const onBlock = $derived(
 		'on:\n' +
-		[
-			genTrigger !== 'pr' ? `  push:\n    branches: [${genBranch}]` : null,
-			genTrigger !== 'branch' ? '  pull_request:' : null
-		].filter(Boolean).join('\n')
+			[
+				genTrigger !== 'pr' ? `  push:\n    branches: [${genBranch}]` : null,
+				genTrigger !== 'branch' ? '  pull_request:' : null
+			]
+				.filter(Boolean)
+				.join('\n')
 	)
 
 	const workflowYaml = $derived(`name: Deploy
@@ -433,18 +451,20 @@ ${withBlock()}
 	// lives), independent of the deploy trigger's branch. GitHub's /new flow errors
 	// if the path already exists, and /edit can't pre-fill content — so editing
 	// pairs with the Copy button (copy here, then paste over the existing file there).
-	const createOnGitHubURL = $derived(gen.repository
-		? `https://github.com/${gen.repository}/new/main?filename=.github/workflows/deploy.yaml&value=${encodeURIComponent(workflowYaml)}`
-		: '')
-	const editOnGitHubURL = $derived(gen.repository
-		? `https://github.com/${gen.repository}/edit/main/.github/workflows/deploy.yaml`
-		: '')
+	const createOnGitHubURL = $derived(
+		gen.repository
+			? `https://github.com/${gen.repository}/new/main?filename=.github/workflows/deploy.yaml&value=${encodeURIComponent(workflowYaml)}`
+			: ''
+	)
+	const editOnGitHubURL = $derived(
+		gen.repository ? `https://github.com/${gen.repository}/edit/main/.github/workflows/deploy.yaml` : ''
+	)
 
 	// Persist the current generator inputs to the link so the next visit pre-fills
 	// them. Fired (fire-and-forget) when the user clicks Create/Edit on GitHub —
 	// it never blocks opening GitHub, and failures (e.g. no github.update
 	// permission) are ignored.
-	function saveWorkflowConfig () {
+	function saveWorkflowConfig() {
 		const link = genLink
 		if (!link) return
 		const workflowConfig = {
@@ -466,9 +486,17 @@ ${withBlock()}
 			allowedEmails: gen.allowedEmails,
 			allowedDomains: gen.allowedDomains
 		}
-		Promise.resolve(api.invoke('github.setWorkflowConfig', {
-			project, repositoryId: link.repositoryId, workflowConfig
-		}, fetch)).catch(() => {})
+		Promise.resolve(
+			api.invoke(
+				'github.setWorkflowConfig',
+				{
+					project,
+					repositoryId: link.repositoryId,
+					workflowConfig
+				},
+				fetch
+			)
+		).catch(() => {})
 	}
 
 	onMount(() => setupCopy('.copy-workflow'))
@@ -477,10 +505,16 @@ ${withBlock()}
 <div class="page-head">
 	<div>
 		<h4><strong>GitHub</strong></h4>
-		<p class="page-sub">Build and deploy linked repositories with GitHub Actions — keyless, with pull request previews</p>
+		<p class="page-sub">
+			Build and deploy linked repositories with GitHub Actions — keyless, with pull request previews
+		</p>
 	</div>
 	<div>
-		<GuardedButton permission="github.link" class="button is-variant-secondary is-icon-left" href={`/github/link?project=${project}`}>
+		<GuardedButton
+			permission="github.link"
+			class="button is-variant-secondary is-icon-left"
+			href={`/github/link?project=${project}`}
+		>
 			<i class="fa-solid fa-link"></i>
 			Link repository
 		</GuardedButton>
@@ -495,8 +529,7 @@ ${withBlock()}
 			<i class="fa-solid fa-diagram-project empty-icon"></i>
 			<span class="empty-title">Link a repository first</span>
 			<span class="empty-sub">
-				The workflow generator builds a GitHub Actions file for a linked repository.
-				Link one to get started.
+				The workflow generator builds a GitHub Actions file for a linked repository. Link one to get started.
 			</span>
 			<GuardedButton permission="github.link" class="button is-icon-left mt-3" href={`/github/link?project=${project}`}>
 				<i class="fa-solid fa-link"></i>
@@ -539,7 +572,13 @@ ${withBlock()}
 					<div class="field sm:col-span-2">
 						<label for="gen-name">Deployment name</label>
 						<div class="input">
-							<input id="gen-name" class="font-mono" bind:value={gen.name} oninput={() => nameTouched = true} placeholder="web">
+							<input
+								id="gen-name"
+								class="font-mono"
+								bind:value={gen.name}
+								oninput={() => (nameTouched = true)}
+								placeholder="web"
+							/>
 						</div>
 						<span class="helper">The deployment created in this project. Defaults to the repository name.</span>
 					</div>
@@ -559,7 +598,8 @@ ${withBlock()}
 								class={['seg-btn', { 'is-active': gen.buildType === opt.value }]}
 								aria-label={opt.label}
 								aria-pressed={gen.buildType === opt.value}
-								onclick={() => (gen.buildType = opt.value)}>
+								onclick={() => (gen.buildType = opt.value)}
+							>
 								<i class="{opt.icon} seg-icon"></i>
 								<span class="seg-text">
 									<span class="seg-title">{opt.label}</span>
@@ -578,7 +618,7 @@ ${withBlock()}
 						<div class="field">
 							<label for="gen-port">Port</label>
 							<div class="input">
-								<input id="gen-port" type="number" min="1" bind:value={gen.port} placeholder="8080">
+								<input id="gen-port" type="number" min="1" bind:value={gen.port} placeholder="8080" />
 							</div>
 							<span class="helper">The port your container listens on.</span>
 						</div>
@@ -590,7 +630,12 @@ ${withBlock()}
 						<div class="field">
 							<label for="gen-working-directory">Root folder</label>
 							<div class="input">
-								<input id="gen-working-directory" class="font-mono" bind:value={gen.workingDirectory} placeholder=". (monorepo: apps/web)">
+								<input
+									id="gen-working-directory"
+									class="font-mono"
+									bind:value={gen.workingDirectory}
+									placeholder=". (monorepo: apps/web)"
+								/>
 							</div>
 							<span class="helper">Build context, relative to the repo root.</span>
 						</div>
@@ -604,30 +649,40 @@ ${withBlock()}
 						<div class="field">
 							<label for="gen-build-command">Build command</label>
 							<div class="input">
-								<input id="gen-build-command" class="font-mono" bind:value={gen.buildCommand} placeholder="preset (e.g. hugo --minify)">
+								<input
+									id="gen-build-command"
+									class="font-mono"
+									bind:value={gen.buildCommand}
+									placeholder="preset (e.g. hugo --minify)"
+								/>
 							</div>
 						</div>
 						<div class="field">
 							<label for="gen-output-dir">Output directory</label>
 							<div class="input">
-								<input id="gen-output-dir" class="font-mono" bind:value={gen.outputDir} placeholder="public">
+								<input id="gen-output-dir" class="font-mono" bind:value={gen.outputDir} placeholder="public" />
 							</div>
 						</div>
 						<div class="field">
 							<label for="gen-not-found">404 document</label>
 							<div class="input">
-								<input id="gen-not-found" class="font-mono" bind:value={gen.notFound} placeholder="404.html">
+								<input id="gen-not-found" class="font-mono" bind:value={gen.notFound} placeholder="404.html" />
 							</div>
 						</div>
 						<div class="field">
 							<label for="gen-working-directory">Root folder</label>
 							<div class="input">
-								<input id="gen-working-directory" class="font-mono" bind:value={gen.workingDirectory} placeholder=". (monorepo: apps/web)">
+								<input
+									id="gen-working-directory"
+									class="font-mono"
+									bind:value={gen.workingDirectory}
+									placeholder=". (monorepo: apps/web)"
+								/>
 							</div>
 						</div>
 						<div class="field self-end">
 							<div class="checkbox">
-								<input id="gen-spa" type="checkbox" bind:checked={gen.spa}>
+								<input id="gen-spa" type="checkbox" bind:checked={gen.spa} />
 								<label for="gen-spa">SPA fallback to index.html</label>
 							</div>
 						</div>
@@ -656,14 +711,20 @@ ${withBlock()}
 								resetOnSelect
 								disabled={envGroupOptions.length === 0}
 								onchange={(v) => addEnvGroup(String(v))}
-								options={envGroupOptions} />
+								options={envGroupOptions}
+							/>
 						{/key}
 						{#if gen.envGroups.length > 0}
 							<div class="flex flex-wrap gap-2 mt-2">
 								{#each gen.envGroups as name (name)}
 									<span class="env-group-chip font-mono text-sm">
 										{name}
-										<button type="button" class="chip-remove" aria-label={`Remove ${name}`} onclick={() => removeEnvGroup(name)}>
+										<button
+											type="button"
+											class="chip-remove"
+											aria-label={`Remove ${name}`}
+											onclick={() => removeEnvGroup(name)}
+										>
 											<i class="fa-solid fa-xmark"></i>
 										</button>
 									</span>
@@ -685,7 +746,8 @@ ${withBlock()}
 									disabled={creatingPullSecret || !gen.location}
 									onclick={createPullSecret}
 									title="Create a dedicated pull-only service account and pull secret in this location"
-									type="button">
+									type="button"
+								>
 									<i class="fa-solid fa-plus mr-2"></i>
 									New
 								</button>
@@ -702,8 +764,8 @@ ${withBlock()}
 							<p class="text-negative text-sm mt-1">{pullSecretError}</p>
 						{:else}
 							<span class="helper">
-								For a private image registry. <strong>New</strong> provisions a dedicated
-								pull-only service account and secret for <span class="font-mono">registry.deploys.app</span>.
+								For a private image registry. <strong>New</strong> provisions a dedicated pull-only service account and
+								secret for <span class="font-mono">registry.deploys.app</span>.
 							</span>
 						{/if}
 					</div>
@@ -718,10 +780,12 @@ ${withBlock()}
 
 				<div class="field">
 					<div class="checkbox">
-						<input id="gen-require-google-login" type="checkbox" bind:checked={gen.requireGoogleLogin}>
+						<input id="gen-require-google-login" type="checkbox" bind:checked={gen.requireGoogleLogin} />
 						<label for="gen-require-google-login">Require Google login</label>
 					</div>
-					<span class="helper">When off, the deployment is public. Programmatic/API clients cannot bypass the gate.</span>
+					<span class="helper"
+						>When off, the deployment is public. Programmatic/API clients cannot bypass the gate.</span
+					>
 					{#if gen.requireGoogleLogin && allowedEmailsList.length === 0 && allowedDomainsList.length === 0}
 						<span class="helper">Any signed-in Google account can access — add emails or domains to restrict.</span>
 					{/if}
@@ -735,14 +799,24 @@ ${withBlock()}
 						<div class="field">
 							<label for="gen-allowed-emails">Allowed emails</label>
 							<div class="textarea">
-								<textarea id="gen-allowed-emails" class="font-mono" rows="3" bind:value={gen.allowedEmails} placeholder="alice@example.com&#10;bob@example.com"></textarea>
+								<textarea
+									id="gen-allowed-emails"
+									class="font-mono"
+									rows="3"
+									bind:value={gen.allowedEmails}
+									placeholder="alice@example.com&#10;bob@example.com"></textarea>
 							</div>
 							<span class="helper">One per line or comma-separated.</span>
 						</div>
 						<div class="field">
 							<label for="gen-allowed-domains">Allowed domains</label>
 							<div class="textarea">
-								<textarea id="gen-allowed-domains" class="font-mono" rows="3" bind:value={gen.allowedDomains} placeholder="example.com&#10;corp.example.com"></textarea>
+								<textarea
+									id="gen-allowed-domains"
+									class="font-mono"
+									rows="3"
+									bind:value={gen.allowedDomains}
+									placeholder="example.com&#10;corp.example.com"></textarea>
 							</div>
 							<span class="helper">Email domains. Empty = any Google account.</span>
 						</div>
@@ -768,15 +842,31 @@ ${withBlock()}
 			</div>
 
 			<div class="wf-actions">
-				<a class="button is-icon-left wf-action" href={createOnGitHubURL} target="_blank" rel="noreferrer" onclick={saveWorkflowConfig}>
+				<a
+					class="button is-icon-left wf-action"
+					href={createOnGitHubURL}
+					target="_blank"
+					rel="noreferrer"
+					onclick={saveWorkflowConfig}
+				>
 					<i class="fa-brands fa-github"></i>
 					Create on GitHub
 				</a>
-				<a class="button is-variant-secondary is-icon-left wf-action" href={editOnGitHubURL} target="_blank" rel="noreferrer" onclick={saveWorkflowConfig}>
+				<a
+					class="button is-variant-secondary is-icon-left wf-action"
+					href={editOnGitHubURL}
+					target="_blank"
+					rel="noreferrer"
+					onclick={saveWorkflowConfig}
+				>
 					<i class="fa-brands fa-github"></i>
 					Edit on GitHub
 				</a>
-				<span class="helper">First time? <strong>Create on GitHub</strong> opens a new file pre-filled with this workflow. Updating an existing workflow? <strong>Copy</strong> it above, then <strong>Edit on GitHub</strong> opens the current file to paste over.</span>
+				<span class="helper"
+					>First time? <strong>Create on GitHub</strong> opens a new file pre-filled with this workflow. Updating an
+					existing workflow? <strong>Copy</strong> it above, then <strong>Edit on GitHub</strong> opens the current file to
+					paste over.</span
+				>
 			</div>
 		</aside>
 	</div>
@@ -815,7 +905,9 @@ ${withBlock()}
 	}
 
 	@media (min-width: 480px) {
-		.seg { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+		.seg {
+			grid-template-columns: repeat(2, minmax(0, 1fr));
+		}
 	}
 
 	.seg-btn {
@@ -830,7 +922,9 @@ ${withBlock()}
 		border: 1px solid hsl(var(--hsl-base-400) / 0.3);
 		border-radius: var(--radius-md);
 		color: inherit;
-		transition: border-color var(--timing-faster) ease, background-color var(--timing-faster) ease;
+		transition:
+			border-color var(--timing-faster) ease,
+			background-color var(--timing-faster) ease;
 	}
 
 	:root:not(.dark) .seg-btn {
@@ -920,7 +1014,9 @@ ${withBlock()}
 		white-space: nowrap;
 	}
 
-	.yaml-file > i { color: hsl(var(--hsl-primary)); }
+	.yaml-file > i {
+		color: hsl(var(--hsl-primary));
+	}
 
 	.yaml-copy {
 		display: inline-flex;
@@ -935,7 +1031,10 @@ ${withBlock()}
 		background-color: transparent;
 		border: 1px solid hsl(var(--hsl-content) / 0.15);
 		cursor: pointer;
-		transition: background-color var(--timing-faster) ease, color var(--timing-faster) ease, border-color var(--timing-faster) ease;
+		transition:
+			background-color var(--timing-faster) ease,
+			color var(--timing-faster) ease,
+			border-color var(--timing-faster) ease;
 	}
 
 	.yaml-copy:hover {
@@ -946,10 +1045,20 @@ ${withBlock()}
 	/* Swap the label for a confirmation when clipboard.js stamps data-copied at
 	 * runtime. The attribute isn't in the template, so :global keeps Svelte from
 	 * pruning these as "unused". */
-	.yaml-copy-done { display: none; }
-	.yaml-copy:global([data-copied]) { color: hsl(var(--hsl-positive)); border-color: hsl(var(--hsl-positive) / 0.4); }
-	.yaml-copy:global([data-copied]) .yaml-copy-label { display: none; }
-	.yaml-copy:global([data-copied]) .yaml-copy-done { display: inline-flex; align-items: center; }
+	.yaml-copy-done {
+		display: none;
+	}
+	.yaml-copy:global([data-copied]) {
+		color: hsl(var(--hsl-positive));
+		border-color: hsl(var(--hsl-positive) / 0.4);
+	}
+	.yaml-copy:global([data-copied]) .yaml-copy-label {
+		display: none;
+	}
+	.yaml-copy:global([data-copied]) .yaml-copy-done {
+		display: inline-flex;
+		align-items: center;
+	}
 
 	/* Reset the global <pre> chrome — the card supplies the frame. */
 	.workflow-yaml {
@@ -965,7 +1074,9 @@ ${withBlock()}
 	}
 
 	@media (min-width: 1280px) {
-		.workflow-yaml { max-height: calc(100vh - 14rem); }
+		.workflow-yaml {
+			max-height: calc(100vh - 14rem);
+		}
 	}
 
 	.wf-actions {
@@ -980,7 +1091,9 @@ ${withBlock()}
 		font-size: 0.8125rem;
 	}
 
-	.wf-action { width: 100%; }
+	.wf-action {
+		width: 100%;
+	}
 
 	.env-group-chip {
 		display: inline-flex;

@@ -19,16 +19,20 @@
 		return setupCopy('.copy')
 	})
 
-	function deleteItem () {
+	function deleteItem() {
 		modal.confirm({
 			title: `Delete "${workloadIdentity.name}"?`,
 			yes: 'Delete',
 			callback: async () => {
-				const resp = await api.invoke('workloadIdentity.delete', {
-					project,
-					location: workloadIdentity.location,
-					name: workloadIdentity.name
-				}, fetch)
+				const resp = await api.invoke(
+					'workloadIdentity.delete',
+					{
+						project,
+						location: workloadIdentity.location,
+						name: workloadIdentity.name
+					},
+					fetch
+				)
 				if (!resp.ok) {
 					modal.error({ error: resp.error })
 					return
@@ -48,7 +52,7 @@
 	</div>
 </div>
 
-<br>
+<br />
 
 <div class="page-head">
 	<div>
@@ -62,42 +66,46 @@
 		<div class="field">
 			<label for="input-gsa">GSA</label>
 			<div class="input">
-				<input id="input-gsa" value={workloadIdentity.gsa} readonly disabled>
+				<input id="input-gsa" value={workloadIdentity.gsa} readonly disabled />
 			</div>
 		</div>
 		<div class="field">
 			<label for="input-location">Location</label>
 			<div class="input">
-				<input id="input-location" value={workloadIdentity.location} readonly disabled>
+				<input id="input-location" value={workloadIdentity.location} readonly disabled />
 			</div>
 		</div>
 		<div class="field">
 			<label for="input-created_at">Created at</label>
 			<div class="input">
-				<input id="input-created_at" value={format.datetime(workloadIdentity.createdAt)} readonly disabled>
+				<input id="input-created_at" value={format.datetime(workloadIdentity.createdAt)} readonly disabled />
 			</div>
 		</div>
 		<div class="field">
 			<label for="input-created_by">Created by</label>
 			<div class="input">
-				<input id="input-created_by" value={workloadIdentity.createdBy} readonly disabled>
+				<input id="input-created_by" value={workloadIdentity.createdBy} readonly disabled />
 			</div>
 		</div>
 
-		<hr>
+		<hr />
 
 		<div class="field">
 			<label for="pre-command">Command</label>
 			<pre id="pre-command">
 				<button class="copy" data-clipboard-action="copy" data-clipboard-target="#command">copy</button>
 				{#if projectInfo}
-					<code id="command">{format.gsaBinding(projectInfo.id, workloadIdentity.name, workloadIdentity.gsa, 'acoshift-1362')}</code>
+					<code id="command"
+					>{format.gsaBinding(projectInfo.id, workloadIdentity.name, workloadIdentity.gsa, 'acoshift-1362')}</code
+				>
 				{/if}
 			</pre>
 		</div>
 
 		<DangerZone description="Permanently delete this workload identity. Deployments using it will lose GCP access.">
-			<GuardedButton permission="workloadidentity.delete" class="button is-variant-negative" onclick={deleteItem}>Delete</GuardedButton>
+			<GuardedButton permission="workloadidentity.delete" class="button is-variant-negative" onclick={deleteItem}
+				>Delete</GuardedButton
+			>
 		</DangerZone>
 	</div>
 </div>

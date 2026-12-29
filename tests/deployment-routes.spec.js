@@ -22,7 +22,7 @@ const staticRoutesUrl = '/deployment/routes?project=test-project&location=gke&na
  * @param {import('@playwright/test').Locator} control  the button/trigger to click
  * @param {import('@playwright/test').Locator} reveals  what becoming visible proves the click landed
  */
-async function clickWhenReady (control, reveals) {
+async function clickWhenReady(control, reveals) {
 	await expect(async () => {
 		await control.click()
 		await expect(reveals).toBeVisible({ timeout: 1000 })
@@ -126,8 +126,10 @@ test.describe('deployment detail — Routes tab list', () => {
 		await page.goto(routesUrl)
 
 		const main = page.locator('.content-wrapper')
-		await expect(main.getByRole('link', { name: 'Open route in new tab' }))
-			.toHaveAttribute('href', 'https://example.com/')
+		await expect(main.getByRole('link', { name: 'Open route in new tab' })).toHaveAttribute(
+			'href',
+			'https://example.com/'
+		)
 	})
 })
 
@@ -160,10 +162,12 @@ test.describe('deployment detail — Routes tab create', () => {
 
 		await modal.getByRole('button', { name: 'Save' }).click()
 
-		await expect.poll(async () => {
-			const log = await getRequestLog()
-			return log.some((r) => r.path === '/route.createV2')
-		}).toBeTruthy()
+		await expect
+			.poll(async () => {
+				const log = await getRequestLog()
+				return log.some((r) => r.path === '/route.createV2')
+			})
+			.toBeTruthy()
 
 		const req = (await getRequestLog()).find((r) => r.path === '/route.createV2')
 		if (!req) throw new Error('expected a route.createV2 request')
@@ -207,10 +211,12 @@ test.describe('deployment detail — Routes tab create', () => {
 
 		await modal.getByRole('button', { name: 'Save' }).click()
 
-		await expect.poll(async () => {
-			const log = await getRequestLog()
-			return log.some((r) => r.path === '/route.createV2')
-		}).toBeTruthy()
+		await expect
+			.poll(async () => {
+				const log = await getRequestLog()
+				return log.some((r) => r.path === '/route.createV2')
+			})
+			.toBeTruthy()
 
 		const req = (await getRequestLog()).find((r) => r.path === '/route.createV2')
 		if (!req) throw new Error('expected a route.createV2 request')
@@ -247,10 +253,12 @@ test.describe('deployment detail — Routes tab create', () => {
 
 		await modal.getByRole('button', { name: 'Save' }).click()
 
-		await expect.poll(async () => {
-			const log = await getRequestLog()
-			return log.some((r) => r.path === '/route.createV2')
-		}).toBeTruthy()
+		await expect
+			.poll(async () => {
+				const log = await getRequestLog()
+				return log.some((r) => r.path === '/route.createV2')
+			})
+			.toBeTruthy()
 
 		const req = (await getRequestLog()).find((r) => r.path === '/route.createV2')
 		if (!req) throw new Error('expected a route.createV2 request')
@@ -267,20 +275,19 @@ test.describe('deployment detail — Routes tab edit', () => {
 			'route.list': {
 				ok: true,
 				result: {
-					items: [{
-						...sampleRoute,
-						config: { basicAuth: { user: 'admin', password: 'secret' } }
-					}]
+					items: [
+						{
+							...sampleRoute,
+							config: { basicAuth: { user: 'admin', password: 'secret' } }
+						}
+					]
 				}
 			}
 		})
 
 		await page.goto(routesUrl)
 
-		await clickWhenReady(
-			page.getByRole('button', { name: 'Edit' }),
-			page.locator('.modal.is-active')
-		)
+		await clickWhenReady(page.getByRole('button', { name: 'Edit' }), page.locator('.modal.is-active'))
 
 		const modal = page.locator('.modal.is-active')
 		await expect(modal.getByRole('heading', { name: 'Edit route' })).toBeVisible()
@@ -301,10 +308,7 @@ test.describe('deployment detail — Routes tab edit', () => {
 
 		await page.goto(routesUrl)
 
-		await clickWhenReady(
-			page.getByRole('button', { name: 'Edit' }),
-			page.locator('.modal.is-active')
-		)
+		await clickWhenReady(page.getByRole('button', { name: 'Edit' }), page.locator('.modal.is-active'))
 
 		const modal = page.locator('.modal.is-active')
 		await modal.locator('#rt-auth').click()
@@ -314,10 +318,12 @@ test.describe('deployment detail — Routes tab edit', () => {
 
 		await modal.getByRole('button', { name: 'Save' }).click()
 
-		await expect.poll(async () => {
-			const log = await getRequestLog()
-			return log.some((r) => r.path === '/route.createV2')
-		}).toBeTruthy()
+		await expect
+			.poll(async () => {
+				const log = await getRequestLog()
+				return log.some((r) => r.path === '/route.createV2')
+			})
+			.toBeTruthy()
 
 		const req = (await getRequestLog()).find((r) => r.path === '/route.createV2')
 		if (!req) throw new Error('expected a route.createV2 request')
@@ -351,16 +357,15 @@ test.describe('deployment detail — Routes tab delete', () => {
 
 		await page.goto(routesUrl)
 
-		await clickWhenReady(
-			page.getByRole('button', { name: 'Delete' }),
-			page.locator('#app-modal-confirm')
-		)
+		await clickWhenReady(page.getByRole('button', { name: 'Delete' }), page.locator('#app-modal-confirm'))
 		await page.locator('#app-modal-confirm').click()
 
-		await expect.poll(async () => {
-			const log = await getRequestLog()
-			return log.some((r) => r.path === '/route.delete')
-		}).toBeTruthy()
+		await expect
+			.poll(async () => {
+				const log = await getRequestLog()
+				return log.some((r) => r.path === '/route.delete')
+			})
+			.toBeTruthy()
 
 		const req = (await getRequestLog()).find((r) => r.path === '/route.delete')
 		if (!req) throw new Error('expected a route.delete request')

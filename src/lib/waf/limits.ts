@@ -46,7 +46,7 @@ export const keyTypeLabels: Record<KeyRow['type'], string> = {
 // Window presets covering the API's allowed 1s..1h range. Zones loaded with a
 // window outside this list still render — the edit page appends the loaded
 // value as an extra option.
-export const windowOptions: { value: string, label: string }[] = [
+export const windowOptions: { value: string; label: string }[] = [
 	{ value: '1s', label: '1 second' },
 	{ value: '10s', label: '10 seconds' },
 	{ value: '30s', label: '30 seconds' },
@@ -60,7 +60,7 @@ export const windowOptions: { value: string, label: string }[] = [
 /**
  * Parse an API key part ('ip', 'header:x-api-key', …) into a form row.
  */
-export function parseKeyPart (part: string): KeyRow {
+export function parseKeyPart(part: string): KeyRow {
 	if (part.startsWith('header:')) return { type: 'header', name: part.slice('header:'.length) }
 	if (part.startsWith('cookie:')) return { type: 'cookie', name: part.slice('cookie:'.length) }
 	if (part === 'host' || part === 'country' || part === 'asn') return { type: part, name: '' }
@@ -73,7 +73,7 @@ export function parseKeyPart (part: string): KeyRow {
  * lowercase (HTTP headers are case-insensitive — parapet does the same);
  * cookie names keep their spelling (cookies match case-sensitively).
  */
-export function keyRowToApi (row: KeyRow): string {
+export function keyRowToApi(row: KeyRow): string {
 	if (row.type === 'header' || row.type === 'cookie') {
 		const name = row.name.trim()
 		if (!name) return ''
@@ -86,7 +86,7 @@ export function keyRowToApi (row: KeyRow): string {
  * Human label for an API key, e.g. ['ip', 'header:x-api-key'] →
  * "IP + Header x-api-key".
  */
-export function describeKey (key?: string[]): string {
+export function describeKey(key?: string[]): string {
 	const parts = (key && key.length > 0 ? key : ['ip']).map((part) => {
 		const row = parseKeyPart(part)
 		if (row.type === 'header' || row.type === 'cookie') {
@@ -97,7 +97,7 @@ export function describeKey (key?: string[]): string {
 	return parts.join(' + ')
 }
 
-export function limitForm (limit?: Api.WafLimit): LimitForm {
+export function limitForm(limit?: Api.WafLimit): LimitForm {
 	return {
 		id: limit?.id ?? '',
 		description: limit?.description ?? '',
@@ -120,7 +120,7 @@ export const genLimitId = makeGenId('limit-')
 /**
  * Map API limits to form rows, giving every row a unique id.
  */
-export function normalizeLimits (apiLimits?: Api.WafLimit[]): LimitForm[] {
+export function normalizeLimits(apiLimits?: Api.WafLimit[]): LimitForm[] {
 	return withStableIds(apiLimits, limitForm, genLimitId)
 }
 
@@ -129,7 +129,7 @@ export function normalizeLimits (apiLimits?: Api.WafLimit[]): LimitForm[] {
  * incomplete header/cookie rows dropped), falling back to ['ip'] when nothing
  * valid remains.
  */
-export function toApiLimits (limits: LimitForm[]): Api.WafLimit[] {
+export function toApiLimits(limits: LimitForm[]): Api.WafLimit[] {
 	return limits.map((l) => {
 		const key: string[] = []
 		for (const row of l.key) {

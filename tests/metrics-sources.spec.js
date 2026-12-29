@@ -9,11 +9,7 @@ import {
 	sampleMetricSourceQuery
 } from './fixtures/mocks.js'
 
-const threeSources = [
-	sampleMetricSource,
-	sampleTruncatedMetricSource,
-	sampleErrorMetricSource
-]
+const threeSources = [sampleMetricSource, sampleTruncatedMetricSource, sampleErrorMetricSource]
 
 test.describe('metric sources', () => {
 	test('lists sources with ok / truncated / error status', async ({ page }) => {
@@ -78,10 +74,12 @@ test.describe('metric source — create', () => {
 
 		await main.getByRole('button', { name: 'Create', exact: true }).click()
 
-		await expect.poll(async () => {
-			const log = await getRequestLog()
-			return log.some((r) => r.path === '/metricSource.set')
-		}).toBeTruthy()
+		await expect
+			.poll(async () => {
+				const log = await getRequestLog()
+				return log.some((r) => r.path === '/metricSource.set')
+			})
+			.toBeTruthy()
 
 		const req = (await getRequestLog()).find((r) => r.path === '/metricSource.set')
 		if (!req) throw new Error('expected a metricSource.set request')
@@ -129,13 +127,15 @@ test.describe('metric source — chart banners', () => {
 			'metricSource.list': {
 				ok: true,
 				result: {
-					items: [{
-						...sampleTruncatedMetricSource,
-						name: 'web',
-						location: 'gke',
-						deployment: 'web',
-						lastError: 'scrape failed: connection refused'
-					}]
+					items: [
+						{
+							...sampleTruncatedMetricSource,
+							name: 'web',
+							location: 'gke',
+							deployment: 'web',
+							lastError: 'scrape failed: connection refused'
+						}
+					]
 				}
 			},
 			'metricSource.series': { ok: true, result: { items: sampleMetricSourceSeries } },

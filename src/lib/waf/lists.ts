@@ -18,18 +18,15 @@ export const reValidListName = /^[a-z][a-z0-9-]*[a-z0-9]$/
 export const WAF_LIST_MAX_ENTRIES = 1000
 export const WAF_LIST_MAX_ENTRY_LENGTH = 64
 
-export function validListName (name: string): boolean {
-	return name.length >= WAF_LIST_NAME_MIN &&
-		name.length <= WAF_LIST_NAME_MAX &&
-		reValidListName.test(name)
+export function validListName(name: string): boolean {
+	return name.length >= WAF_LIST_NAME_MIN && name.length <= WAF_LIST_NAME_MAX && reValidListName.test(name)
 }
 
 /** IPv4 dotted quad, netip-strict: no leading zeros, each octet 0-255. */
-function validIPv4 (s: string): boolean {
+function validIPv4(s: string): boolean {
 	const parts = s.split('.')
 	if (parts.length !== 4) return false
-	return parts.every((p) =>
-		/^\d{1,3}$/.test(p) && Number(p) <= 255 && (p.length === 1 || p[0] !== '0'))
+	return parts.every((p) => /^\d{1,3}$/.test(p) && Number(p) <= 255 && (p.length === 1 || p[0] !== '0'))
 }
 
 /**
@@ -37,7 +34,7 @@ function validIPv4 (s: string): boolean {
  * Returns -1 when malformed. `v4Tail` allows an embedded IPv4 as the last
  * segment (counts as two groups).
  */
-function ipv6Groups (part: string, v4Tail: boolean): number {
+function ipv6Groups(part: string, v4Tail: boolean): number {
 	if (part === '') return 0
 	const segs = part.split(':')
 	let count = 0
@@ -55,7 +52,7 @@ function ipv6Groups (part: string, v4Tail: boolean): number {
 }
 
 /** IPv6, zoned addresses rejected (a zone is host-local, meaningless at the edge). */
-function validIPv6 (s: string): boolean {
+function validIPv6(s: string): boolean {
 	if (s.includes('%')) return false
 	const i = s.indexOf('::')
 	if (i >= 0) {
@@ -69,7 +66,7 @@ function validIPv6 (s: string): boolean {
 }
 
 /** One v1 "ip" list entry: an IPv4/IPv6 address or CIDR. */
-export function validIPListEntry (e: string): boolean {
+export function validIPListEntry(e: string): boolean {
 	const slash = e.indexOf('/')
 	if (slash >= 0) {
 		const addr = e.slice(0, slash)
@@ -95,7 +92,7 @@ export interface ParsedIPListEntries {
  * per-line validation errors. Duplicate detection is best-effort (exact text,
  * case-insensitive) — the server canonicalizes IPv6 and catches the rest.
  */
-export function parseIPListEntries (raw: string): ParsedIPListEntries {
+export function parseIPListEntries(raw: string): ParsedIPListEntries {
 	const entries: string[] = []
 	const errors: string[] = []
 	const seen = new Map<string, number>()

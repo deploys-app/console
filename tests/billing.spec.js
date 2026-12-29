@@ -7,10 +7,7 @@ test.describe('billing accounts', () => {
 			'billing.list': {
 				ok: true,
 				result: {
-					items: [
-						sampleBillingAccount,
-						{ ...sampleBillingAccount, id: 'ba-2', name: 'Company', active: false }
-					]
+					items: [sampleBillingAccount, { ...sampleBillingAccount, id: 'ba-2', name: 'Company', active: false }]
 				}
 			}
 		})
@@ -43,9 +40,7 @@ test.describe('billing accounts', () => {
 			'billing.listInvoices': {
 				ok: true,
 				result: {
-					items: [
-						{ ...sampleInvoice, id: 'inv-1', status: 'pending', total: 10.7, currency: 'USD' }
-					]
+					items: [{ ...sampleInvoice, id: 'inv-1', status: 'pending', total: 10.7, currency: 'USD' }]
 				}
 			}
 		})
@@ -89,9 +84,7 @@ test.describe('billing accounts', () => {
 			'billing.listInvoices': {
 				ok: true,
 				result: {
-					items: [
-						{ ...sampleInvoice, id: 'inv-1', status: 'pending', receiptNumber: '' }
-					]
+					items: [{ ...sampleInvoice, id: 'inv-1', status: 'pending', receiptNumber: '' }]
 				}
 			}
 		})
@@ -178,7 +171,12 @@ test.describe('invoice detail', () => {
 		await setMocks({
 			'billing.getInvoice': {
 				ok: true,
-				result: { ...sampleInvoice, status: 'paid', paidAt: '2026-05-03T00:00:00Z', receiptNumber: 'DPLY-RC-202605-0001' }
+				result: {
+					...sampleInvoice,
+					status: 'paid',
+					paidAt: '2026-05-03T00:00:00Z',
+					receiptNumber: 'DPLY-RC-202605-0001'
+				}
 			},
 			'billing.get': { ok: true, result: sampleBillingAccount }
 		})
@@ -271,7 +269,13 @@ test.describe('invoice detail', () => {
 		await setMocks({
 			'billing.getInvoice': {
 				ok: true,
-				result: { ...sampleInvoice, status: 'paid', paidAt: '2026-05-03T00:00:00Z', withholdingTaxRate: 0.03, withholdingTaxAmount: 0.3 }
+				result: {
+					...sampleInvoice,
+					status: 'paid',
+					paidAt: '2026-05-03T00:00:00Z',
+					withholdingTaxRate: 0.03,
+					withholdingTaxAmount: 0.3
+				}
 			},
 			'billing.get': { ok: true, result: sampleBillingAccount }
 		})

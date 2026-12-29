@@ -1,7 +1,9 @@
 <script lang="ts">
 	import { kindMeta } from './format'
 
-	interface Props { kind: Api.ErrorKind }
+	interface Props {
+		kind: Api.ErrorKind
+	}
 	const { kind }: Props = $props()
 	const meta = $derived(kindMeta(kind))
 </script>

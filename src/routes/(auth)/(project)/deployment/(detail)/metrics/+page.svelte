@@ -34,9 +34,7 @@
 
 	let metricsView = $state<'platform' | 'custom'>('platform')
 	let customSourceName = $state(untrack(() => data.metricSources?.[0]?.name ?? ''))
-	const customSource = $derived(
-		metricSources.find((s) => s.name === customSourceName) ?? metricSources[0]
-	)
+	const customSource = $derived(metricSources.find((s) => s.name === customSourceName) ?? metricSources[0])
 
 	// Static deployments have no live metrics pipeline — the live and aggregate
 	// windows resolve to the same data, so the Live row is redundant noise.
@@ -50,7 +48,7 @@
 	// Static deploys have no live pipeline and their storage gauge is daily, so
 	// default to a longer window where that data is meaningful. One-time read of
 	// the loaded deployment, hence untrack.
-	const defaultRange = untrack(() => data.deployment?.type === 'Static' ? '7dagg' : '1hagg')
+	const defaultRange = untrack(() => (data.deployment?.type === 'Static' ? '7dagg' : '1hagg'))
 
 	const filter = $state({
 		range: initialRange && validRanges.has(initialRange) ? initialRange : defaultRange
@@ -68,7 +66,7 @@
 	let now = $state(Date.now())
 	let fetching = $state(false)
 
-	async function fetchMetrics (clearFirst = false) {
+	async function fetchMetrics(clearFirst = false) {
 		reloadTimeout && clearTimeout(reloadTimeout)
 		reloadTimeout = null
 		fetching = true
@@ -78,12 +76,16 @@
 		const range = untrack(() => filter.range)
 
 		try {
-			const resp = await api.invoke<Api.DeploymentMetricsResult>('deployment.metrics', {
-				project: deployment.project,
-				location: deployment.location,
-				name: deployment.name,
-				timeRange: range
-			}, fetch)
+			const resp = await api.invoke<Api.DeploymentMetricsResult>(
+				'deployment.metrics',
+				{
+					project: deployment.project,
+					location: deployment.location,
+					name: deployment.name,
+					timeRange: range
+				},
+				fetch
+			)
 			if (!resp.ok) return
 
 			if (clearFirst) {
@@ -123,7 +125,7 @@
 		}
 	}
 
-	function setRange (value: string) {
+	function setRange(value: string) {
 		if (value === filter.range) return
 		filter.range = value
 		const u = new URL(page.url.href)
@@ -133,7 +135,9 @@
 	}
 
 	onMount(() => {
-		const ticker = setInterval(() => { now = Date.now() }, 1000)
+		const ticker = setInterval(() => {
+			now = Date.now()
+		}, 1000)
 		return () => {
 			reloadTimeout && clearTimeout(reloadTimeout)
 			clearInterval(ticker)
@@ -152,7 +156,7 @@
 		fetchMetrics(true)
 	})
 
-	function relTime (t: number): string {
+	function relTime(t: number): string {
 		if (!t) return '—'
 		const diff = Math.max(0, now - t)
 		if (diff < 60_000) return `${Math.floor(diff / 1000)}s ago`
@@ -161,15 +165,128 @@
 	}
 </script>
 
+{#if metricSources.length > 0}
+	<div class="tabs is-variant-underline mb-4" role="tablist" aria-label="Metrics kind">
+		<button
+			type="button"
+			class={['tab-button', { 'is-active': metricsView === 'platform' }]}
+			role="tab"
+			aria-selected={metricsView === 'platform'}
+			onclick={() => (metricsView = 'platform')}
+		>
+			Platform
+		</button>
+		<button
+			type="button"
+			class={['tab-button', { 'is-active': metricsView === 'custom' }]}
+			role="tab"
+			aria-selected={metricsView === 'custom'}
+			onclick={() => (metricsView = 'custom')}
+		>
+			Custom
+		</button>
+	</div>
+{/if}
+
+{#if metricsView === 'custom' && customSource}
+	{#if metricSources.length > 1}
+		<div class="field sm:w-64 mb-4">
+			<label for="input-custom-source">Source</label>
+			<Select
+				id="input-custom-source"
+				bind:value={customSourceName}
+				options={metricSources.map((s) => ({ value: s.name, label: s.name }))}
+			/>
+		</div>
+	{/if}
+	{#key customSource.name}
+		<CustomMetricsChart {project} source={customSource} />
+	{/key}
+{:else}
+	<header class="metric-rail">
+		<h6 class="metric-rail__brand">Metrics</h6>
+
+		<div class="metric-rail__stats">
+			<span class="stat" title={fetching ? 'fetching…' : 'auto-refresh active'}>
+				<span class="stat-dot" data-state={fetching ? 'fetching' : 'live'}></span>
+				<span class="stat__value">Auto</span>
+				<span class="stat__unit">· every {RELOAD_INTERVAL_MS / 1000}s</span>
+			</span>
+			<span class="stat">
+				<span class="stat__unit">last sync</span>
+				<span class="stat__value">{relTime(lastFetchAt)}</span>
+			</span>
+		</div>
+
+		<div class="metric-rail__ranges" role="group" aria-label="time range">
+			{#if !isStatic}
+				<span class="range-group">
+					<span class="range-group__label">Live</span>
+					{#each RANGES.filter((r) => r.group === 'live') as r (r.value)}
+						<button
+							type="button"
+							class="range-pill"
+							data-active={filter.range === r.value}
+							data-group="live"
+							onclick={() => setRange(r.value)}
+						>
+							{r.label}
+						</button>
+					{/each}
+				</span>
+			{/if}
+			<span class="range-group">
+				<span class="range-group__label">Agg</span>
+				{#each RANGES.filter((r) => r.group === 'agg') as r (r.value)}
+					<button
+						type="button"
+						class="range-pill"
+						data-active={filter.range === r.value}
+						data-group="agg"
+						onclick={() => setRange(r.value)}
+					>
+						{r.label}
+					</button>
+				{/each}
+			</span>
+		</div>
+	</header>
+
+	<div class="metric-grid">
+		<!-- Static deployments run no pods, so there is no CPU/memory to chart —
+	     only egress (bytes served by the static-gateway) applies. -->
+		{#if deployment.type !== 'Static'}
+			<Chart title="vCPU (second)" unit="seconds" series={cpu} range={filter.range} />
+			<Chart title="Memory (bytes)" unit="bytes" series={memory} range={filter.range} />
+		{/if}
+		{#if hasReplicas}
+			<Chart title="Replicas" unit="count" series={replica} range={filter.range} />
+		{/if}
+		<!-- Static deployments have no pods, but the static-gateway reports their
+	     per-site request count, so Requests applies to them too. -->
+		{#if deployment.type === 'WebService' || deployment.type === 'Static'}
+			<!-- Total requests served in each time bucket (collector now records
+		     per-minute counts, summed per bucket), not a per-second rate. -->
+			<Chart title="Requests" unit="requests" series={request} range={filter.range} />
+		{/if}
+		<!-- Total bytes egressed in each time bucket (per-minute byte counts summed
+	     per bucket), not a per-second rate. -->
+		<Chart title="Egress (bytes)" unit="bytes" series={egress} range={filter.range} />
+		<!-- Static deploys serve from object storage; show each site's stored bytes
+	     (project-wide storage is on the project Metrics page). -->
+		{#if deployment.type === 'Static'}
+			<Chart title="Storage (bytes)" unit="bytes" series={storage} range={filter.range} />
+		{/if}
+	</div>
+{/if}
+
 <style>
 	.metric-rail {
 		display: flex;
 		align-items: center;
 		gap: 1rem;
 		padding: 0.55rem 1rem;
-		background: linear-gradient(180deg,
-			hsl(var(--hsl-base-200)) 0%,
-			hsl(var(--hsl-base-100)) 100%);
+		background: linear-gradient(180deg, hsl(var(--hsl-base-200)) 0%, hsl(var(--hsl-base-100)) 100%);
 		border: 1px solid hsl(var(--hsl-content) / 0.08);
 		border-radius: 10px;
 		box-shadow: inset 0 1px 0 hsl(var(--hsl-content) / 0.04);
@@ -207,7 +324,9 @@
 		font-weight: 600;
 	}
 
-	.stat__unit { color: hsl(var(--hsl-content) / 0.5); }
+	.stat__unit {
+		color: hsl(var(--hsl-content) / 0.5);
+	}
 
 	.stat-dot {
 		width: 0.5rem;
@@ -223,12 +342,22 @@
 	}
 
 	@keyframes live-pulse {
-		0%, 100% { box-shadow: 0 0 0 0 hsl(var(--hsl-positive) / 0.55); }
-		60%      { box-shadow: 0 0 0 6px hsl(var(--hsl-positive) / 0); }
+		0%,
+		100% {
+			box-shadow: 0 0 0 0 hsl(var(--hsl-positive) / 0.55);
+		}
+		60% {
+			box-shadow: 0 0 0 6px hsl(var(--hsl-positive) / 0);
+		}
 	}
 	@keyframes dim-blink {
-		0%, 100% { opacity: 0.5; }
-		50%      { opacity: 1; }
+		0%,
+		100% {
+			opacity: 0.5;
+		}
+		50% {
+			opacity: 1;
+		}
 	}
 
 	.metric-rail__ranges {
@@ -271,7 +400,10 @@
 		font-size: 0.75rem;
 		font-weight: 500;
 		cursor: pointer;
-		transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+		transition:
+			background 0.15s ease,
+			color 0.15s ease,
+			border-color 0.15s ease;
 	}
 
 	.range-pill:hover {
@@ -310,103 +442,3 @@
 		}
 	}
 </style>
-
-{#if metricSources.length > 0}
-	<div class="tabs is-variant-underline mb-4" role="tablist" aria-label="Metrics kind">
-		<button type="button" class={['tab-button', { 'is-active': metricsView === 'platform' }]}
-			role="tab" aria-selected={metricsView === 'platform'}
-			onclick={() => (metricsView = 'platform')}>
-			Platform
-		</button>
-		<button type="button" class={['tab-button', { 'is-active': metricsView === 'custom' }]}
-			role="tab" aria-selected={metricsView === 'custom'}
-			onclick={() => (metricsView = 'custom')}>
-			Custom
-		</button>
-	</div>
-{/if}
-
-{#if metricsView === 'custom' && customSource}
-	{#if metricSources.length > 1}
-		<div class="field sm:w-64 mb-4">
-			<label for="input-custom-source">Source</label>
-			<Select
-				id="input-custom-source"
-				bind:value={customSourceName}
-				options={metricSources.map((s) => ({ value: s.name, label: s.name }))} />
-		</div>
-	{/if}
-	{#key customSource.name}
-		<CustomMetricsChart {project} source={customSource} />
-	{/key}
-{:else}
-<header class="metric-rail">
-	<h6 class="metric-rail__brand">Metrics</h6>
-
-	<div class="metric-rail__stats">
-		<span class="stat" title={fetching ? 'fetching…' : 'auto-refresh active'}>
-			<span class="stat-dot" data-state={fetching ? 'fetching' : 'live'}></span>
-			<span class="stat__value">Auto</span>
-			<span class="stat__unit">· every {RELOAD_INTERVAL_MS / 1000}s</span>
-		</span>
-		<span class="stat">
-			<span class="stat__unit">last sync</span>
-			<span class="stat__value">{relTime(lastFetchAt)}</span>
-		</span>
-	</div>
-
-	<div class="metric-rail__ranges" role="group" aria-label="time range">
-		{#if !isStatic}
-			<span class="range-group">
-				<span class="range-group__label">Live</span>
-				{#each RANGES.filter((r) => r.group === 'live') as r (r.value)}
-					<button type="button" class="range-pill"
-						data-active={filter.range === r.value}
-						data-group="live"
-						onclick={() => setRange(r.value)}>
-						{r.label}
-					</button>
-				{/each}
-			</span>
-		{/if}
-		<span class="range-group">
-			<span class="range-group__label">Agg</span>
-			{#each RANGES.filter((r) => r.group === 'agg') as r (r.value)}
-				<button type="button" class="range-pill"
-					data-active={filter.range === r.value}
-					data-group="agg"
-					onclick={() => setRange(r.value)}>
-					{r.label}
-				</button>
-			{/each}
-		</span>
-	</div>
-</header>
-
-<div class="metric-grid">
-	<!-- Static deployments run no pods, so there is no CPU/memory to chart —
-	     only egress (bytes served by the static-gateway) applies. -->
-	{#if deployment.type !== 'Static'}
-		<Chart title="vCPU (second)" unit="seconds" series={cpu} range={filter.range} />
-		<Chart title="Memory (bytes)" unit="bytes" series={memory} range={filter.range} />
-	{/if}
-	{#if hasReplicas}
-		<Chart title="Replicas" unit="count" series={replica} range={filter.range} />
-	{/if}
-	<!-- Static deployments have no pods, but the static-gateway reports their
-	     per-site request count, so Requests applies to them too. -->
-	{#if deployment.type === 'WebService' || deployment.type === 'Static'}
-		<!-- Total requests served in each time bucket (collector now records
-		     per-minute counts, summed per bucket), not a per-second rate. -->
-		<Chart title="Requests" unit="requests" series={request} range={filter.range} />
-	{/if}
-	<!-- Total bytes egressed in each time bucket (per-minute byte counts summed
-	     per bucket), not a per-second rate. -->
-	<Chart title="Egress (bytes)" unit="bytes" series={egress} range={filter.range} />
-	<!-- Static deploys serve from object storage; show each site's stored bytes
-	     (project-wide storage is on the project Metrics page). -->
-	{#if deployment.type === 'Static'}
-		<Chart title="Storage (bytes)" unit="bytes" series={storage} range={filter.range} />
-	{/if}
-</div>
-{/if}

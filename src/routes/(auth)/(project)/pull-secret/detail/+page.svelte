@@ -19,7 +19,7 @@
 		return setupCopy('.copy')
 	})
 
-	function deleteItem () {
+	function deleteItem() {
 		modal.confirm({
 			title: `Delete "${pullSecret.name}"?`,
 			yes: 'Delete',
@@ -44,7 +44,7 @@
 	</div>
 </div>
 
-<br>
+<br />
 
 <div class="page-head">
 	<div>
@@ -58,21 +58,20 @@
 		<div class="field">
 			<label for="input-name">Name</label>
 			<div class="input">
-				<input id="input-name" value={pullSecret.name} readonly disabled>
+				<input id="input-name" value={pullSecret.name} readonly disabled />
 			</div>
 		</div>
 		<div class="field">
 			<label for="input-location">Location</label>
 			<div class="input">
-				<input id="input-location" value={pullSecret.location} readonly disabled>
+				<input id="input-location" value={pullSecret.location} readonly disabled />
 			</div>
 		</div>
 		<div class="field">
 			<label for="input-server">Server</label>
 			<div class="input -has-icon-right">
-				<input id="input-server" value={pullSecret.spec.server} readonly disabled>
-				<span class="icon -is-right copy"
-					data-clipboard-text={pullSecret.spec.server}>
+				<input id="input-server" value={pullSecret.spec.server} readonly disabled />
+				<span class="icon -is-right copy" data-clipboard-text={pullSecret.spec.server}>
 					<i class="fa-light fa-copy"></i>
 				</span>
 			</div>
@@ -80,9 +79,8 @@
 		<div class="field">
 			<label for="input-username">Username</label>
 			<div class="input -has-icon-right">
-				<input id="input-username" value={pullSecret.spec.username} readonly disabled>
-				<span class="icon -is-right copy"
-					data-clipboard-text={pullSecret.spec.username}>
+				<input id="input-username" value={pullSecret.spec.username} readonly disabled />
+				<span class="icon -is-right copy" data-clipboard-text={pullSecret.spec.username}>
 					<i class="fa-light fa-copy"></i>
 				</span>
 			</div>
@@ -90,16 +88,20 @@
 		<div class="field">
 			<label for="input-password">Password</label>
 			<div class="input -has-icon-right">
-				<input id="input-password" type="password" value={pullSecret.spec.password} readonly disabled>
-				<span class="icon -is-right copy"
-					data-clipboard-text={pullSecret.spec.password}>
+				<input id="input-password" type="password" value={pullSecret.spec.password} readonly disabled />
+				<span class="icon -is-right copy" data-clipboard-text={pullSecret.spec.password}>
 					<i class="fa-light fa-copy"></i>
 				</span>
 			</div>
 		</div>
 
 		<DangerZone description="Permanently delete this pull secret. Deployments using it will fail to pull images.">
-			<GuardedButton permission="pullsecret.delete" class="button is-variant-negative" type="button" onclick={deleteItem}>Delete</GuardedButton>
+			<GuardedButton
+				permission="pullsecret.delete"
+				class="button is-variant-negative"
+				type="button"
+				onclick={deleteItem}>Delete</GuardedButton
+			>
 		</DangerZone>
 	</div>
 </div>

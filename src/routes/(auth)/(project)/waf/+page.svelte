@@ -48,10 +48,12 @@
 	// While any zone is still being applied/removed by the deployer, poll waf.list
 	// so the spinner resolves to its settled state on its own. Mirrors the
 	// deployment detail polling pattern (api.intervalInvalidate in onMount).
-	onMount(() => api.intervalInvalidate(async () => {
-		if (!hasPending) return
-		await api.invalidate('waf.list')
-	}, 3000))
+	onMount(() =>
+		api.intervalInvalidate(async () => {
+			if (!hasPending) return
+			await api.invalidate('waf.list')
+		}, 3000)
+	)
 
 	// Last 24h of match activity per location, shown as an inline sparkline +
 	// total. Fetched client-side (one waf.metrics per zone, in parallel) so the
@@ -80,24 +82,29 @@
 		const p = project
 		untrack(() => {
 			for (const k of Object.keys(metrics)) delete metrics[k]
-			Promise.all(firewalls.map(async (fw: Api.WafZone) => {
-				metrics[fw.location] = { loading: true, total: 0, points: [] }
+			Promise.all(
+				firewalls.map(async (fw: Api.WafZone) => {
+					metrics[fw.location] = { loading: true, total: 0, points: [] }
 
-				const res = await api.invoke<Api.WafMetricsResult>('waf.metrics',
-					{ project: p, location: fw.location, timeRange: '1d' }, fetch)
+					const res = await api.invoke<Api.WafMetricsResult>(
+						'waf.metrics',
+						{ project: p, location: fw.location, timeRange: '1d' },
+						fetch
+					)
 
-				metrics[fw.location] = {
-					loading: false,
-					total: res.result?.total ?? 0,
-					points: aggregate(res.result?.series ?? [])
-				}
-			}))
+					metrics[fw.location] = {
+						loading: false,
+						total: res.result?.total ?? 0,
+						points: aggregate(res.result?.series ?? [])
+					}
+				})
+			)
 		})
 	})
 
 	// Collapse the per-(rule, action) series into one total-matches line: sum
 	// every series' value at each timestamp, then sort by time.
-	function aggregate (series: Api.WafMetricsSeries[]): [number, number][] {
+	function aggregate(series: Api.WafMetricsSeries[]): [number, number][] {
 		const byTs: Record<number, number> = {}
 		for (const s of series) {
 			for (const [ts, v] of s.points ?? []) {
@@ -105,7 +112,7 @@
 			}
 		}
 		return Object.entries(byTs)
-			.map(([ts, v]) => ([Number(ts), v] as [number, number]))
+			.map(([ts, v]) => [Number(ts), v] as [number, number])
 			.sort((a, b) => a[0] - b[0])
 	}
 </script>
@@ -114,12 +121,16 @@
 	<div>
 		<h4><strong>Firewall</strong></h4>
 		<p class="page-sub">
-			{firewalls.length} {firewalls.length === 1 ? 'firewall' : 'firewalls'}
+			{firewalls.length}
+			{firewalls.length === 1 ? 'firewall' : 'firewalls'}
 		</p>
 	</div>
 	<div class="flex flex-wrap gap-2">
-		<GuardedButton permission="wafList.list" class="button is-variant-secondary is-icon-left"
-			href={`/waf/lists?project=${project}`}>
+		<GuardedButton
+			permission="wafList.list"
+			class="button is-variant-secondary is-icon-left"
+			href={`/waf/lists?project=${project}`}
+		>
 			<i class="fa-solid fa-list"></i>
 			IP lists
 		</GuardedButton>
@@ -148,7 +159,10 @@
 				{#each firewalls as fw (fw.location)}
 					<tr>
 						<td>
-							<a href={`/waf/metrics?project=${project}&location=${encodeURIComponent(fw.location)}`} class="link font-mono">{fw.location}</a>
+							<a
+								href={`/waf/metrics?project=${project}&location=${encodeURIComponent(fw.location)}`}
+								class="link font-mono">{fw.location}</a
+							>
 						</td>
 						<td>
 							{#if fw.status === 'pending'}
@@ -184,9 +198,11 @@
 								{#if metrics[fw.location]?.loading}
 									<span class="text-content/30"><i class="fa-solid fa-spinner-third fa-spin"></i></span>
 								{:else if (metrics[fw.location]?.total ?? 0) > 0}
-									<a class="matches-link flex items-center gap-3"
+									<a
+										class="matches-link flex items-center gap-3"
 										href={`/waf/metrics?project=${project}&location=${encodeURIComponent(fw.location)}`}
-										title={`${metrics[fw.location].total.toLocaleString()} matches in the last 24h — view metrics`}>
+										title={`${metrics[fw.location].total.toLocaleString()} matches in the last 24h — view metrics`}
+									>
 										<span class="font-mono text-sm tabular-nums">
 											{format.count(metrics[fw.location].total)}
 										</span>
@@ -199,13 +215,18 @@
 						</td>
 						<td>
 							<div class="flex gap-1 justify-end">
-								<GuardedButton permission={['waf.set', 'waf.list']} class="button is-variant-secondary is-size-small"
+								<GuardedButton
+									permission={['waf.set', 'waf.list']}
+									class="button is-variant-secondary is-size-small"
 									aria-label={`Copy firewall in ${fw.location}`}
-									onclick={() => copyModal?.open(fw.location)}>
+									onclick={() => copyModal?.open(fw.location)}
+								>
 									Copy
 								</GuardedButton>
-								<a class="button is-variant-secondary is-size-small"
-									href={`/waf/manage?project=${project}&location=${encodeURIComponent(fw.location)}`}>
+								<a
+									class="button is-variant-secondary is-size-small"
+									href={`/waf/manage?project=${project}&location=${encodeURIComponent(fw.location)}`}
+								>
 									Manage
 								</a>
 							</div>
@@ -220,7 +241,8 @@
 					hint="Create a firewall to start filtering traffic in a location."
 					ctaLabel="Create firewall"
 					ctaHref={`/waf/create?project=${project}`}
-					{error} />
+					{error}
+				/>
 				<ErrorRow span={7} {error} />
 			</tbody>
 		</table>

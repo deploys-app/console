@@ -9,7 +9,12 @@ const memberList = {
 	result: {
 		owner: 'owner@example.com',
 		items: [
-			{ email: 'accountant@example.com', role: 'accountant', createdAt: '2026-06-01T09:00:00Z', createdBy: 'owner@example.com' },
+			{
+				email: 'accountant@example.com',
+				role: 'accountant',
+				createdAt: '2026-06-01T09:00:00Z',
+				createdBy: 'owner@example.com'
+			},
 			{ email: 'cfo@example.com', role: 'admin', createdAt: '2026-05-12T10:30:00Z', createdBy: 'owner@example.com' }
 		]
 	}

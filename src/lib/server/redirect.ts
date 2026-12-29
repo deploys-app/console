@@ -14,7 +14,7 @@
  *
  * Returns the safe path, or '' when the input is missing or fails any check.
  */
-export function sanitizeRedirect (value: string | null | undefined): string {
+export function sanitizeRedirect(value: string | null | undefined): string {
 	if (!value) return ''
 	if (!value.startsWith('/')) return ''
 	if (value.startsWith('//')) return ''

@@ -18,9 +18,7 @@
 	// same-origin by construction; /auth/signin + /auth/callback re-validate it.
 	const next = $derived(page.url.pathname + page.url.search)
 	const signinHref = $derived(
-		next && next !== '/'
-			? `/auth/signin?redirect=${encodeURIComponent(next)}`
-			: '/auth/signin'
+		next && next !== '/' ? `/auth/signin?redirect=${encodeURIComponent(next)}` : '/auth/signin'
 	)
 </script>
 

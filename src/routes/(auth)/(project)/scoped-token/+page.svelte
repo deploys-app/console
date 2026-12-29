@@ -12,7 +12,7 @@
 	const tokens = $derived(data.tokens)
 	const error = $derived(data.error)
 
-	function revoke (id: string, label: string) {
+	function revoke(id: string, label: string) {
 		modal.confirm({
 			title: `Revoke scoped token ${label || id}? Requests using it will be rejected immediately.`,
 			yes: 'Revoke',
@@ -28,42 +28,14 @@
 	}
 </script>
 
-<style>
-	.perm-chips {
-		display: flex;
-		flex-wrap: wrap;
-		gap: 0.35rem;
-	}
-	.perm-chip {
-		display: inline-flex;
-		align-items: center;
-		padding: 0.1rem 0.5rem;
-		border-radius: 5px;
-		font-size: 0.75rem;
-		font-weight: 600;
-		font-family: var(--ffml-mono);
-		background: hsl(var(--hsl-content) / 0.06);
-		color: hsl(var(--hsl-content) / 0.8);
-	}
-	.no-perms {
-		font-size: 0.8125rem;
-		color: hsl(var(--hsl-content) / 0.45);
-		font-style: italic;
-	}
-	.token-id {
-		font-family: var(--ffml-mono);
-		font-size: 0.8125rem;
-	}
-	.no-label {
-		color: hsl(var(--hsl-content) / 0.45);
-	}
-</style>
-
 <div class="page-head">
 	<div>
 		<h4><strong>Scoped Tokens</strong></h4>
 		<p class="page-sub">
-			{tokens.length} {tokens.length === 1 ? 'token' : 'tokens'} — your own short-lived, scope-limited agent credentials. Mint with <code>deploys me generate-token</code> or the MCP <code>me.generateToken</code>; revoke any here.
+			{tokens.length}
+			{tokens.length === 1 ? 'token' : 'tokens'} — your own short-lived, scope-limited agent credentials. Mint with
+			<code>deploys me generate-token</code>
+			or the MCP <code>me.generateToken</code>; revoke any here.
 		</p>
 	</div>
 </div>
@@ -115,9 +87,47 @@
 						</td>
 					</tr>
 				{/each}
-				<NoDataRow span={6} list={tokens} {error} icon="fa-user-clock" message="No active scoped tokens" hint="Scoped tokens are minted programmatically for agents and automation." />
+				<NoDataRow
+					span={6}
+					list={tokens}
+					{error}
+					icon="fa-user-clock"
+					message="No active scoped tokens"
+					hint="Scoped tokens are minted programmatically for agents and automation."
+				/>
 				<ErrorRow span={6} {error} />
 			</tbody>
 		</table>
 	</div>
 </div>
+
+<style>
+	.perm-chips {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.35rem;
+	}
+	.perm-chip {
+		display: inline-flex;
+		align-items: center;
+		padding: 0.1rem 0.5rem;
+		border-radius: 5px;
+		font-size: 0.75rem;
+		font-weight: 600;
+		font-family: var(--ffml-mono);
+		background: hsl(var(--hsl-content) / 0.06);
+		color: hsl(var(--hsl-content) / 0.8);
+	}
+	.no-perms {
+		font-size: 0.8125rem;
+		color: hsl(var(--hsl-content) / 0.45);
+		font-style: italic;
+	}
+	.token-id {
+		font-family: var(--ffml-mono);
+		font-size: 0.8125rem;
+	}
+	.no-label {
+		color: hsl(var(--hsl-content) / 0.45);
+	}
+</style>

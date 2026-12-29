@@ -3,7 +3,7 @@ import type { PageLoad } from './$types'
 
 const LIMIT = 50
 
-function toRFC3339 (v: string | null): string | undefined {
+function toRFC3339(v: string | null): string | undefined {
 	if (!v) return undefined
 	const d = new Date(v)
 	if (isNaN(d.getTime())) return undefined

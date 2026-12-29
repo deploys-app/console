@@ -1,7 +1,7 @@
 <script lang="ts">
 	const fullPolicyUrl = 'https://www.deploys.app/usage-policy/'
 
-	const points: { title: string, body: string }[] = [
+	const points: { title: string; body: string }[] = [
 		{
 			title: 'Build and run your own things',
 			body: 'Use any feature for any lawful purpose. The line we draw is intent and harm: workloads built to attack, defraud, deceive, or freeload off others are not allowed.'

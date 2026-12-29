@@ -26,8 +26,7 @@ test.describe('dropbox', () => {
 		// size formatter prints KB for 2048 bytes.
 		await expect(main.getByText(/2\.0 KB/)).toBeVisible()
 		// the open link points at the download URL.
-		await expect(main.getByRole('link', { name: 'Open URL' }))
-			.toHaveAttribute('href', sampleDropboxItem.downloadUrl)
+		await expect(main.getByRole('link', { name: 'Open URL' })).toHaveAttribute('href', sampleDropboxItem.downloadUrl)
 	})
 
 	test('falls back to (no name) when filename is empty', async ({ page }) => {

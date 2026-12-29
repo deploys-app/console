@@ -62,7 +62,7 @@
 	// modal panel with `overflow-y: auto` would otherwise trap and scroll it.
 	let menuStyle = $state('')
 
-	function positionMenu () {
+	function positionMenu() {
 		if (!boxEl) return
 		const r = boxEl.getBoundingClientRect()
 		const gap = 6 // matches the old `top: calc(100% + 0.35rem)` offset
@@ -73,9 +73,7 @@
 		// Flip above only when there's too little room below and more room above.
 		const placeAbove = below < 160 && above > below
 		const avail = Math.max(120, Math.min(maxH, placeAbove ? above : below))
-		const vertical = placeAbove
-			? `bottom: ${window.innerHeight - r.top + gap}px`
-			: `top: ${r.bottom + gap}px`
+		const vertical = placeAbove ? `bottom: ${window.innerHeight - r.top + gap}px` : `top: ${r.bottom + gap}px`
 		menuStyle = `position: fixed; left: ${r.left}px; width: ${r.width}px; max-height: ${avail}px; ${vertical};`
 	}
 
@@ -83,27 +81,23 @@
 	// the typed value. Non-editable mode always shows the full list.
 	const visibleOptions = $derived(
 		editable && value !== '' && value != null
-			? options.filter(
-				(o) => o.separator || (o.label ?? '').toLowerCase().includes(String(value).toLowerCase())
-			)
+			? options.filter((o) => o.separator || (o.label ?? '').toLowerCase().includes(String(value).toLowerCase()))
 			: options
 	)
 
 	let typeahead = ''
 	let typeaheadTimer: ReturnType<typeof setTimeout> | undefined
 
-	const selectedOption = $derived(
-		options.find((o) => !o.separator && (o.value ?? '') === value)
-	)
+	const selectedOption = $derived(options.find((o) => !o.separator && (o.value ?? '') === value))
 	const displayLabel = $derived(selectedOption ? selectedOption.label : placeholder)
 	const hasSelection = $derived(!!selectedOption)
 
-	function isSelectable (i: number) {
+	function isSelectable(i: number) {
 		const o = visibleOptions[i]
 		return !!o && !o.separator && !o.disabled
 	}
 
-	function commit (opt: Option) {
+	function commit(opt: Option) {
 		if (opt.separator || opt.disabled) return
 		const v = opt.value ?? ''
 		value = v
@@ -114,29 +108,29 @@
 		if (resetOnSelect) value = ''
 	}
 
-	function openMenu () {
+	function openMenu() {
 		if (disabled) return
 		open = true
 		const sel = visibleOptions.findIndex((o) => !o.separator && (o.value ?? '') === value)
 		activeIndex = sel >= 0 && isSelectable(sel) ? sel : firstSelectable()
 	}
 
-	function close () {
+	function close() {
 		open = false
 		activeIndex = -1
 	}
 
-	function firstSelectable () {
+	function firstSelectable() {
 		for (let i = 0; i < visibleOptions.length; i++) if (isSelectable(i)) return i
 		return -1
 	}
 
-	function lastSelectable () {
+	function lastSelectable() {
 		for (let i = visibleOptions.length - 1; i >= 0; i--) if (isSelectable(i)) return i
 		return -1
 	}
 
-	function moveActive (dir: number) {
+	function moveActive(dir: number) {
 		let i = activeIndex
 		for (let step = 0; step < visibleOptions.length; step++) {
 			i += dir
@@ -149,102 +143,116 @@
 		}
 	}
 
-	function typeaheadSearch (char: string) {
+	function typeaheadSearch(char: string) {
 		clearTimeout(typeaheadTimer)
 		typeahead += char.toLowerCase()
-		typeaheadTimer = setTimeout(() => { typeahead = '' }, 500)
+		typeaheadTimer = setTimeout(() => {
+			typeahead = ''
+		}, 500)
 		const match = visibleOptions.findIndex(
 			(o, i) => isSelectable(i) && (o.label ?? '').toLowerCase().startsWith(typeahead)
 		)
 		if (match >= 0) activeIndex = match
 	}
 
-	function onKeydown (e: KeyboardEvent) {
+	function onKeydown(e: KeyboardEvent) {
 		if (disabled) return
 		switch (e.key) {
-		case 'ArrowDown':
-			e.preventDefault()
-			open ? moveActive(1) : openMenu()
-			break
-		case 'ArrowUp':
-			e.preventDefault()
-			open ? moveActive(-1) : openMenu()
-			break
-		case 'Home':
-			if (open) { e.preventDefault(); activeIndex = firstSelectable() }
-			break
-		case 'End':
-			if (open) { e.preventDefault(); activeIndex = lastSelectable() }
-			break
-		case 'Enter':
-			e.preventDefault()
-			if (open && activeIndex >= 0) commit(visibleOptions[activeIndex])
-			else openMenu()
-			break
-		case ' ':
-			e.preventDefault()
-			if (open && activeIndex >= 0) commit(visibleOptions[activeIndex])
-			else openMenu()
-			break
-		case 'Escape':
-			if (open) { e.preventDefault(); close() }
-			break
-		case 'Tab':
-			if (open) close()
-			break
-		default:
-			if (e.key.length === 1 && !e.metaKey && !e.ctrlKey && !e.altKey) {
-				if (!open) openMenu()
-				typeaheadSearch(e.key)
-			}
+			case 'ArrowDown':
+				e.preventDefault()
+				open ? moveActive(1) : openMenu()
+				break
+			case 'ArrowUp':
+				e.preventDefault()
+				open ? moveActive(-1) : openMenu()
+				break
+			case 'Home':
+				if (open) {
+					e.preventDefault()
+					activeIndex = firstSelectable()
+				}
+				break
+			case 'End':
+				if (open) {
+					e.preventDefault()
+					activeIndex = lastSelectable()
+				}
+				break
+			case 'Enter':
+				e.preventDefault()
+				if (open && activeIndex >= 0) commit(visibleOptions[activeIndex])
+				else openMenu()
+				break
+			case ' ':
+				e.preventDefault()
+				if (open && activeIndex >= 0) commit(visibleOptions[activeIndex])
+				else openMenu()
+				break
+			case 'Escape':
+				if (open) {
+					e.preventDefault()
+					close()
+				}
+				break
+			case 'Tab':
+				if (open) close()
+				break
+			default:
+				if (e.key.length === 1 && !e.metaKey && !e.ctrlKey && !e.altKey) {
+					if (!open) openMenu()
+					typeaheadSearch(e.key)
+				}
 		}
 	}
 
 	// Keydown handler for the editable (free-text) trigger input. Printable keys
 	// fall through to edit the input; only navigation/commit keys are handled.
-	function onInputKeydown (e: KeyboardEvent) {
+	function onInputKeydown(e: KeyboardEvent) {
 		if (disabled) return
 		switch (e.key) {
-		case 'ArrowDown':
-			e.preventDefault()
-			open ? moveActive(1) : openMenu()
-			break
-		case 'ArrowUp':
-			e.preventDefault()
-			open ? moveActive(-1) : openMenu()
-			break
-		case 'Enter':
-			// Enter inside the combobox must never submit the surrounding form:
-			// commit the highlighted option if any, otherwise just close the menu
-			// and keep the typed text.
-			e.preventDefault()
-			if (open && activeIndex >= 0) {
-				commit(visibleOptions[activeIndex])
-			} else if (open) {
-				close()
-			}
-			break
-		case 'Escape':
-			if (open) { e.preventDefault(); close() }
-			break
-		case 'Tab':
-			if (open) close()
-			break
+			case 'ArrowDown':
+				e.preventDefault()
+				open ? moveActive(1) : openMenu()
+				break
+			case 'ArrowUp':
+				e.preventDefault()
+				open ? moveActive(-1) : openMenu()
+				break
+			case 'Enter':
+				// Enter inside the combobox must never submit the surrounding form:
+				// commit the highlighted option if any, otherwise just close the menu
+				// and keep the typed text.
+				e.preventDefault()
+				if (open && activeIndex >= 0) {
+					commit(visibleOptions[activeIndex])
+				} else if (open) {
+					close()
+				}
+				break
+			case 'Escape':
+				if (open) {
+					e.preventDefault()
+					close()
+				}
+				break
+			case 'Tab':
+				if (open) close()
+				break
 		}
 	}
 
 	// While typing in editable mode keep the menu open and reset the active
 	// option to the first match of the freshly filtered list.
-	function onInput () {
+	function onInput() {
 		if (disabled) return
 		if (!open) open = true
 		activeIndex = firstSelectable()
 		onchange?.(value)
 	}
 
-	function clickOutside (handler: () => void) {
+	function clickOutside(handler: () => void) {
 		return (node: HTMLElement) => {
-			function onDown (e: MouseEvent) {
+			function onDown(e: MouseEvent) {
 				if (e.target instanceof Node && !node.contains(e.target)) handler()
 			}
 			document.addEventListener('mousedown', onDown)
@@ -301,15 +309,26 @@
 				aria-activedescendant={open && activeIndex >= 0 ? optionId(activeIndex) : undefined}
 				{placeholder}
 				{disabled}
-				onfocus={() => { autofillGuard = false }}
-				onblur={() => { autofillGuard = true }}
+				onfocus={() => {
+					autofillGuard = false
+				}}
+				onblur={() => {
+					autofillGuard = true
+				}}
 				oninput={onInput}
 				onkeydown={onInputKeydown}
-				onclick={openMenu}>
+				onclick={openMenu}
+			/>
 			<!-- Decorative; the input above handles keyboard interaction. -->
 			<!-- svelte-ignore a11y_no_static_element_interactions -->
-			<i class={['fa-solid fa-chevron-down select-chevron', { 'is-open': open }]}
-				onmousedown={(e) => { e.preventDefault(); open ? close() : openMenu(); inputEl?.focus() }}></i>
+			<i
+				class={['fa-solid fa-chevron-down select-chevron', { 'is-open': open }]}
+				onmousedown={(e) => {
+					e.preventDefault()
+					open ? close() : openMenu()
+					inputEl?.focus()
+				}}
+			></i>
 		</div>
 	{:else}
 		<button
@@ -324,7 +343,8 @@
 			aria-activedescendant={open && activeIndex >= 0 ? optionId(activeIndex) : undefined}
 			{disabled}
 			onclick={() => (open ? close() : openMenu())}
-			onkeydown={onKeydown}>
+			onkeydown={onKeydown}
+		>
 			<span class={['select-value', { 'is-placeholder': !hasSelection }]}>
 				{#if selectedOption?.dot}
 					<span class="select-dot" data-tone={selectedOption.dot}></span>
@@ -352,13 +372,19 @@
 						tabindex="-1"
 						aria-selected={(opt.value ?? '') === value}
 						aria-disabled={opt.disabled || undefined}
-						class={['select-option', {
-							'is-active': i === activeIndex,
-							'is-selected': (opt.value ?? '') === value,
-							'is-disabled': opt.disabled
-						}]}
-						onmouseenter={() => { if (isSelectable(i)) activeIndex = i }}
-						onclick={() => commit(opt)}>
+						class={[
+							'select-option',
+							{
+								'is-active': i === activeIndex,
+								'is-selected': (opt.value ?? '') === value,
+								'is-disabled': opt.disabled
+							}
+						]}
+						onmouseenter={() => {
+							if (isSelectable(i)) activeIndex = i
+						}}
+						onclick={() => commit(opt)}
+					>
 						{#if opt.dot}
 							<span class="select-dot" data-tone={opt.dot}></span>
 						{/if}
@@ -379,14 +405,7 @@
 
 	{#if !editable}
 		<!-- Hidden mirror keeps native form constraint validation (`required`) working. -->
-		<select
-			class="select-validity"
-			bind:value
-			{name}
-			{required}
-			{disabled}
-			tabindex="-1"
-			aria-hidden="true">
+		<select class="select-validity" bind:value {name} {required} {disabled} tabindex="-1" aria-hidden="true">
 			{#if placeholder}<option value="">{placeholder}</option>{/if}
 			{#each options as opt, i (i)}
 				{#if !opt.separator}<option value={opt.value ?? ''}>{opt.label}</option>{/if}
@@ -395,7 +414,7 @@
 	{:else}
 		<!-- Editable mode allows free-text values, so a fixed-option mirror would
 			 wrongly constrain validity. Use a plain hidden input instead. -->
-		<input type="hidden" {name} {value}>
+		<input type="hidden" {name} {value} />
 	{/if}
 </div>
 
@@ -422,7 +441,8 @@
 		background-color: hsl(var(--hsl-base-400) / 0.2);
 		border: 1px solid hsl(var(--hsl-base-400) / 0.3);
 		border-radius: var(--radius-md);
-		transition: border-color var(--timing-faster) ease,
+		transition:
+			border-color var(--timing-faster) ease,
 			box-shadow var(--timing-faster) ease,
 			background-color var(--timing-faster) ease;
 	}
@@ -514,9 +534,15 @@
 		background: hsl(var(--hsl-content) / 0.35);
 	}
 
-	.select-dot[data-tone='positive'] { background: hsl(var(--hsl-positive)); }
-	.select-dot[data-tone='warning'] { background: hsl(var(--hsl-warning)); }
-	.select-dot[data-tone='negative'] { background: hsl(var(--hsl-negative)); }
+	.select-dot[data-tone='positive'] {
+		background: hsl(var(--hsl-positive));
+	}
+	.select-dot[data-tone='warning'] {
+		background: hsl(var(--hsl-warning));
+	}
+	.select-dot[data-tone='negative'] {
+		background: hsl(var(--hsl-negative));
+	}
 
 	.select-badge {
 		flex-shrink: 0;

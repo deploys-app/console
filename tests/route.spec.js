@@ -23,8 +23,10 @@ test.describe('routes', () => {
 		await expect(main.getByText('https://example.com/', { exact: true })).toBeVisible()
 		await expect(main.getByText('https://api.example.com/v1', { exact: true })).toBeVisible()
 		// Each row exposes the live URL via an explicit open-in-new-tab icon button.
-		await expect(main.getByRole('link', { name: 'Open route in new tab' }).first())
-			.toHaveAttribute('href', 'https://example.com/')
+		await expect(main.getByRole('link', { name: 'Open route in new tab' }).first()).toHaveAttribute(
+			'href',
+			'https://example.com/'
+		)
 	})
 
 	test('empty state when no routes', async ({ page }) => {
@@ -61,10 +63,14 @@ test.describe('route detail', () => {
 
 		// The routing flow links the incoming URL out and the destination to its
 		// deployment detail page (name derived from the deployment:// target).
-		await expect(main.getByRole('link', { name: 'example.com/', exact: true }))
-			.toHaveAttribute('href', 'https://example.com/')
-		await expect(main.getByRole('link', { name: 'web', exact: true }))
-			.toHaveAttribute('href', '/deployment/detail?project=test-project&location=gke&name=web')
+		await expect(main.getByRole('link', { name: 'example.com/', exact: true })).toHaveAttribute(
+			'href',
+			'https://example.com/'
+		)
+		await expect(main.getByRole('link', { name: 'web', exact: true })).toHaveAttribute(
+			'href',
+			'/deployment/detail?project=test-project&location=gke&name=web'
+		)
 
 		// deployment://web is split into a friendly Deployment type, and with no
 		// auth config the route reads as Public.
@@ -72,8 +78,10 @@ test.describe('route detail', () => {
 		await expect(main.getByText('Public', { exact: true }).first()).toBeVisible()
 
 		// Editing lives on a dedicated page; deleting stays here.
-		await expect(page.locator('.page-head').getByRole('link', { name: 'Edit' }))
-			.toHaveAttribute('href', '/route/edit?project=test-project&location=gke&domain=example.com&path=%2F')
+		await expect(page.locator('.page-head').getByRole('link', { name: 'Edit' })).toHaveAttribute(
+			'href',
+			'/route/edit?project=test-project&location=gke&domain=example.com&path=%2F'
+		)
 		await expect(page.getByRole('button', { name: 'Delete route' })).toBeVisible()
 		// Read-only: no editable target/auth controls on the detail page.
 		await expect(page.locator('#input-auth')).toHaveCount(0)
@@ -110,10 +118,12 @@ test.describe('route detail', () => {
 		await page.getByRole('button', { name: 'Delete route' }).click()
 		await page.locator('#app-modal-confirm').click()
 
-		await expect.poll(async () => {
-			const log = await getRequestLog()
-			return log.some((r) => r.path === '/route.delete')
-		}).toBeTruthy()
+		await expect
+			.poll(async () => {
+				const log = await getRequestLog()
+				return log.some((r) => r.path === '/route.delete')
+			})
+			.toBeTruthy()
 
 		const req = (await getRequestLog()).find((r) => r.path === '/route.delete')
 		if (!req) throw new Error('expected a route.delete request')
@@ -170,10 +180,12 @@ test.describe('route edit', () => {
 		await page.locator('#input-host').fill('new.internal')
 		await page.getByRole('button', { name: 'Save' }).click()
 
-		await expect.poll(async () => {
-			const log = await getRequestLog()
-			return log.some((r) => r.path === '/route.createV2')
-		}).toBeTruthy()
+		await expect
+			.poll(async () => {
+				const log = await getRequestLog()
+				return log.some((r) => r.path === '/route.createV2')
+			})
+			.toBeTruthy()
 
 		const req = (await getRequestLog()).find((r) => r.path === '/route.createV2')
 		if (!req) throw new Error('expected a route.createV2 request')
@@ -215,10 +227,12 @@ test.describe('route edit', () => {
 
 		await page.getByRole('button', { name: 'Save' }).click()
 
-		await expect.poll(async () => {
-			const log = await getRequestLog()
-			return log.some((r) => r.path === '/route.createV2')
-		}).toBeTruthy()
+		await expect
+			.poll(async () => {
+				const log = await getRequestLog()
+				return log.some((r) => r.path === '/route.createV2')
+			})
+			.toBeTruthy()
 
 		const req = (await getRequestLog()).find((r) => r.path === '/route.createV2')
 		if (!req) throw new Error('expected a route.createV2 request')
@@ -257,10 +271,7 @@ test.describe('route edit', () => {
 			'deployment.list': {
 				ok: true,
 				result: {
-					items: [
-						sampleDeployment,
-						{ ...sampleDeployment, name: 'web-paused', action: 'pause' }
-					]
+					items: [sampleDeployment, { ...sampleDeployment, name: 'web-paused', action: 'pause' }]
 				}
 			}
 		})
@@ -287,7 +298,7 @@ test.describe('route create — deployment picker', () => {
 	const createUrl = '/route/create?project=test-project'
 
 	/** @param {import('@playwright/test').Page} page */
-	async function pickDeploymentTarget (page) {
+	async function pickDeploymentTarget(page) {
 		await page.goto(createUrl)
 		await page.locator('#input-location').click()
 		await page.getByRole('option', { name: 'gke' }).click()
@@ -301,10 +312,7 @@ test.describe('route create — deployment picker', () => {
 			'deployment.list': {
 				ok: true,
 				result: {
-					items: [
-						sampleDeployment,
-						{ ...sampleDeployment, name: 'web-paused', action: 'pause' }
-					]
+					items: [sampleDeployment, { ...sampleDeployment, name: 'web-paused', action: 'pause' }]
 				}
 			}
 		})
@@ -330,7 +338,7 @@ test.describe('route create — deployment picker', () => {
 test.describe('route create — host override', () => {
 	const createUrl = '/route/create?project=test-project'
 
-	async function selectLocationAndDomain (page) {
+	async function selectLocationAndDomain(page) {
 		await page.goto(createUrl)
 		await page.locator('#input-location').click()
 		await page.getByRole('option', { name: 'gke' }).click()
@@ -360,10 +368,12 @@ test.describe('route create — host override', () => {
 		await page.locator('#input-host').fill('legacy.internal')
 		await page.getByRole('button', { name: 'Save' }).click()
 
-		await expect.poll(async () => {
-			const log = await getRequestLog()
-			return log.some((r) => r.path === '/route.createV2')
-		}).toBeTruthy()
+		await expect
+			.poll(async () => {
+				const log = await getRequestLog()
+				return log.some((r) => r.path === '/route.createV2')
+			})
+			.toBeTruthy()
 
 		const req = (await getRequestLog()).find((r) => r.path === '/route.createV2')
 		if (!req) throw new Error('expected a route.createV2 request')

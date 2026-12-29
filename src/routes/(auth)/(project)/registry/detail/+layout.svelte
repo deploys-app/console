@@ -4,7 +4,7 @@
 	import * as format from '#lib/format/index.ts'
 	import { page } from '$app/state'
 
-	const { data, children }: { data: LayoutData, children: Snippet } = $props()
+	const { data, children }: { data: LayoutData; children: Snippet } = $props()
 
 	const project = $derived(data.project)
 	const repository = $derived(data.repository)
@@ -20,7 +20,7 @@
 	</div>
 </div>
 
-<br>
+<br />
 
 <div class="page-head">
 	<div class="min-w-0">
@@ -32,12 +32,16 @@
 
 <div class="panel is-level-300 grid gap-6">
 	<div class="tabs is-variant-underline w-full flex-col lg:flex-row">
-		<a class={['tab-button', { 'is-active': page.url.pathname === '/registry/detail/tags' }]}
-			href={`/registry/detail/tags?project=${project}&repository=${id}`}>
+		<a
+			class={['tab-button', { 'is-active': page.url.pathname === '/registry/detail/tags' }]}
+			href={`/registry/detail/tags?project=${project}&repository=${id}`}
+		>
 			Tags
 		</a>
-		<a class={['tab-button', { 'is-active': page.url.pathname === '/registry/detail/manifests' }]}
-			href={`/registry/detail/manifests?project=${project}&repository=${id}`}>
+		<a
+			class={['tab-button', { 'is-active': page.url.pathname === '/registry/detail/manifests' }]}
+			href={`/registry/detail/manifests?project=${project}&repository=${id}`}
+		>
 			Manifests
 		</a>
 	</div>
