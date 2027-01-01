@@ -9,8 +9,8 @@
 // to `node:http` and relies on `http.STATUS_CODES` / `closeIdleConnections()` that
 // `Http2Server` does not provide.
 //
-// Run from inside the build output (it imports `./handler.js`); the
-// Dockerfile copies this file alongside the build and runs it as the entrypoint.
+// This file imports `./handler.js`, so it is copied into the build output
+// before `bun compile`. The production image runs that compiled binary.
 import http2 from 'node:http2'
 import process from 'node:process'
 import { handler } from './handler.js'

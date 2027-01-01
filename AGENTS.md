@@ -27,11 +27,7 @@ bun check             # must pass with zero errors
 
 **Linting** is still ESLint. A package.json script takes priority over the Bun command of the same name, so `bun lint` runs `eslint .`; Bun's own linter cannot lint `.svelte` files. For the same reason the format scripts are named `format` and `format:check`: a script named `fmt` would shadow `bun fmt`.
 
-For deployment:
-```bash
-make build   # build Docker image and push to registry.deploys.app
-make deploy  # build and deploy to deploys-app project
-```
+There is no Makefile. Deployment is via the `Dockerfile` (build stage `registry.deploys.app/public/builder` → `bun install --frozen-lockfile` → `bun run build` → copy `server.js` into `build/` → `bun compile ./build/server.js --asset build/client --asset build/prerendered`; runtime stage `gcr.io/distroless/base-nossl-debian13` → `ENTRYPOINT ["/app/console"]`). Runtime config stays in environment variables. A push to `main` builds the image (`build.yaml`) and then sets it on the production deployment (`deploy.yaml`), so merging deploys.
 
 ## Workflow
 
@@ -59,7 +55,7 @@ Never commit screenshots into the source tree on `main` just to embed them.
 
 ## Architecture
 
-This is a **SvelteKit 3** console for deploys.app, a deployment platform. It uses **Svelte 5** runes (`$state`, `$derived`, `$props`). The production build comes from `@sveltejs/adapter-node` and is served over h2c by Bun (`server.js`; see the Dockerfile). There is no Node.js install: `bunfig.toml` runs package CLIs on Bun, and `.tool-versions` pins only Bun.
+This is a **SvelteKit 3** console for deploys.app, a deployment platform. It uses **Svelte 5** runes (`$state`, `$derived`, `$props`). The production image runs a `bun compile` binary of the custom h2c `server.js` entrypoint around the `@sveltejs/adapter-node` build; client assets are embedded in the binary, and runtime config stays in environment variables (see the Dockerfile). The Playwright tests in CI run `bun ./build` (HTTP/1.1), not that binary. There is no Node.js install: `bunfig.toml` runs package CLIs on Bun, and `.tool-versions` pins only Bun.
 
 ### Route layout
 

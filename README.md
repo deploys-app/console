@@ -51,6 +51,14 @@ Preview the production build:
 bun preview
 ```
 
+## Deployment
+
+Built into a Docker image (see `Dockerfile`). The image compiles the custom
+h2c `server.js` entrypoint with `bun compile` and runs that binary. Client
+assets are embedded in the binary. `API_ENDPOINT`, `AUTH_ENDPOINT`, `PORT`,
+and the OAuth client settings are read from the environment when the process
+starts.
+
 ## Checks
 
 ```bash
